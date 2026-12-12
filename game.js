@@ -32,6 +32,33 @@ let softVoice = false; // true at bedtime: Pip talks more quietly and slowly
 
 // For testing only: adding ?fast to the web address makes all the pauses short.
 const SPEED = new URLSearchParams(location.search).has("fast") ? 0.1 : 1;
+// For testing only: "showWhatMicHeard": true in content.json settings (or ?heard in the
+// web address) shows what the microphone heard (all of Chrome's guesses) in a white box
+// at the top of the screen.
+const HEARD_IN_ADDRESS = new URLSearchParams(location.search).has("heard");
+const heardLog = []; // every turn this game: which animal, and everything Chrome heard
+function showHeard(heard) {
+  if (!HEARD_IN_ADDRESS && !(content && content.settings && content.settings.showWhatMicHeard)) return;
+  let box = document.getElementById("heard-box");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "heard-box";
+    box.title = "Click to copy everything the microphone heard this game";
+    box.style.cssText = "position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9999;cursor:pointer;" +
+      "background:#fff;border:2px solid #333;border-radius:8px;padding:6px 12px;font:18px sans-serif;max-width:90vw";
+    // Click the box: copy the whole list of turns, so it can be pasted into a chat.
+    box.addEventListener("click", async () => {
+      const text = heardLog.join("\n") || "(nothing heard yet)";
+      try { await navigator.clipboard.writeText(text); box.textContent = "Copied! (" + heardLog.length + " turns)"; }
+      catch (e) { box.textContent = "Couldn't copy. Try again."; }
+    });
+    document.body.appendChild(box);
+  }
+  if (heard === null) { box.textContent = "Listening..."; return; }
+  const who = currentAnimal ? currentAnimal.name : "Pip";
+  heardLog.push(who + ": " + (heard.length ? heard.join(" | ") : "(nothing)"));
+  box.textContent = "Heard: " + (heard.length ? heard.join("  |  ") : "(nothing)") + "   (click to copy all)";
+}
 
 // Grab the parts of the page we will change.
 const el = {
@@ -1047,13 +1074,19 @@ function listenOnce() {
       done = true;
       clearTimeout(timer);
       currentListener = null;
+      showHeard(heard);           // only with ?heard in the web address
       el.mic && el.mic.classList.remove("listening");
       el.pip.classList.remove("ear");
       resolve(heard);
     };
     rec.onresult = (event) => {
-      const guesses = event.results[0];
-      for (let i = 0; i < guesses.length; i++) heard.push(guesses[i].transcript.toLowerCase());
+      // Chrome on a Mac can send several results while the child talks ("con", "cone",
+      // "conejo"). The newest result goes FIRST in the list (it is Chrome's best idea),
+      // and the earlier ones stay after it as extra chances to match.
+      const newest = event.results[event.results.length - 1];
+      const now = [];
+      for (let i = 0; i < newest.length; i++) now.push(newest[i].transcript.toLowerCase().trim());
+      heard = [...new Set([...now, ...heard])].filter(Boolean);
     };
     rec.onerror = (event) => {
       // "not-allowed" means the microphone was blocked: use the tap buttons from now on.
@@ -1068,6 +1101,7 @@ function listenOnce() {
     const timer = setTimeout(() => { try { rec.stop(); } catch (e) {} setTimeout(finish, 500); },
       (content.settings.listenSeconds || 7) * 1000);
     currentListener = rec;
+    showHeard(null);                             // test box says "Listening..." (if turned on)
     el.mic && el.mic.classList.add("listening"); // the mic button glows while listening
     el.pip.classList.add("ear");                // Pip leans in to listen
     try { rec.start(); } catch (e) { finish(); }
@@ -1101,19 +1135,22 @@ function matchSpeech(step, options, guesses) {
   if (step.choices && !step.needsAChoice && currentAnimal) {
     // ----- "Who is it?" -----
     const right = options.find((o) => o.picture === currentAnimal.art);
-    // 1. Another good name ("bunny", "bird", "teddy bear") or a close guess ("porcupine", "rat")?
-    //    (Checked first, so "teddy bear" isn't taken as just "bear".)
+    // 1. The animal's name in Spanish ("conejo")? Correct! Pip bridges to English:
+    //    "Yes, conejo! It's Rabbit!" (the animal's "spanish" in content.json)
+    //    Checked FIRST because Chrome listens in English and often hears Spanish words as
+    //    English sound-alikes ("ratón" can come back as "rat on"), so its "listenFor" list
+    //    has those sound-alikes too, and they must win over "rat".
+    const spanish = currentAnimal.spanish;
+    if (spanish && heardAny(guesses, spanish.listenFor || [])) return { ok: true, option: right || options[0], spanish: true };
+    // 2. Another good name ("bunny", "bird", "teddy bear") or a close guess ("porcupine", "rat")?
+    //    (Checked before step 3, so "teddy bear" isn't taken as just "bear".)
     //    Pip says it back and names the animal (the animal's "otherNames" in content.json).
     for (const other of currentAnimal.otherNames || []) {
       if (heardAny(guesses, other.listenFor || [])) return { ok: true, option: right || options[0], otherName: other };
     }
-    // 2. The right animal, in ANY of Chrome's guesses? Correct. (Generous on purpose:
+    // 3. The right animal, in ANY of Chrome's guesses? Correct. (Generous on purpose:
     //    Chrome often mishears little voices, so we never want to miss a right answer.)
     if (right && right.listenFor && heardAny(guesses, right.listenFor)) return { ok: true, option: right, named: true };
-    // 3. The animal's name in Spanish ("conejo")? Also correct. Pip bridges to English:
-    //    "Yes, conejo! It's Rabbit!" (the animal's "spanish" in content.json)
-    const spanish = currentAnimal.spanish;
-    if (spanish && heardAny(guesses, spanish.listenFor || [])) return { ok: true, option: right || options[0], spanish: true };
     // 4. Anything else ("Bear!" for Mouse, or "Robbie") gets a gentle model later:
     //    "It's Mouse! Say it with me: It's Mouse!"
     return { ok: true, option: right || options[0], wrongAnimal: true };

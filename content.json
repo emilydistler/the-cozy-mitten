@@ -58,7 +58,7 @@
     " - needsAChoice: true means the child has to say \"in\" or \"on\" (if not, Pip asks again with askAgain). \"Who is it?\" doesn't need this: any guess counts.",
     " - wantsToGoOn (Owl): what he says at the end if he is INSIDE the mitten, before he flies up ON top. Animals with this stay on top when the others climb in.",
     " - ending.coldOnTopLine: what ONE animal sitting ON the mitten says at the end, before they all climb IN.",
-    " - spanish: the animal's name in Spanish. If the child says one of these words on \"Who is it?\", Pip says \"pipSays\" (like \"Yes, conejo! It's Rabbit!\") instead of just \"It's Rabbit!\", so the child hears the English name right after their own word.",
+    " - spanish: the animal's name in Spanish. If the child says one of these words on \"Who is it?\", Pip says \"pipSays\" (like \"Yes, conejo! It's Rabbit!\") instead of just \"It's Rabbit!\", so the child hears the English name right after their own word. The microphone listens in English, so each list also has English sound-alikes Chrome may hear instead (\"oh so\" for oso, \"rat on\" for ratón). Add more if a Spanish name is missed.",
     " - ifWrongGuess: if the child names a different animal on \"Who is it?\", Pip says \"It's Hedgehog!\" and then \"sayWithMe\", and the child gets one turn to say \"answer\". Then the story goes on.",
     " - settings.praiseAfterSayItWithMe: after \"Say it with me\", Pip praises ANY try with one of these (picked at random).",
     " - otherNames: other words for the animal on \"Who is it?\". pipSays is what Pip answers. sayItWithMe true (close guesses like \"porcupine\") adds \"Say it with me\"; false (good names like \"bunny\", \"bird\") does not."
@@ -71,6 +71,8 @@
     "useRecordings": true,
     "useMicrophone": true,
     "useMicrophone_note": "true = the child can answer by talking (Chrome only). The tap buttons always stay as a backup.",
+    "showWhatMicHeard": false,
+    "showWhatMicHeard_note": "For testing: true = a white box at the top shows what the microphone heard. Set to false before sharing the game.",
     "micTries": 2,
     "listenSeconds": 7,
     "sayTogether": "Let's say it together!",
@@ -151,7 +153,7 @@
       "inSentence": "Rabbit is in the mitten!",
       "onSentence": "Rabbit is on the mitten!",
       "mittenLine": "",
-      "spanish": { "listenFor": ["conejo", "conejito", "coneho", "con eho"], "pipSays": "Yes, conejo! It's Rabbit!" },
+      "spanish": { "listenFor": ["conejo", "conejito", "coneho", "con eho", "connie ho", "cone a ho", "kind of ho", "con ejo", "coneja"], "pipSays": "Yes, conejo! It's Rabbit!" },
       "voiceNames": ["Junior", "Kathy", "Google UK English Female"],
       "otherNames": [
         {
@@ -217,7 +219,7 @@
       "inSentence": "Hedgehog is in the mitten!",
       "onSentence": "Hedgehog is on the mitten!",
       "mittenLine": "",
-      "spanish": { "listenFor": ["erizo", "eriso", "arizo"], "pipSays": "Yes, erizo! It's Hedgehog!" },
+      "spanish": { "listenFor": ["erizo", "eriso", "arizo", "a reso", "a riso", "eric so", "erie so", "a reason", "erisa", "every so", "eddie so", "eri so"], "pipSays": "Yes, erizo! It's Hedgehog!" },
       "voiceNames": ["Karen", "Moira", "Tessa"],
       "otherNames": [
         {
@@ -289,7 +291,7 @@
       "onSentence": "Owl is on the mitten!",
       "mittenLine": "",
       "wantsToGoOn": "I like to sit up high! I'm going ON the mitten!",
-      "spanish": { "listenFor": ["búho", "buho", "bujo", "boo ho", "lechuza"], "pipSays": "Yes, búho! It's Owl!" },
+      "spanish": { "listenFor": ["búho", "buho", "bujo", "boo ho", "boo hoo", "boohoo", "boo who", "boo oh", "bo ho", "boo", "bu", "lechuza"], "pipSays": "Yes, búho! It's Owl!" },
       "voiceNames": ["Daniel", "Fred", "Google UK English Male"],
       "otherNames": [{ "listenFor": ["bird", "birdie"], "pipSays": "Yes, a bird! It's Owl!", "sayItWithMe": false}]
     },
@@ -346,7 +348,7 @@
       "inSentence": "Bear is in the mitten!",
       "onSentence": "Bear is on the mitten!",
       "mittenLine": "",
-      "spanish": { "listenFor": ["oso", "osito", "osso"], "pipSays": "Yes, oso! It's Bear!" },
+      "spanish": { "listenFor": ["oso", "osito", "osso", "osa", "osita", "oh so", "o so", "a so", "ozo", "also"], "pipSays": "Yes, oso! It's Bear!" },
       "voiceNames": ["Ralph", "Bruce", "Albert"],
       "otherNames": [
         {
@@ -408,7 +410,7 @@
       "inSentence": "Mouse is in the mitten!",
       "onSentence": "Mouse is on the mitten!",
       "mittenLine": "",
-      "spanish": { "listenFor": ["ratón", "raton", "ratoncito", "ratone"], "pipSays": "Yes, ratón! It's Mouse!" },
+      "spanish": { "listenFor": ["ratón", "raton", "ratoncito", "ratone", "rat own", "rat on", "rah tone", "rotten", "rattan"], "pipSays": "Yes, ratón! It's Mouse!" },
       "voiceNames": ["Princess", "Tessa", "Google UK English Female"],
       "otherNames": [{ "listenFor": ["rat"], "pipSays": "She looks like a rat! It's Mouse!", "sayItWithMe": true}]
     }
