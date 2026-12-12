@@ -438,11 +438,26 @@ body {
   0%, 100% { transform: translateY(0); }
   50%      { transform: translateY(-6px); }
 }
+/* A cold shiver: quick, tiny, uneven side-to-side shakes in little bursts,
+   with a short rest in between (like a real "brrr!"). */
 @keyframes shiver {
-  0%   { transform: translateX(0) rotate(0); }
-  25%  { transform: translateX(-2px) rotate(-1.5deg); }
-  75%  { transform: translateX(2px) rotate(1.5deg); }
-  100% { transform: translateX(0) rotate(0); }
+  0%   { transform: translateX(0); }
+  5%   { transform: translateX(-1.5px); }
+  10%  { transform: translateX(1.5px); }
+  15%  { transform: translateX(-1px); }
+  20%  { transform: translateX(1.5px); }
+  25%  { transform: translateX(-1.5px); }
+  30%  { transform: translateX(1px); }
+  35%  { transform: translateX(-1px); }
+  40%  { transform: translateX(1.5px); }
+  45%  { transform: translateX(-0.5px); }
+  50%  { transform: translateX(0); }     /* short rest */
+  70%  { transform: translateX(0); }
+  74%  { transform: translateX(-1px); }
+  78%  { transform: translateX(1px); }
+  82%  { transform: translateX(-1px); }
+  86%  { transform: translateX(0.5px); }
+  90%, 100% { transform: translateX(0); }
 }
 @keyframes pop-in {
   from { transform: scale(0.85); opacity: 0; }
@@ -633,7 +648,12 @@ body {
 #big-tree .tier { transform-box: fill-box; transform-origin: 50% 15%; }
 
 /* ---------- At the end: cold animals shake, and the one talking glows ---------- */
-.sitter.shivering svg { animation: shiver 0.18s linear infinite; }
+/* Shivering animals hunch down a little (hugging themselves) and shake. */
+.sitter.shivering svg {
+  scale: 1.04 0.93;                 /* a bit shorter and wider = hunched up */
+  transform-origin: 50% 100%;       /* squish down toward the feet */
+  animation: shiver 1.1s linear infinite;
+}
 .peeker.talking, .sitter.talking { z-index: 200 !important; }
 .peeker.talking, .sitter.talking {
   filter: drop-shadow(0 0 5px #fff3c4) drop-shadow(0 0 12px #ffc94d) drop-shadow(0 0 20px #ffc94d);

@@ -76,8 +76,8 @@ A word in CAPITALS (like "IN the mitten!") is the target word: stress it when yo
   13. Good night!
 
 === Take 3: The animals' voices (use a different voice for each!) (5 lines) ===
-   1. [rabbit]  Brrr! It's cold! Let's go IN the mitten!
-   2. [hedgehog]  Brrr! It's cold! Let's go IN the mitten!
+   1. [rabbit]  Brrr! It's too cold out here! Let's go IN the mitten and get warm!
+   2. [hedgehog]  Brrr! It's too cold out here! Let's go IN the mitten and get warm!
    3. [owl]  I like to sit up high! I'm going ON the mitten!
-   4. [bear]  Brrr! It's cold! Let's go IN the mitten!
-   5. [mouse]  Brrr! It's cold! Let's go IN the mitten!
+   4. [bear]  Brrr! It's too cold out here! Let's go IN the mitten and get warm!
+   5. [mouse]  Brrr! It's too cold out here! Let's go IN the mitten and get warm!
