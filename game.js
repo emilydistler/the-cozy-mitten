@@ -1225,6 +1225,19 @@ async function askStep(step) {
 // true when the child said the animal's name in Spanish on "Who is it?" this round.
 let saidSpanishName = false;
 
+// "Say it with me: It's Hedgehog!" One turn for the child to say (or tap) it,
+// then praise for ANY try ("Nice!", "Great job!"), and the story goes on.
+async function sayItWithMe(w) {
+  await askStep({
+    lines: [{ who: "pip", text: w.sayWithMe }],
+    answer: w.answer,
+    listenFor: w.listenFor,
+    model: w.answer,
+    tries: 1,
+    praiseAnyTry: content.settings.praiseAfterSayItWithMe,
+  });
+}
+
 // true when the child named a DIFFERENT animal on "Who is it?" this round (said "Bear" for Hedgehog).
 // Then Pip says "It's Hedgehog! Say it with me: It's Hedgehog!" (ifWrongGuess in content.json).
 let guessedWrongAnimal = false;
@@ -1641,23 +1654,17 @@ async function playRound(animal) {
       placeAnimalBubble(el.visitor);
     }
     // If the child said the Spanish name, Pip says it back, then the English: "Yes, conejo! It's Rabbit!"
+    // Spanish counts as correct. Then "Say it with me: It's Rabbit!" so the child tries the English too.
     if (step.jumpOut && saidSpanishName && animal.spanish && animal.spanish.pipSays) {
       await say("pip", animal.spanish.pipSays);
+      if (step.ifWrongGuess) await sayItWithMe(step.ifWrongGuess);
       continue;
     }
     // If the child named a different animal: "It's Hedgehog! Say it with me: It's Hedgehog!"
     // and the child gets one turn to say it (or tap it). Then the story goes on.
     if (step.jumpOut && guessedWrongAnimal && step.ifWrongGuess) {
       for (const line of step.lines) await say(line.who, line.text);
-      const w = step.ifWrongGuess;
-      await askStep({
-        lines: [{ who: "pip", text: w.sayWithMe }],
-        answer: w.answer,
-        listenFor: w.listenFor,
-        model: w.answer,
-        tries: 1,
-        praiseAnyTry: content.settings.praiseAfterSayItWithMe, // "Nice!" "Great job!"
-      });
+      await sayItWithMe(step.ifWrongGuess);
       continue;
     }
     const answer = await askStep(step);
