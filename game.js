@@ -1104,12 +1104,17 @@ function matchSpeech(step, options, guesses) {
       named = options.find((o) => o.listenFor && heardAny([guess], o.listenFor));
       if (named) break;
     }
-    if (named) return { ok: true, option: named };
+    if (named) return { ok: true, option: named, named: true };
     // The animal's name in Spanish ("conejo")? It counts, and Pip bridges to English later:
     // "Yes, conejo! It's Rabbit!" (the animal's "spanish" in content.json)
     const spanish = currentAnimal && currentAnimal.spanish;
     if (!step.needsAChoice && spanish && heardAny(guesses, spanish.listenFor || [])) {
       return { ok: true, option: options[0], spanish: true };
+    }
+    // Another animal's name that isn't on the buttons ("bear" when the buttons are Hedgehog, Owl, Rabbit)?
+    if (!step.needsAChoice && currentAnimal) {
+      const other = content.animals.find((a) => a !== currentAnimal && heardAny(guesses, [a.name]));
+      if (other) return { ok: true, option: options[0], wrongAnimal: true };
     }
     // "Who is it?": ANY guess is a good guess. But "In or on?" needs one of the words.
     if (step.needsAChoice) return {};
@@ -1173,6 +1178,7 @@ async function askStep(step) {
       buttons.forEach((b) => { if (b.button !== button) b.button.classList.add("faded"); });
       await speak(option.text, 1.5, "child");
       clearChoices();
+      noteWrongGuess(step, option);
       if (option.recast) await say("pip", option.recast);
       if (step.reply) await say("pip", step.reply);
       return option.goes;
@@ -1181,7 +1187,8 @@ async function askStep(step) {
       button.classList.add("chosen");
       buttons.forEach((b) => { if (b.button !== button) b.button.classList.add("faded"); });
       await speak(option.text, 1.5, "child"); // the game says the button's words
-      if (step.answerReply) await say("pip", step.answerReply);
+      if (step.praiseAnyTry) await say("pip", randomItem(step.praiseAnyTry));
+      else if (step.answerReply) await say("pip", step.answerReply);
       else if (content.settings.praiseAfterEachTap) await say("pip", randomItem(content.settings.praise));
     } else {
       // Different answer: no X, no buzzer. Point to the right one and model it.
@@ -1200,18 +1207,31 @@ async function askStep(step) {
   // The child already said the words, so the game doesn't repeat them.
   clearChoices();
   if (answer.spanish) saidSpanishName = true; // Pip will say "Yes, conejo! It's Rabbit!"
+  if (answer.named) noteWrongGuess(step, answer.option);
+  if (answer.wrongAnimal) guessedWrongAnimal = true;
   if (answer.close) await say("pip", answer.close); // "Close! He looks like a porcupine. It's Hedgehog!"
   if (step.choices) {
     if (answer.option && answer.option.recast) await say("pip", answer.option.recast); // "ON the mitten!"
     if (step.reply) await say("pip", step.reply);
     return answer.option ? answer.option.goes : undefined;
   }
-  if (answer.option && step.answerReply) await say("pip", step.answerReply);
+  // "Say it with me": ANY try gets praise ("Nice!", "Great job!"), even if the words weren't perfect.
+  if (step.praiseAnyTry && (answer.option || answer.heard || answer.partial)) {
+    await say("pip", randomItem(step.praiseAnyTry));
+  } else if (answer.option && step.answerReply) await say("pip", step.answerReply);
   return step.goes;
 }
 
 // true when the child said the animal's name in Spanish on "Who is it?" this round.
 let saidSpanishName = false;
+
+// true when the child named a DIFFERENT animal on "Who is it?" this round (said "Bear" for Hedgehog).
+// Then Pip says "It's Hedgehog! Say it with me: It's Hedgehog!" (ifWrongGuess in content.json).
+let guessedWrongAnimal = false;
+function noteWrongGuess(step, option) {
+  if (!step.choices || step.needsAChoice || !option || !option.picture || !currentAnimal) return;
+  if (option.picture !== currentAnimal.art) guessedWrongAnimal = true;
+}
 
 // Listen for the child's answer, up to 2 tries. Tapping a button works at any time.
 async function talkOrTap(step, tapped) {
@@ -1225,7 +1245,8 @@ async function talkOrTap(step, tapped) {
   let listenAgain = null;
   mic.addEventListener("click", () => { if (listenAgain) listenAgain(); });
 
-  const tries = content.settings.micTries || 2;
+  const tries = step.tries || content.settings.micTries || 2;
+  let heardSomething = false; // did the child say anything at all? (for praising a try)
   for (let attempt = 1; attempt <= tries; attempt++) {
     const result = await Promise.race([
       tapped.then((tap) => ({ tap })),
@@ -1233,6 +1254,7 @@ async function talkOrTap(step, tapped) {
     ]);
     if (result.tap) return result;
     if (!micAllowed) return { tap: await tapped }; // the microphone can't be used: wait for a tap
+    if (result.guesses.some((g) => g.trim())) heardSomething = true;
     const match = matchSpeech(step, options, result.guesses);
     if (match.ok || match.close) return match;
     if (match.partial) {
@@ -1258,7 +1280,7 @@ async function talkOrTap(step, tapped) {
     }
   }
   // After 2 tries, the story just keeps going, happily.
-  return { gaveUp: true, option: step.choices ? options[0] : null };
+  return { gaveUp: true, heard: heardSomething, option: step.choices ? options[0] : null };
 }
 
 // Wait until the answer buttons can be tapped (Pip may still be reading them).
@@ -1612,6 +1634,7 @@ async function playRound(animal) {
   // A step with "jumpOut" makes the animal jump out from behind the tree first.
   let chosen = animal.likes || "in";
   saidSpanishName = false;
+  guessedWrongAnimal = false;
   for (const step of animal.steps) {
     if (step.jumpOut && !el.visitor.classList.contains("out")) {
       await jumpOut(animal);
@@ -1620,6 +1643,21 @@ async function playRound(animal) {
     // If the child said the Spanish name, Pip says it back, then the English: "Yes, conejo! It's Rabbit!"
     if (step.jumpOut && saidSpanishName && animal.spanish && animal.spanish.pipSays) {
       await say("pip", animal.spanish.pipSays);
+      continue;
+    }
+    // If the child named a different animal: "It's Hedgehog! Say it with me: It's Hedgehog!"
+    // and the child gets one turn to say it (or tap it). Then the story goes on.
+    if (step.jumpOut && guessedWrongAnimal && step.ifWrongGuess) {
+      for (const line of step.lines) await say(line.who, line.text);
+      const w = step.ifWrongGuess;
+      await askStep({
+        lines: [{ who: "pip", text: w.sayWithMe }],
+        answer: w.answer,
+        listenFor: w.listenFor,
+        model: w.answer,
+        tries: 1,
+        praiseAnyTry: content.settings.praiseAfterSayItWithMe, // "Nice!" "Great job!"
+      });
       continue;
     }
     const answer = await askStep(step);

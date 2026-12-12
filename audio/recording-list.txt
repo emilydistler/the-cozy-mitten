@@ -7,56 +7,65 @@ Record one take for each group below. Say the lines in order, and wait about
 Any line without a recording is read by the browser's built-in voice instead.
 A word in CAPITALS (like "IN the mitten!") is the target word: stress it when you record.
 
-=== Take 1: Pip, the guide (39 lines) ===
+=== Take 1: Pip, the guide (43 lines) ===
    1. Hi! I'm Pip.
-   2. It's cooold in the forest today!
-   3. Oops! Somebody dropped a mitten!
+   2. It's cold in the forest today!
+   3. Oops! Somebody lost a mitten!
    4. Let's say it together!
-   5. Oh, I hear something!
-   6. Look at the tree.
-   7. Who is it?
-   8. It's Rabbit!
-   9. Rabbit is cold. Brrrr!
-  10. Should he go IN the mitten or ON the mitten?
-  11. IN the mitten!
-  12. ON the mitten!
-  13. Rabbit is in the mitten!
-  14. Rabbit is on the mitten!
-  15. Yes, conejo! It's Rabbit!
+   5. I hear something!
+   6. Who is it?
+   7. It's Rabbit!
+   8. Rabbit is cold. Brrrr!
+   9. Should he go IN the mitten or ON the mitten?
+  10. IN the mitten!
+  11. ON the mitten!
+  12. Rabbit is in the mitten!
+  13. Rabbit is on the mitten!
+  14. Yes, conejo! It's Rabbit!
+  15. Say it with me: It's Rabbit!
   16. IN the mitten, or ON the mitten?
   17. It's Hedgehog!
   18. Hedgehog is cold. Brrrr!
   19. Hedgehog is in the mitten!
   20. Hedgehog is on the mitten!
   21. Yes, erizo! It's Hedgehog!
-  22. It's Owl!
-  23. Owl likes to sit up high.
-  24. Owl is in the mitten!
-  25. Owl is on the mitten!
-  26. Yes, búho! It's Owl!
-  27. It's Bear!
-  28. Bear is cold. Brrrr!
-  29. Bear is in the mitten!
-  30. Bear is on the mitten!
-  31. Yes, oso! It's Bear!
-  32. It's Mouse!
-  33. Mouse is cold. Brrrr!
-  34. Should she go IN the mitten or ON the mitten?
-  35. Mouse is in the mitten!
-  36. Mouse is on the mitten!
-  37. Yes, ratón! It's Mouse!
-  38. Good night, animals! Can you say good night?
-  39. Good night!
+  22. Say it with me: It's Hedgehog!
+  23. It's Owl!
+  24. Owl likes to sit up high.
+  25. Owl is in the mitten!
+  26. Owl is on the mitten!
+  27. Yes, búho! It's Owl!
+  28. Say it with me: It's Owl!
+  29. It's Bear!
+  30. Bear is cold. Brrrr!
+  31. Bear is in the mitten!
+  32. Bear is on the mitten!
+  33. Yes, oso! It's Bear!
+  34. Say it with me: It's Bear!
+  35. It's Mouse!
+  36. Mouse is cold. Brrrr!
+  37. Should she go IN the mitten or ON the mitten?
+  38. Mouse is in the mitten!
+  39. Mouse is on the mitten!
+  40. Yes, ratón! It's Mouse!
+  41. Say it with me: It's Mouse!
+  42. Good night, animals! Can you say good night?
+  43. Good night!
 
-=== Take 2: The child's words (played after the child taps a button) (8 lines) ===
+=== Take 2: The child's words (played after the child taps a button) (13 lines) ===
    1. Rabbit!
    2. Bear!
    3. Mouse!
    4. In the mitten!
    5. On the mitten!
-   6. Hedgehog!
-   7. Owl!
-   8. Good night!
+   6. It's Rabbit!
+   7. Hedgehog!
+   8. Owl!
+   9. It's Hedgehog!
+  10. It's Owl!
+  11. It's Bear!
+  12. It's Mouse!
+  13. Good night!
 
 === Take 3: The animals' voices (use a different voice for each!) (5 lines) ===
    1. [rabbit]  Brrr! It's cold! Let's go IN the mitten!

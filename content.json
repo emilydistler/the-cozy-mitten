@@ -58,7 +58,9 @@
     " - needsAChoice: true means the child has to say \"in\" or \"on\" (if not, Pip asks again with askAgain). \"Who is it?\" doesn't need this: any guess counts.",
     " - wantsToGoOn (Owl): what he says at the end if he is INSIDE the mitten, before he flies up ON top. Animals with this stay on top when the others climb in.",
     " - ending.coldOnTopLine: what ONE animal sitting ON the mitten says at the end, before they all climb IN.",
-    " - spanish: the animal's name in Spanish. If the child says one of these words on \"Who is it?\", Pip says \"pipSays\" (like \"Yes, conejo! It's Rabbit!\") instead of just \"It's Rabbit!\", so the child hears the English name right after their own word."
+    " - spanish: the animal's name in Spanish. If the child says one of these words on \"Who is it?\", Pip says \"pipSays\" (like \"Yes, conejo! It's Rabbit!\") instead of just \"It's Rabbit!\", so the child hears the English name right after their own word.",
+    " - ifWrongGuess: if the child names a different animal on \"Who is it?\", Pip says \"It's Hedgehog!\" and then \"sayWithMe\", and the child gets one turn to say \"answer\". Then the story goes on.",
+    " - settings.praiseAfterSayItWithMe: after \"Say it with me\", Pip praises ANY try with one of these (picked at random)."
   ],
   "settings": {
     "voiceRate": 0.9,
@@ -71,6 +73,7 @@
     "micTries": 2,
     "listenSeconds": 7,
     "sayTogether": "Let's say it together!",
+    "praiseAfterSayItWithMe": ["Nice!", "Great job!", "Nice! Great job!"],
     "backgroundMusic": "",
     "musicVolume": 0.2,
     "backgroundMusic_note": "To add music: put a music file (for example a flute track you downloaded) in the audio/music folder, then write its name here, like \"audio/music/flute.mp3\". It plays softly during the story and fades out at night. musicVolume: 0 is silent, 1 is loud.",
@@ -98,7 +101,7 @@
       "likes": "in",
       "voicePitch": 1.3,
       "shakeTreeFirst": true,
-      "beforePeek": ["I hear something!", "Look at the tree."],
+      "beforePeek": ["I hear something!"],
       "steps": [
         {
           "lines": [{ "who": "pip", "text": "Who is it?" }],
@@ -109,7 +112,15 @@
           ],
           "reply": ""
         },
-        { "jumpOut": true, "lines": [{ "who": "pip", "text": "It's Rabbit!" }] },
+        {
+          "jumpOut": true,
+          "lines": [{ "who": "pip", "text": "It's Rabbit!" }],
+          "ifWrongGuess": {
+            "sayWithMe": "Say it with me: It's Rabbit!",
+            "answer": "It's Rabbit!",
+            "listenFor": ["rabbit", "bunny"]
+          }
+        },
         {
           "lines": [
             { "who": "pip", "text": "Rabbit is cold. Brrrr!" },
@@ -160,7 +171,15 @@
           ],
           "reply": ""
         },
-        { "jumpOut": true, "lines": [{ "who": "pip", "text": "It's Hedgehog!" }] },
+        {
+          "jumpOut": true,
+          "lines": [{ "who": "pip", "text": "It's Hedgehog!" }],
+          "ifWrongGuess": {
+            "sayWithMe": "Say it with me: It's Hedgehog!",
+            "answer": "It's Hedgehog!",
+            "listenFor": ["hedgehog", "hedge hog"]
+          }
+        },
         {
           "lines": [
             { "who": "pip", "text": "Hedgehog is cold. Brrrr!" },
@@ -216,7 +235,15 @@
           ],
           "reply": ""
         },
-        { "jumpOut": true, "lines": [{ "who": "pip", "text": "It's Owl!" }] },
+        {
+          "jumpOut": true,
+          "lines": [{ "who": "pip", "text": "It's Owl!" }],
+          "ifWrongGuess": {
+            "sayWithMe": "Say it with me: It's Owl!",
+            "answer": "It's Owl!",
+            "listenFor": ["owl", "owls", "howl", "all", "ow", "how", "hole", "awl"]
+          }
+        },
         {
           "lines": [
             { "who": "pip", "text": "Owl likes to sit up high." },
@@ -269,7 +296,11 @@
           ],
           "reply": ""
         },
-        { "jumpOut": true, "lines": [{ "who": "pip", "text": "It's Bear!" }] },
+        {
+          "jumpOut": true,
+          "lines": [{ "who": "pip", "text": "It's Bear!" }],
+          "ifWrongGuess": { "sayWithMe": "Say it with me: It's Bear!", "answer": "It's Bear!", "listenFor": ["bear"] }
+        },
         {
           "lines": [
             { "who": "pip", "text": "Bear is cold. Brrrr!" },
@@ -320,7 +351,11 @@
           ],
           "reply": ""
         },
-        { "jumpOut": true, "lines": [{ "who": "pip", "text": "It's Mouse!" }] },
+        {
+          "jumpOut": true,
+          "lines": [{ "who": "pip", "text": "It's Mouse!" }],
+          "ifWrongGuess": { "sayWithMe": "Say it with me: It's Mouse!", "answer": "It's Mouse!", "listenFor": ["mouse"] }
+        },
         {
           "lines": [
             { "who": "pip", "text": "Mouse is cold. Brrrr!" },
