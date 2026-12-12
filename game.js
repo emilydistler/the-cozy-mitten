@@ -692,6 +692,7 @@ function chimeSound() {
 // Turns "Let's look! It's a rabbit!" into "lets-look-its-a-rabbit"
 function fileNameFor(text) {
   return text
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "") // "búho" -> "buho"
     .toLowerCase()
     .replace(/['’]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
@@ -1097,6 +1098,26 @@ function heardAny(guesses, keyWords) {
 // Gives back { ok: true, option } or { close: "what Pip says" } or {} (didn't match).
 function matchSpeech(step, options, guesses) {
   if (guesses.length === 0 || guesses.every((g) => !g.trim())) return {};
+  if (step.choices && !step.needsAChoice && currentAnimal) {
+    // ----- "Who is it?" -----
+    const right = options.find((o) => o.picture === currentAnimal.art);
+    // 1. Another good name ("bunny", "bird", "teddy bear") or a close guess ("porcupine", "rat")?
+    //    (Checked first, so "teddy bear" isn't taken as just "bear".)
+    //    Pip says it back and names the animal (the animal's "otherNames" in content.json).
+    for (const other of currentAnimal.otherNames || []) {
+      if (heardAny(guesses, other.listenFor || [])) return { ok: true, option: right || options[0], otherName: other };
+    }
+    // 2. The right animal, in ANY of Chrome's guesses? Correct. (Generous on purpose:
+    //    Chrome often mishears little voices, so we never want to miss a right answer.)
+    if (right && right.listenFor && heardAny(guesses, right.listenFor)) return { ok: true, option: right, named: true };
+    // 3. The animal's name in Spanish ("conejo")? Also correct. Pip bridges to English:
+    //    "Yes, conejo! It's Rabbit!" (the animal's "spanish" in content.json)
+    const spanish = currentAnimal.spanish;
+    if (spanish && heardAny(guesses, spanish.listenFor || [])) return { ok: true, option: right || options[0], spanish: true };
+    // 4. Anything else ("Bear!" for Mouse, or "Robbie") gets a gentle model later:
+    //    "It's Mouse! Say it with me: It's Mouse!"
+    return { ok: true, option: right || options[0], wrongAnimal: true };
+  }
   if (step.choices) {
     // Which choice did the child say? Chrome's first guess counts most, so check guesses in order.
     let named = null;
@@ -1105,18 +1126,7 @@ function matchSpeech(step, options, guesses) {
       if (named) break;
     }
     if (named) return { ok: true, option: named, named: true };
-    // The animal's name in Spanish ("conejo")? It counts, and Pip bridges to English later:
-    // "Yes, conejo! It's Rabbit!" (the animal's "spanish" in content.json)
-    const spanish = currentAnimal && currentAnimal.spanish;
-    if (!step.needsAChoice && spanish && heardAny(guesses, spanish.listenFor || [])) {
-      return { ok: true, option: options[0], spanish: true };
-    }
-    // Another animal's name that isn't on the buttons ("bear" when the buttons are Hedgehog, Owl, Rabbit)?
-    if (!step.needsAChoice && currentAnimal) {
-      const other = content.animals.find((a) => a !== currentAnimal && heardAny(guesses, [a.name]));
-      if (other) return { ok: true, option: options[0], wrongAnimal: true };
-    }
-    // "Who is it?": ANY guess is a good guess. But "In or on?" needs one of the words.
+    // "In or on?" needs one of the words.
     if (step.needsAChoice) return {};
     return { ok: true, option: options[0] };
   }
@@ -1207,6 +1217,7 @@ async function askStep(step) {
   // The child already said the words, so the game doesn't repeat them.
   clearChoices();
   if (answer.spanish) saidSpanishName = true; // Pip will say "Yes, conejo! It's Rabbit!"
+  if (answer.otherName) saidOtherName = answer.otherName; // "Yes, a bunny! It's Rabbit!"
   if (answer.named) noteWrongGuess(step, answer.option);
   if (answer.wrongAnimal) guessedWrongAnimal = true;
   if (answer.close) await say("pip", answer.close); // "Close! He looks like a porcupine. It's Hedgehog!"
@@ -1224,6 +1235,9 @@ async function askStep(step) {
 
 // true when the child said the animal's name in Spanish on "Who is it?" this round.
 let saidSpanishName = false;
+
+// The "otherNames" entry the child said on "Who is it?" this round ("bunny", "porcupine"), or null.
+let saidOtherName = null;
 
 // "Say it with me: It's Hedgehog!" One turn for the child to say (or tap) it,
 // then praise for ANY try ("Nice!", "Great job!"), and the story goes on.
@@ -1385,6 +1399,7 @@ async function hopTo(fromBox, animal, where) {
     spot.style.visibility = "hidden";
     layoutMitten();
     const to = spot.getBoundingClientRect();
+    pipFlyHome(); // if Pip is sitting on the mitten, she flutters back up to her corner now
     const flyer = animal.travel === "fly" ? await fly(art, from, to) : await hop(art, from, to, 3);
     flyer.remove();
     spot.style.visibility = "";
@@ -1493,6 +1508,7 @@ async function peekAroundTree(animal) {
 
 // The animal jumps all the way out from behind the tree, in front of it.
 async function jumpOut(animal) {
+  pipFlyHome(); // Pip flutters back up to her corner as the animal jumps out (only the first time)
   const visitor = el.visitor;
   const width = animalWidth(animal);
   const startLeft = parseFloat(visitor.style.left);
@@ -1647,6 +1663,7 @@ async function playRound(animal) {
   // A step with "jumpOut" makes the animal jump out from behind the tree first.
   let chosen = animal.likes || "in";
   saidSpanishName = false;
+  saidOtherName = null;
   guessedWrongAnimal = false;
   for (const step of animal.steps) {
     if (step.jumpOut && !el.visitor.classList.contains("out")) {
@@ -1654,6 +1671,13 @@ async function playRound(animal) {
       placeAnimalBubble(el.visitor);
     }
     // If the child said the Spanish name, Pip says it back, then the English: "Yes, conejo! It's Rabbit!"
+    // Another good name: "Yes, a bunny! It's Rabbit!" A close guess also gets "Say it with me":
+    // "He looks like a porcupine! It's Hedgehog! Say it with me: It's Hedgehog!"
+    if (step.jumpOut && saidOtherName) {
+      await say("pip", saidOtherName.pipSays);
+      if (saidOtherName.sayItWithMe && step.ifWrongGuess) await sayItWithMe(step.ifWrongGuess);
+      continue;
+    }
     // Spanish counts as correct. Then "Say it with me: It's Rabbit!" so the child tries the English too.
     if (step.jumpOut && saidSpanishName && animal.spanish && animal.spanish.pipSays) {
       await say("pip", animal.spanish.pipSays);
