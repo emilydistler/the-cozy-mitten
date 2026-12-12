@@ -1,0 +1,379 @@
+{
+  "_help": [
+    "This file holds ALL the words in the game. You can change it without touching game.js.",
+    "After you save this file, Live Server reloads the game for you.",
+    "",
+    "RULES FOR EDITING JSON (the computer is picky!):",
+    " - Every piece of text goes inside \"double quotes\".",
+    " - Put a comma between items in a list, but NOT after the last item.",
+    " - If the game stops loading after an edit, a missing or extra comma is the usual cause.",
+    "",
+    "WHAT EACH PART MEANS:",
+    " - settings: voice speed and pitch, praise words, and on-screen labels.",
+    "     useRecordings: true means the game plays recorded sound files from the audio folder when they exist.",
+    " - intro: the lines Pip says before the first animal arrives. A line written as { \"text\": \"...\", \"action\": \"flyToMitten\" } makes Pip fly down to the mitten (already lying in the snow) and sit on it.",
+    " - animals: the animals, in the order they arrive. Copy one animal block to add a new one.",
+    " - ending: the good-night ending (see the notes inside it).",
+    "",
+    "INSIDE ONE ANIMAL:",
+    " - name: the animal's name, used in sentences (Rabbit, Bear...).",
+    " - art: which drawing to use: rabbit, hedgehog, owl, bear, or mouse.",
+    "        Any other word draws a simple round animal in the 'color' you choose.",
+    " - color: only used for the simple round animal (e.g. \"#c9a27e\").",
+    " - shakeLayers: which branches of the big tree shake when the animal hides behind it: [\"bottom\"] (the usual) or [\"bottom\", \"middle\"] (for big Bear). You can also use \"top\".",
+    " - noise: the sound the animal makes when it peeks out (a clue!): thump, snuffle, hoot, growl, or squeak.",
+    "        To use a real recording, save it as audio/<art>/noise.mp3 (for example audio/owl/noise.mp3).",
+    " - travel: \"fly\" makes the animal fly onto the mitten (like Owl). Leave it out to hop.",
+    " - likes: where the animal wants to be: \"in\" or \"on\".",
+    " - voicePitch: how high the animal's voice sounds. 0.5 is low, 1 is normal, 2 is very high.",
+    " - voiceNames: computer voices to try for this animal, in order (the first one this computer has is used). Your own recordings replace them.",
+    " - shakeTreeFirst: true makes the tree shake once before Pip's beforePeek lines (and again when the animal peeks).",
+    " - beforePeek: what Pip says before the tree shakes (use [] for nothing).",
+    " - steps: the questions in this round, in order. The animal starts out peeking around the tree.",
+    "     A step with \"jumpOut\": true makes the animal jump out from behind the tree first.",
+    "     lines: what is said before the buttons appear. 'who' is \"pip\" or \"animal\".",
+    "     answer: the button to say (a 'say it with me' step has one button and otherChoices: []).",
+    "     otherChoices: other buttons. model: what Pip says gently if a different button is tapped.",
+    "     choices (instead of answer): a free choice. Every button is fine.",
+    "       Each choice can have a \"recast\": what Pip says right after the child picks it.",
+    "       \"reply\" on the step: what Pip says after ANY choice (like \"Good guess!\").",
+    "     answerReply: what Pip says after the child says the answer (instead of a random praise word).",
+    "     goes: \"in\" or \"on\" on a step: after it, the animal goes in or on the mitten.",
+    "   A button can be plain text like \"In!\" or have a picture like { \"text\": \"Owl!\", \"picture\": \"owl\" }.",
+    "   Pictures you can use: rabbit, hedgehog, owl, bear, mouse, in, on, cold, hungry.",
+    "   A button can also have a \"prompt\", like \"Is he cold?\". Pip reads each prompt while that",
+    "   button lights up (\"Is he cold? Or is he hungry?\"). These buttons stay in the order you write them.",
+    " - inSentence / onSentence: what Pip says when the animal is in or on the mitten.",
+    " - mittenLine: what Pip says about the mitten after the animal squeezes IN and it stretches.",
+    "     Leave it \"\" for nothing.",
+    "",
+    " - listenFor: the KEY WORDS the microphone listens for (any one counts). Example: [\"rabbit\", \"bunny\"].",
+    " - model: what Pip says to recast. Write the TARGET word in CAPITALS (\"IN the mitten!\") and Pip stresses it.",
+    " - oppositeWords: if the child says one of these (like \"on\" for an IN animal), Pip recasts right away with the stressed model.",
+    " - alsoListenFor: small words that should be there too (like \"it's\"). If the child says the key word without them, it still counts, and Pip says the \"expand\" line (\"IT'S Hedgehog!\"), then the child gets one more chance to say it.",
+    " - closeWords: a close word and what Pip says back, like \"porcupine\": \"Close! He looks like a porcupine. It's Hedgehog!\"",
+    " - MICROPHONE: if the child's words don't match, Pip says \"Let's say it together!\" and the model line, then listens once more. After 2 tries the story just goes on.",
+    "",
+    " - IN OR ON is the child's choice: Pip asks \"Should he go IN the mitten or ON the mitten?\" and the animal goes wherever the child says or taps. Each choice has a \"recast\" (\"IN the mitten!\") that Pip says back, stressing the CAPITAL word.",
+    " - needsAChoice: true means the child has to say \"in\" or \"on\" (if not, Pip asks again with askAgain). \"Who is it?\" doesn't need this: any guess counts.",
+    " - wantsToGoOn (Owl): what he says at the end if he is INSIDE the mitten, before he flies up ON top. Animals with this stay on top when the others climb in.",
+    " - ending.coldOnTopLine: what ONE animal sitting ON the mitten says at the end, before they all climb IN.",
+    " - spanish: the animal's name in Spanish. If the child says one of these words on \"Who is it?\", Pip says \"pipSays\" (like \"Yes, conejo! It's Rabbit!\") instead of just \"It's Rabbit!\", so the child hears the English name right after their own word."
+  ],
+  "settings": {
+    "voiceRate": 0.9,
+    "pipVoicePitch": 1.1,
+    "shuffleChoices": true,
+    "pipVoicePitch_note": "1 sounds most natural. Higher numbers sound more like a cartoon but more robotic.",
+    "useRecordings": true,
+    "useMicrophone": true,
+    "useMicrophone_note": "true = the child can answer by talking (Chrome only). The tap buttons always stay as a backup.",
+    "micTries": 2,
+    "listenSeconds": 7,
+    "sayTogether": "Let's say it together!",
+    "backgroundMusic": "",
+    "musicVolume": 0.2,
+    "backgroundMusic_note": "To add music: put a music file (for example a flute track you downloaded) in the audio/music folder, then write its name here, like \"audio/music/flute.mp3\". It plays softly during the story and fades out at night. musicVolume: 0 is silent, 1 is loud.",
+    "praise": ["Yes!", "Great job!", "You did it!", "Wonderful!", "Nice talking!"],
+    "praiseAfterEachTap": false,
+    "praiseAfterEachTap_note": "true = Pip says one of the praise words after each tap. false = no praise words.",
+    "showWordsOnScreen": false,
+    "showWordsOnScreen_note": "true = speech bubbles show the words. false = no words on screen (only on the buttons).",
+    "startButton": "Start",
+    "playAgainButton": "Play again",
+    "whenChildPicksTheOtherPlace": "stay",
+    "whenChildPicksTheOtherPlace_note": "goThenMove = the animal goes where the child picked, then moves to where it likes. stay = it stays where the child picked. sayNoFirst = it says its changeMind line, then goes where it likes."
+  },
+  "intro": [
+    "Hi! I'm Pip.",
+    "It's cooold in the forest today!",
+    { "text": "Oops! Somebody dropped a mitten!", "action": "flyToMitten" }
+  ],
+  "animals": [
+    {
+      "name": "Rabbit",
+      "noise": "thump",
+      "art": "rabbit",
+      "color": "#e9e4dc",
+      "likes": "in",
+      "voicePitch": 1.3,
+      "shakeTreeFirst": true,
+      "beforePeek": ["Oh, I hear something!", "Look at the tree."],
+      "steps": [
+        {
+          "lines": [{ "who": "pip", "text": "Who is it?" }],
+          "choices": [
+            { "text": "Rabbit!", "picture": "rabbit", "listenFor": ["rabbit", "bunny"] },
+            { "text": "Bear!", "picture": "bear", "listenFor": ["bear"] },
+            { "text": "Mouse!", "picture": "mouse", "listenFor": ["mouse"] }
+          ],
+          "reply": ""
+        },
+        { "jumpOut": true, "lines": [{ "who": "pip", "text": "It's Rabbit!" }] },
+        {
+          "lines": [
+            { "who": "pip", "text": "Rabbit is cold. Brrrr!" },
+            { "who": "pip", "text": "Should he go IN the mitten or ON the mitten?" }
+          ],
+          "choices": [
+            {
+              "text": "In the mitten!",
+              "picture": "in",
+              "goes": "in",
+              "listenFor": ["in", "inside", "into"],
+              "recast": "IN the mitten!"
+            },
+            {
+              "text": "On the mitten!",
+              "picture": "on",
+              "goes": "on",
+              "listenFor": ["on", "on top"],
+              "recast": "ON the mitten!"
+            }
+          ],
+          "needsAChoice": true,
+          "askAgain": "IN the mitten, or ON the mitten?",
+          "reply": ""
+        }
+      ],
+      "inSentence": "Rabbit is in the mitten!",
+      "onSentence": "Rabbit is on the mitten!",
+      "mittenLine": "",
+      "spanish": { "listenFor": ["conejo", "conejito", "coneho", "con eho"], "pipSays": "Yes, conejo! It's Rabbit!" },
+      "voiceNames": ["Junior", "Kathy", "Google UK English Female"]
+    },
+    {
+      "name": "Hedgehog",
+      "noise": "snuffle",
+      "art": "hedgehog",
+      "color": "#a0785a",
+      "likes": "in",
+      "voicePitch": 1.2,
+      "beforePeek": [],
+      "steps": [
+        {
+          "lines": [{ "who": "pip", "text": "Who is it?" }],
+          "choices": [
+            { "text": "Hedgehog!", "picture": "hedgehog", "listenFor": ["hedgehog", "hedge hog"] },
+            { "text": "Owl!", "picture": "owl", "listenFor": ["owl"] },
+            { "text": "Rabbit!", "picture": "rabbit", "listenFor": ["rabbit", "bunny"] }
+          ],
+          "reply": ""
+        },
+        { "jumpOut": true, "lines": [{ "who": "pip", "text": "It's Hedgehog!" }] },
+        {
+          "lines": [
+            { "who": "pip", "text": "Hedgehog is cold. Brrrr!" },
+            { "who": "pip", "text": "Should he go IN the mitten or ON the mitten?" }
+          ],
+          "choices": [
+            {
+              "text": "In the mitten!",
+              "picture": "in",
+              "goes": "in",
+              "listenFor": ["in", "inside", "into"],
+              "recast": "IN the mitten!"
+            },
+            {
+              "text": "On the mitten!",
+              "picture": "on",
+              "goes": "on",
+              "listenFor": ["on", "on top"],
+              "recast": "ON the mitten!"
+            }
+          ],
+          "needsAChoice": true,
+          "askAgain": "IN the mitten, or ON the mitten?",
+          "reply": ""
+        }
+      ],
+      "inSentence": "Hedgehog is in the mitten!",
+      "onSentence": "Hedgehog is on the mitten!",
+      "mittenLine": "",
+      "spanish": { "listenFor": ["erizo", "eriso", "arizo"], "pipSays": "Yes, erizo! It's Hedgehog!" },
+      "voiceNames": ["Karen", "Moira", "Tessa"]
+    },
+    {
+      "name": "Owl",
+      "noise": "hoot",
+      "art": "owl",
+      "travel": "fly",
+      "color": "#9b7b5b",
+      "likes": "on",
+      "voicePitch": 0.7,
+      "beforePeek": [],
+      "steps": [
+        {
+          "lines": [{ "who": "pip", "text": "Who is it?" }],
+          "choices": [
+            {
+              "text": "Owl!",
+              "picture": "owl",
+              "listenFor": ["owl", "owls", "howl", "all", "ow", "how", "hole", "awl", "al", "oh well"]
+            },
+            { "text": "Mouse!", "picture": "mouse", "listenFor": ["mouse"] },
+            { "text": "Hedgehog!", "picture": "hedgehog", "listenFor": ["hedgehog", "hedge hog"] }
+          ],
+          "reply": ""
+        },
+        { "jumpOut": true, "lines": [{ "who": "pip", "text": "It's Owl!" }] },
+        {
+          "lines": [
+            { "who": "pip", "text": "Owl likes to sit up high." },
+            { "who": "pip", "text": "Should he go IN the mitten or ON the mitten?" }
+          ],
+          "choices": [
+            {
+              "text": "In the mitten!",
+              "picture": "in",
+              "goes": "in",
+              "listenFor": ["in", "inside", "into"],
+              "recast": "IN the mitten!"
+            },
+            {
+              "text": "On the mitten!",
+              "picture": "on",
+              "goes": "on",
+              "listenFor": ["on", "on top"],
+              "recast": "ON the mitten!"
+            }
+          ],
+          "needsAChoice": true,
+          "askAgain": "IN the mitten, or ON the mitten?",
+          "reply": ""
+        }
+      ],
+      "inSentence": "Owl is in the mitten!",
+      "onSentence": "Owl is on the mitten!",
+      "mittenLine": "",
+      "wantsToGoOn": "I like to sit up high! I'm going ON the mitten!",
+      "spanish": { "listenFor": ["búho", "buho", "bujo", "boo ho", "lechuza"], "pipSays": "Yes, búho! It's Owl!" },
+      "voiceNames": ["Daniel", "Fred", "Google UK English Male"]
+    },
+    {
+      "name": "Bear",
+      "shakeLayers": ["bottom", "middle"],
+      "noise": "growl",
+      "art": "bear",
+      "color": "#8a5a3c",
+      "likes": "in",
+      "voicePitch": 0.75,
+      "beforePeek": [],
+      "steps": [
+        {
+          "lines": [{ "who": "pip", "text": "Who is it?" }],
+          "choices": [
+            { "text": "Bear!", "picture": "bear", "listenFor": ["bear"] },
+            { "text": "Rabbit!", "picture": "rabbit", "listenFor": ["rabbit", "bunny"] },
+            { "text": "Owl!", "picture": "owl", "listenFor": ["owl"] }
+          ],
+          "reply": ""
+        },
+        { "jumpOut": true, "lines": [{ "who": "pip", "text": "It's Bear!" }] },
+        {
+          "lines": [
+            { "who": "pip", "text": "Bear is cold. Brrrr!" },
+            { "who": "pip", "text": "Should he go IN the mitten or ON the mitten?" }
+          ],
+          "choices": [
+            {
+              "text": "In the mitten!",
+              "picture": "in",
+              "goes": "in",
+              "listenFor": ["in", "inside", "into"],
+              "recast": "IN the mitten!"
+            },
+            {
+              "text": "On the mitten!",
+              "picture": "on",
+              "goes": "on",
+              "listenFor": ["on", "on top"],
+              "recast": "ON the mitten!"
+            }
+          ],
+          "needsAChoice": true,
+          "askAgain": "IN the mitten, or ON the mitten?",
+          "reply": ""
+        }
+      ],
+      "inSentence": "Bear is in the mitten!",
+      "onSentence": "Bear is on the mitten!",
+      "mittenLine": "",
+      "spanish": { "listenFor": ["oso", "osito", "osso"], "pipSays": "Yes, oso! It's Bear!" },
+      "voiceNames": ["Ralph", "Bruce", "Albert"]
+    },
+    {
+      "name": "Mouse",
+      "noise": "squeak",
+      "art": "mouse",
+      "color": "#b8b2ad",
+      "likes": "in",
+      "voicePitch": 1.5,
+      "beforePeek": [],
+      "steps": [
+        {
+          "lines": [{ "who": "pip", "text": "Who is it?" }],
+          "choices": [
+            { "text": "Mouse!", "picture": "mouse", "listenFor": ["mouse"] },
+            { "text": "Hedgehog!", "picture": "hedgehog", "listenFor": ["hedgehog", "hedge hog"] },
+            { "text": "Bear!", "picture": "bear", "listenFor": ["bear"] }
+          ],
+          "reply": ""
+        },
+        { "jumpOut": true, "lines": [{ "who": "pip", "text": "It's Mouse!" }] },
+        {
+          "lines": [
+            { "who": "pip", "text": "Mouse is cold. Brrrr!" },
+            { "who": "pip", "text": "Should she go IN the mitten or ON the mitten?" }
+          ],
+          "choices": [
+            {
+              "text": "In the mitten!",
+              "picture": "in",
+              "goes": "in",
+              "listenFor": ["in", "inside", "into"],
+              "recast": "IN the mitten!"
+            },
+            {
+              "text": "On the mitten!",
+              "picture": "on",
+              "goes": "on",
+              "listenFor": ["on", "on top"],
+              "recast": "ON the mitten!"
+            }
+          ],
+          "needsAChoice": true,
+          "askAgain": "IN the mitten, or ON the mitten?",
+          "reply": ""
+        }
+      ],
+      "inSentence": "Mouse is in the mitten!",
+      "onSentence": "Mouse is on the mitten!",
+      "mittenLine": "",
+      "spanish": { "listenFor": ["ratón", "raton", "ratoncito", "ratone"], "pipSays": "Yes, ratón! It's Mouse!" },
+      "voiceNames": ["Princess", "Tessa", "Google UK English Female"]
+    }
+  ],
+  "ending": {
+    "_notes": [
+      "beforeNight: Pip's lines after the last animal gets in. Then the sky turns to night.",
+      "goodNightStep: the child says good night. answerReply is what Pip says back.",
+      "starLine: what Pip says (leave it \"\" to say nothing) while the shooting star zooms across the sky, loops, and lights the campfire.",
+      "theEnd: the words shown at the very end, while the music fades.",
+      "sayTheEnd: true makes Pip say \"The End\" out loud; false just shows it."
+    ],
+    "beforeNight": [],
+    "goodNightStep": {
+      "lines": [{ "who": "pip", "text": "Good night, animals! Can you say good night?" }],
+      "answer": "Good night!",
+      "otherChoices": [],
+      "model": "Good night!",
+      "answerReply": "Good night!",
+      "listenFor": ["night", "goodnight"]
+    },
+    "starLine": "",
+    "theEnd": "The End",
+    "sayTheEnd": false,
+    "coldOnTopLine": "Brrr! It's cold! Let's go IN the mitten!"
+  }
+}

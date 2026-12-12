@@ -1,0 +1,1751 @@
+/* =========================================================
+   game.js — how the game WORKS
+
+   You normally don't need to edit this file.
+   All the words, animals, and answers live in content.json.
+
+   The file is in sections:
+     1. Settings and helpers
+     2. Drawings (pictures made with SVG code)
+     3. Sounds (footsteps, pops, the song) and the voices
+     4. Showing things on screen (speech bubbles, buttons)
+     5. The story itself (intro, each round, the ending)
+     6. Starting the game
+   ========================================================= */
+
+
+/* ---------------------------------------------------------
+   1. SETTINGS AND HELPERS
+   --------------------------------------------------------- */
+
+// The story text, loaded from content.json when the page opens.
+let content = null;
+
+// Is the voice turned on? (The 🗣️ button in the corner switches this.)
+let soundOn = true;
+
+// The last thing said before the buttons appeared, so 🔊 can repeat it.
+let lastLines = [];
+let currentAnimal = null;
+let isSpeaking = false;
+let softVoice = false; // true at bedtime: Pip talks more quietly and slowly
+
+// For testing only: adding ?fast to the web address makes all the pauses short.
+const SPEED = new URLSearchParams(location.search).has("fast") ? 0.1 : 1;
+
+// Grab the parts of the page we will change.
+const el = {
+  scene: document.getElementById("scene"),
+  snow: document.getElementById("snow"),
+  backdrop: document.getElementById("backdrop"),
+  pip: document.getElementById("pip"),
+  pipBubble: document.getElementById("pip-bubble"),
+  animalBubble: document.getElementById("animal-bubble"),
+  mittenArea: document.getElementById("mitten-area"),
+  mitten: document.getElementById("mitten"),
+  inside: document.getElementById("inside-animals"),
+  onTop: document.getElementById("on-top"),
+  visitor: document.getElementById("visitor"),
+  bigTree: document.getElementById("big-tree"),
+  peekClip: document.getElementById("peek-clip"),
+  gnStars: document.getElementById("goodnight-stars"),
+  theEnd: document.getElementById("the-end"),
+  popped: document.getElementById("popped-animals"),
+  campfire: document.getElementById("campfire"),
+  choices: document.getElementById("choices"),
+  startScreen: document.getElementById("start-screen"),
+  startButton: document.getElementById("start-button"),
+  loadMessage: document.getElementById("load-message"),
+  repeatButton: document.getElementById("repeat-button"),
+  soundButton: document.getElementById("sound-button"),
+};
+
+// Wait a number of milliseconds (1000 ms = 1 second).
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms * SPEED));
+}
+
+// Pick a random item from a list.
+function randomItem(list) {
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+// Mix up the order of a list (so the right answer isn't always first).
+function shuffle(list) {
+  const copy = list.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+// A button in content.json can be "Text" or { "text": "...", "picture": "..." }.
+// This turns both kinds into the same shape.
+function toChoice(item, isCorrect) {
+  if (typeof item === "string") return { text: item, picture: null, correct: isCorrect };
+  return { text: item.text, picture: item.picture || null, prompt: item.prompt || null, correct: isCorrect };
+}
+
+
+/* ---------------------------------------------------------
+   2. DRAWINGS
+   Each drawing is a small piece of SVG code (a way to draw shapes).
+   All animals are drawn on a 200 x 200 square.
+   --------------------------------------------------------- */
+
+// Makes the spiky outline for the hedgehog's back.
+function spikyBack(cx, cy, rx, ry, count, spikeSize) {
+  const points = [];
+  for (let i = 0; i <= count * 2; i++) {
+    const angle = Math.PI + (Math.PI * i) / (count * 2);
+    const reach = i % 2 === 0 ? 1 : 1 + spikeSize;
+    points.push(`${cx + rx * reach * Math.cos(angle)},${cy + ry * reach * Math.sin(angle)}`);
+  }
+  points.push(`${cx + rx},${cy + ry * 0.7}`, `${cx - rx},${cy + ry * 0.7}`);
+  return points.join(" ");
+}
+
+const ART = {
+  // Pip, the friendly cardinal
+  pip: () => `
+    <svg viewBox="0 0 200 200" aria-label="Pip the cardinal">
+      <path d="M45 125 L5 165 L22 118 Z" fill="#a8323a"/>
+      <ellipse cx="100" cy="125" rx="62" ry="52" fill="#d94a4a"/>
+      <ellipse cx="118" cy="142" rx="32" ry="24" fill="#e8726b"/>
+      <path d="M100 52 L112 14 L130 52 Z" fill="#d94a4a"/>
+      <circle cx="117" cy="78" r="38" fill="#d94a4a"/>
+      <ellipse cx="138" cy="86" rx="19" ry="15" fill="#3d3034"/>
+      <path d="M148 78 L176 89 L148 99 Z" fill="#f2a65a"/>
+      <g class="eye"><circle cx="130" cy="72" r="6" fill="#2b2b2b"/><circle cx="132" cy="70" r="2" fill="#fff"/></g>
+      <ellipse cx="82" cy="128" rx="34" ry="22" fill="#b93b40" transform="rotate(-18 82 128)"/>
+      <path d="M95 175 L92 192 M112 175 L115 192" stroke="#e08a4a" stroke-width="5" stroke-linecap="round"/>
+    </svg>`,
+
+  // Rabbit has a soft gray outline (stroke) so she stands out against the white snow.
+  rabbit: () => `
+    <svg viewBox="0 0 200 200" aria-label="rabbit">
+      <!-- The front ear (class "front-ear") flops out sideways while Rabbit peeks, as a clue. -->
+      <g class="front-ear">
+        <ellipse cx="80" cy="48" rx="15" ry="42" fill="#e2d8cb" stroke="#7d7268" stroke-width="4"/>
+        <ellipse cx="80" cy="50" rx="7" ry="31" fill="#eeb3b9"/>
+      </g>
+      <ellipse cx="120" cy="48" rx="15" ry="42" fill="#e2d8cb" stroke="#7d7268" stroke-width="4"/>
+      <ellipse cx="120" cy="50" rx="7" ry="31" fill="#eeb3b9"/>
+      <ellipse cx="100" cy="152" rx="55" ry="42" fill="#e2d8cb" stroke="#7d7268" stroke-width="4"/>
+      <circle cx="100" cy="102" r="40" fill="#ece4d9" stroke="#7d7268" stroke-width="4"/>
+      <circle class="eye" cx="86" cy="96" r="5.5" fill="#2e2e2e"/>
+      <circle class="eye" cx="114" cy="96" r="5.5" fill="#2e2e2e"/>
+      <circle cx="78" cy="112" r="7" fill="#f2b3b9" opacity="0.8"/>
+      <circle cx="122" cy="112" r="7" fill="#f2b3b9" opacity="0.8"/>
+      <ellipse class="nose" cx="100" cy="110" rx="6" ry="4.5" fill="#d97f8a"/>
+      <path d="M94 118 Q100 123 106 118" stroke="#7d7268" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <ellipse class="foot-a" cx="75" cy="190" rx="20" ry="8" fill="#d3c8ba" stroke="#7d7268" stroke-width="3"/>
+      <ellipse class="foot-b" cx="125" cy="190" rx="20" ry="8" fill="#d3c8ba" stroke="#7d7268" stroke-width="3"/>
+    </svg>`,
+
+  hedgehog: () => `
+    <svg viewBox="0 0 200 200" aria-label="hedgehog">
+      <polygon points="${spikyBack(115, 135, 70, 50, 11, 0.28)}" fill="#6e5040"/>
+      <ellipse cx="115" cy="140" rx="58" ry="38" fill="#8a6650"/>
+      <ellipse cx="62" cy="145" rx="40" ry="32" fill="#e6c9a8"/>
+      <ellipse cx="28" cy="152" rx="14" ry="10" fill="#e6c9a8"/>
+      <circle class="nose" cx="17" cy="152" r="6" fill="#3a2e2a"/>
+      <circle cx="78" cy="118" r="10" fill="#d9b590"/>
+      <g class="eye"><circle cx="52" cy="136" r="5" fill="#3a3a3a"/><circle cx="54" cy="134" r="1.6" fill="#fff"/></g>
+      <circle cx="56" cy="154" r="6" fill="#f2b9ab" opacity="0.6"/>
+      <ellipse class="foot-a" cx="72" cy="182" rx="14" ry="7" fill="#d9b590"/>
+      <ellipse class="foot-b" cx="140" cy="182" rx="14" ry="7" fill="#d9b590"/>
+    </svg>`,
+
+  owl: () => `
+    <svg viewBox="0 0 200 200" aria-label="owl">
+      <path d="M55 62 L48 22 L84 48 Z" fill="#85674a"/>
+      <path d="M145 62 L152 22 L116 48 Z" fill="#85674a"/>
+      <ellipse cx="100" cy="115" rx="60" ry="72" fill="#9b7b5b"/>
+      <ellipse cx="44" cy="125" rx="16" ry="40" fill="#85674a"/>
+      <ellipse cx="156" cy="125" rx="16" ry="40" fill="#85674a"/>
+      <ellipse cx="100" cy="140" rx="38" ry="42" fill="#e3d2bb"/>
+      <path d="M85 130 l5 5 l5 -5 M105 130 l5 5 l5 -5 M95 148 l5 5 l5 -5" stroke="#c4ad8f" stroke-width="2.5" fill="none"/>
+      <circle cx="78" cy="85" r="22" fill="#85674a"/>
+      <circle cx="122" cy="85" r="22" fill="#85674a"/>
+      <g class="eye"><circle cx="78" cy="85" r="22" fill="#fbf6ec"/><circle cx="78" cy="86" r="10" fill="#3a2e2a"/><circle cx="81" cy="82" r="3" fill="#fff"/></g>
+      <g class="eye"><circle cx="122" cy="85" r="22" fill="#fbf6ec"/><circle cx="122" cy="86" r="10" fill="#3a2e2a"/><circle cx="125" cy="82" r="3" fill="#fff"/></g>
+      <path d="M92 102 L108 102 L100 117 Z" fill="#f2a65a"/>
+      <path class="foot-a" d="M85 186 v8 M95 186 v8" stroke="#e08a4a" stroke-width="5" stroke-linecap="round"/>
+      <path class="foot-b" d="M105 186 v8 M115 186 v8" stroke="#e08a4a" stroke-width="5" stroke-linecap="round"/>
+    </svg>`,
+
+  // face can be "normal", "windup" (ah... ah...) or "choo" (puckered lips!)
+  bear: (face = "normal") => `
+    <svg viewBox="0 0 200 200" aria-label="bear">
+      <circle cx="58" cy="52" r="21" fill="#8a5a3c"/>
+      <circle cx="142" cy="52" r="21" fill="#8a5a3c"/>
+      <circle cx="58" cy="52" r="10" fill="#c49a78"/>
+      <circle cx="142" cy="52" r="10" fill="#c49a78"/>
+      <ellipse cx="100" cy="160" rx="72" ry="42" fill="#8a5a3c"/>
+      <ellipse cx="100" cy="168" rx="40" ry="26" fill="#b98a64"/>
+      <ellipse class="foot-a" cx="62" cy="194" rx="22" ry="9" fill="#7a4d33"/>
+      <ellipse class="foot-b" cx="138" cy="194" rx="22" ry="9" fill="#7a4d33"/>
+      <circle cx="100" cy="96" r="52" fill="#93623f"/>
+      <ellipse cx="100" cy="117" rx="25" ry="19" fill="#d8b48f"/>
+      <ellipse cx="100" cy="108" rx="10" ry="7" fill="#3a2a22"/>
+      ${bearFace(face)}
+    </svg>`,
+
+  mouse: () => `
+    <svg viewBox="0 0 200 200" aria-label="mouse">
+      <path d="M140 172 Q192 168 184 128" stroke="#d9a3a8" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <circle cx="62" cy="72" r="28" fill="#b8b2ad"/>
+      <circle cx="138" cy="72" r="28" fill="#b8b2ad"/>
+      <circle cx="62" cy="72" r="17" fill="#f2c4c8"/>
+      <circle cx="138" cy="72" r="17" fill="#f2c4c8"/>
+      <ellipse cx="100" cy="157" rx="46" ry="36" fill="#b8b2ad"/>
+      <ellipse cx="100" cy="112" rx="40" ry="36" fill="#c6c0bb"/>
+      <circle class="eye" cx="87" cy="106" r="5" fill="#2e2e2e"/>
+      <circle class="eye" cx="113" cy="106" r="5" fill="#2e2e2e"/>
+      <circle class="nose" cx="100" cy="124" r="6" fill="#e79aa2"/>
+      <path d="M90 124 L64 118 M90 128 L64 132 M110 124 L136 118 M110 128 L136 132" stroke="#8f8984" stroke-width="2" stroke-linecap="round"/>
+      <ellipse class="foot-a" cx="80" cy="190" rx="14" ry="6" fill="#d9a3a8"/>
+      <ellipse class="foot-b" cx="120" cy="190" rx="14" ry="6" fill="#d9a3a8"/>
+    </svg>`,
+
+  // A simple round animal, used when content.json names an art we haven't drawn.
+  generic: (color) => `
+    <svg viewBox="0 0 200 200" aria-label="animal">
+      <circle cx="68" cy="62" r="18" fill="${color}"/>
+      <circle cx="132" cy="62" r="18" fill="${color}"/>
+      <ellipse class="foot-a" cx="72" cy="192" rx="18" ry="8" fill="${color}"/>
+      <ellipse class="foot-b" cx="128" cy="192" rx="18" ry="8" fill="${color}"/>
+      <ellipse cx="100" cy="155" rx="58" ry="40" fill="${color}"/>
+      <circle cx="100" cy="102" r="45" fill="${color}"/>
+      <circle class="eye" cx="84" cy="96" r="5.5" fill="#2e2e2e"/>
+      <circle class="eye" cx="116" cy="96" r="5.5" fill="#2e2e2e"/>
+      <ellipse cx="100" cy="112" rx="7" ry="5" fill="#3a2e2a"/>
+      <path d="M92 121 Q100 127 108 121" stroke="#3a2e2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    </svg>`,
+
+  // The red mitten, lying in the snow. The thumb leans toward the fingertips, and the cuff (the
+  // opening) is on the right, facing the tree. Animals IN the mitten peek out of it.
+  mitten: () => `
+    <svg viewBox="0 0 340 240" aria-label="red mitten">
+      <path d="M216 100 C210 76 188 62 162 64 C142 66 138 86 154 94 C168 100 184 100 216 100 Z" fill="#b83b37"/>
+      <path d="M240 96 L128 96 Q62 96 62 150 Q62 204 128 204 L240 204 Z" fill="#c8443f"/>
+      <polyline points="86,126 94,117 102,126 110,117 118,126 126,117 134,126 142,117 150,126 158,117 166,126 174,117 182,126 190,117 198,126 206,117 214,126 222,117" stroke="#f6e7e3" stroke-width="5" fill="none" stroke-linejoin="round"/>
+      <g stroke="#f6e7e3" stroke-width="4" stroke-linecap="round" fill="none">
+        <path d="M160 145 v40 M143 155 l34 20 M143 175 l34 -20"/>
+      </g>
+      <g fill="#f6e7e3"><circle cx="100" cy="165" r="4"/><circle cx="118" cy="182" r="4"/><circle cx="205" cy="165" r="4"/><circle cx="215" cy="184" r="4"/></g>
+      <path d="M220 92 L262 58 Q276 54 278 70 L278 200 Q276 214 262 212 L220 208 Z" fill="#f7f3ee"/>
+      <path d="M232 84 v120 M244 74 v134 M256 64 v146" stroke="#e4ddd3" stroke-width="4"/>
+      <path d="M222 106 L268 78 M222 194 L268 198" stroke="#c8443f" stroke-width="4"/>
+      <ellipse cx="272" cy="132" rx="18" ry="76" fill="#efe8de"/>
+      <ellipse cx="274" cy="132" rx="11" ry="69" fill="#6e2a2a"/>
+    </svg>`,
+
+  // Button pictures for "In!" and "On!": a little lying mitten with a ball peeking out, or sitting on top.
+  in: () => `
+    <svg viewBox="0 0 170 120" aria-label="in">
+      <path d="M120 44 L55 44 Q14 44 14 78 Q14 112 55 112 L120 112 Z" fill="#c8443f"/>
+      <rect x="112" y="38" width="30" height="80" rx="8" fill="#f7f3ee"/>
+      <ellipse cx="143" cy="78" rx="7" ry="36" fill="#6e2a2a"/>
+      <path d="M143 60 A18 18 0 0 1 143 96 Z" fill="#f2c14e"/>
+    </svg>`,
+  on: () => `
+    <svg viewBox="0 0 170 120" aria-label="on">
+      <circle cx="75" cy="26" r="18" fill="#f2c14e"/>
+      <path d="M120 44 L55 44 Q14 44 14 78 Q14 112 55 112 L120 112 Z" fill="#c8443f"/>
+      <rect x="112" y="38" width="30" height="80" rx="8" fill="#f7f3ee"/>
+      <ellipse cx="143" cy="78" rx="7" ry="36" fill="#6e2a2a"/>
+    </svg>`,
+
+  // Button pictures for "In!" and "On!": a little standing mitten with a ball IN it, or ON its thumb.
+  in: () => `
+    <svg viewBox="-14 0 134 140" aria-label="in">
+      <circle cx="60" cy="26" r="18" fill="#f2c14e"/>
+      <ellipse cx="22" cy="92" rx="11" ry="22" fill="#b83b37" transform="rotate(-20 22 92)"/>
+      <path d="M30 48 C20 80 20 110 32 128 C45 142 80 142 92 128 C104 110 102 80 92 48 Z" fill="#c8443f"/>
+      <rect x="24" y="30" width="74" height="22" rx="6" fill="#f7f3ee"/>
+    </svg>`,
+  on: () => `
+    <svg viewBox="-14 0 134 140" aria-label="on">
+      <ellipse cx="22" cy="92" rx="11" ry="22" fill="#b83b37" transform="rotate(-20 22 92)"/>
+      <path d="M30 48 C20 80 20 110 32 128 C45 142 80 142 92 128 C104 110 102 80 92 48 Z" fill="#c8443f"/>
+      <rect x="24" y="30" width="74" height="22" rx="6" fill="#f7f3ee"/>
+      <circle cx="12" cy="54" r="15" fill="#f2c14e"/>
+    </svg>`,
+
+  // The magic campfire: stones, logs, and three flickering flames
+  campfire: () => `
+    <svg viewBox="0 0 200 200" aria-label="campfire">
+      <path class="flame flame-1" d="M100 40 C130 80 140 110 125 140 C115 160 85 160 75 140 C60 110 75 80 100 40 Z" fill="#f28c38"/>
+      <path class="flame flame-2" d="M100 75 C120 100 125 120 115 142 C108 156 92 156 85 142 C76 120 82 100 100 75 Z" fill="#f9c74f"/>
+      <path class="flame flame-3" d="M100 105 C110 118 112 130 107 143 C103 150 97 150 93 143 C88 130 90 118 100 105 Z" fill="#fff3c4"/>
+      <rect x="45" y="145" width="110" height="18" rx="9" fill="#8b5a3c" transform="rotate(12 100 154)"/>
+      <rect x="45" y="145" width="110" height="18" rx="9" fill="#9c6a48" transform="rotate(-12 100 154)"/>
+      <g fill="#9aa5ad"><ellipse cx="38" cy="172" rx="16" ry="11"/><ellipse cx="70" cy="180" rx="16" ry="11"/>
+        <ellipse cx="100" cy="183" rx="16" ry="11"/><ellipse cx="130" cy="180" rx="16" ry="11"/><ellipse cx="162" cy="172" rx="16" ry="11"/></g>
+    </svg>`,
+
+  // Button pictures for "cold" (a snowflake) and "hungry" (a carrot)
+  cold: () => `
+    <svg viewBox="0 0 120 120" aria-label="cold">
+      <circle cx="60" cy="60" r="54" fill="#d8e9f6"/>
+      <g stroke="#5b8fc7" stroke-width="7" stroke-linecap="round" fill="none">
+        <path d="M60 22 v76 M27 41 l66 38 M27 79 l66 -38"/>
+        <path d="M50 30 l10 10 l10 -10 M50 90 l10 -10 l10 10"/>
+      </g>
+    </svg>`,
+  hungry: () => `
+    <svg viewBox="0 0 120 120" aria-label="hungry">
+      <circle cx="60" cy="60" r="54" fill="#fdeedd"/>
+      <path d="M78 34 L40 96 Q34 104 42 100 L88 52 Q92 40 78 34 Z" fill="#f08a3c"/>
+      <path d="M48 76 l8 4 M58 62 l8 4 M68 50 l7 3" stroke="#c96a26" stroke-width="3" stroke-linecap="round"/>
+      <path d="M82 38 Q86 18 96 16 M84 40 Q98 28 108 32 M80 36 Q76 20 82 12" stroke="#5e9e4f" stroke-width="6" stroke-linecap="round" fill="none"/>
+    </svg>`,
+
+  // The big tree the animals hide behind
+  bigTree: () => `
+    <svg viewBox="0 0 200 400" preserveAspectRatio="xMidYMax meet">
+      <rect class="trunk" x="78" y="318" width="44" height="82" rx="4" fill="#8b6b55"/>
+      <path d="M90 330 Q94 360 89 392 M108 326 Q104 352 110 386" stroke="#6f5443" stroke-width="3" fill="none"/>
+      <polygon points="100,20 40,140 160,140" fill="#7e9fa6"/>
+      <polygon points="100,90 25,240 175,240" fill="#7495a0"/>
+      <polygon points="100,170 10,340 190,340" fill="#6a8b93"/>
+      <path d="M78 64 Q100 52 122 64 L100 20 Z" fill="#fff"/>
+      <path d="M45 136 Q70 128 100 138 Q130 128 155 136 L150 140 L50 140 Z" fill="#fff"/>
+      <path d="M30 236 Q65 226 100 238 Q135 226 170 236 L175 240 L25 240 Z" fill="#fff"/>
+      <path d="M15 334 Q60 322 100 336 Q140 322 185 334 L190 340 L10 340 Z" fill="#fff"/>
+    </svg>`,
+
+  // Snowy hills and faraway trees
+  backdrop: () => `
+    <svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMax slice">
+      <g fill="#b9cdd4">
+        <polygon points="120,330 90,420 150,420"/><polygon points="200,310 165,420 235,420"/>
+        <polygon points="560,320 530,420 590,420"/><polygon points="640,300 600,420 680,420"/>
+      </g>
+      <path d="M0 420 Q250 360 500 410 Q750 460 1000 390 L1000 600 L0 600 Z" fill="#eef4f9"/>
+      <path d="M0 480 Q300 430 600 470 Q820 500 1000 460 L1000 600 L0 600 Z" fill="#ffffff"/>
+    </svg>`,
+};
+
+// The bear's eyes and mouth: normal, winding up to sneeze, or the big puckered CHOO!
+function bearFace(face) {
+  if (face === "windup") {
+    return `
+      <path d="M72 86 Q80 80 88 86 M112 86 Q120 80 128 86" stroke="#2b2220" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <ellipse cx="100" cy="127" rx="9" ry="7" fill="#5a2a22"/>
+      <path d="M90 99 l-6 -4 M110 99 l6 -4" stroke="#3a2a22" stroke-width="2.5" stroke-linecap="round"/>`;
+  }
+  if (face === "choo") {
+    return `
+      <path d="M72 82 l12 6 l-12 6 M128 82 l-12 6 l12 6" stroke="#2b2220" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="70" cy="112" r="12" fill="#e9a08f" opacity="0.8"/>
+      <circle cx="130" cy="112" r="12" fill="#e9a08f" opacity="0.8"/>
+      <ellipse cx="100" cy="128" rx="10" ry="8" fill="#d9707a"/>
+      <ellipse cx="100" cy="128" rx="4" ry="3.5" fill="#7a2a30"/>
+      <path d="M118 128 l22 -4 M118 134 l24 4 M82 128 l-22 -4 M82 134 l-24 4" stroke="#bfe0f2" stroke-width="4" stroke-linecap="round"/>`;
+  }
+  return `
+      <path d="M92 124 Q100 130 108 124" stroke="#3a2a22" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <g class="eye"><circle cx="80" cy="88" r="6" fill="#2b2220"/><circle cx="82" cy="86" r="2" fill="#fff"/></g>
+      <g class="eye"><circle cx="120" cy="88" r="6" fill="#2b2220"/><circle cx="122" cy="86" r="2" fill="#fff"/></g>`;
+}
+
+// Get the drawing for an animal from content.json.
+function animalArt(animal) {
+  const draw = ART[animal.art];
+  if (draw && ["rabbit", "hedgehog", "owl", "bear", "mouse"].includes(animal.art)) return draw();
+  return ART.generic(animal.color || "#c9a27e");
+}
+
+// Get a small picture for a button.
+function buttonPicture(name) {
+  if (ART[name]) return ART[name]();
+  return "";
+}
+
+
+/* ---------------------------------------------------------
+   3. SOUNDS AND VOICE
+   Sounds are made by the browser (no sound files needed).
+   --------------------------------------------------------- */
+
+let audio = null; // created after the first tap (browsers require a tap first)
+
+// Play one soft musical note. freq = pitch in Hz, start/length in seconds.
+function playNote(freq, start, length, type = "triangle", volume = 0.12, output = null) {
+  if (!audio || !soundOn) return;
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  const t = audio.currentTime + start;
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(volume, t + 0.03);           // soft start
+  gain.gain.exponentialRampToValueAtTime(0.001, t + length);      // gentle fade
+  osc.connect(gain).connect(output || audio.destination);
+  osc.start(t);
+  osc.stop(t + length + 0.05);
+}
+
+// Soft footsteps crunching in the snow: an animal is coming!
+function footstepSound() {
+  if (!audio || !soundOn) return;
+  for (let step = 0; step < 4; step++) {
+    // Each crunch is a tiny burst of soft "noise", like shoes in snow.
+    const length = 0.16;
+    const buffer = audio.createBuffer(1, audio.sampleRate * length, audio.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 2);
+    }
+    const noise = audio.createBufferSource();
+    noise.buffer = buffer;
+    const filter = audio.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.value = 1100 + Math.random() * 500;
+    const gain = audio.createGain();
+    gain.gain.value = 0.5;
+    noise.connect(filter).connect(gain).connect(audio.destination);
+    noise.start(audio.currentTime + step * 0.38);
+  }
+}
+
+// Branches rustling: soft "shh-shh-shh" noise that gets louder and softer, like a shaking tree.
+function rustleSound() {
+  if (!audio || !soundOn) return;
+  const length = 1.8;
+  const buffer = audio.createBuffer(1, audio.sampleRate * length, audio.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) {
+    const t = i / audio.sampleRate;
+    const shake = 0.5 + 0.5 * Math.sin(t * Math.PI * 2 * 6.5);   // about 6 shakes a second
+    const fade = Math.sin((Math.PI * t) / length);                 // fade in and out
+    data[i] = (Math.random() * 2 - 1) * shake * fade;
+  }
+  const noise = audio.createBufferSource();
+  noise.buffer = buffer;
+  const filter = audio.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.frequency.value = 3000;
+  filter.Q.value = 0.7;
+  const gain = audio.createGain();
+  gain.gain.value = 0.35;
+  noise.connect(filter).connect(gain).connect(audio.destination);
+  noise.start();
+}
+
+// A little "boop" that rises, for hops and pops.
+function popSound() {
+  if (!audio || !soundOn) return;
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  osc.type = "sine";
+  const t = audio.currentTime;
+  osc.frequency.setValueAtTime(300, t);
+  osc.frequency.exponentialRampToValueAtTime(700, t + 0.15);
+  gain.gain.setValueAtTime(0.15, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+  osc.connect(gain).connect(audio.destination);
+  osc.start(t);
+  osc.stop(t + 0.3);
+}
+
+// A tiny soft "puff" for each hop in the snow.
+function popSoftSound() {
+  playNote(220 + Math.random() * 40, 0, 0.12, "sine", 0.12);
+}
+
+// ---------- ANIMAL NOISES (a clue for "Who is it?") ----------
+// Each animal makes its own little noise when it peeks out from behind the tree.
+// If you record a real noise, save it as audio/<animal>/noise.mp3 (for example
+// audio/owl/noise.mp3) and the game will play your recording instead.
+
+// A short burst of soft "noise" (like breath or a sniff), shaped by a filter.
+function noiseBurst(start, length, filterFreq, volume) {
+  const buffer = audio.createBuffer(1, Math.floor(audio.sampleRate * length), audio.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) {
+    const fade = Math.sin((Math.PI * i) / data.length); // fade in and out
+    data[i] = (Math.random() * 2 - 1) * fade;
+  }
+  const noise = audio.createBufferSource();
+  noise.buffer = buffer;
+  const filter = audio.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.frequency.value = filterFreq;
+  const gain = audio.createGain();
+  gain.gain.value = volume;
+  noise.connect(filter).connect(gain).connect(audio.destination);
+  noise.start(audio.currentTime + start);
+}
+
+// One tone that slides from one pitch to another (for hoots, squeaks and growls).
+function slideNote(fromFreq, toFreq, start, length, type, volume, wobble = 0) {
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  osc.type = type;
+  const t = audio.currentTime + start;
+  osc.frequency.setValueAtTime(fromFreq, t);
+  osc.frequency.exponentialRampToValueAtTime(toFreq, t + length);
+  if (wobble) {
+    // A slow wobble in loudness, like a rumbly growl
+    const lfo = audio.createOscillator();
+    const lfoGain = audio.createGain();
+    lfo.frequency.value = wobble;
+    lfoGain.gain.value = volume * 0.5;
+    lfo.connect(lfoGain).connect(gain.gain);
+    lfo.start(t);
+    lfo.stop(t + length + 0.05);
+  }
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(volume, t + 0.06);
+  gain.gain.linearRampToValueAtTime(volume, t + length * 0.7);
+  gain.gain.linearRampToValueAtTime(0.0001, t + length);
+  let out = gain;
+  if (type === "sawtooth") {
+    // Soften buzzy sounds so they are gentle, not scary
+    const soft = audio.createBiquadFilter();
+    soft.type = "lowpass";
+    soft.frequency.value = 500;
+    gain.connect(soft);
+    out = soft;
+  }
+  osc.connect(gain);
+  out.connect(audio.destination);
+  osc.start(t);
+  osc.stop(t + length + 0.05);
+}
+
+// Bear's "rawr": a buzzy tone shaped by two filters so it sounds like an open-mouth "aah",
+// sliding up and then down in pitch, with a little breath mixed in.
+function bearRawr() {
+  const t = audio.currentTime;
+  const length = 0.9;
+  const osc = audio.createOscillator();
+  osc.type = "sawtooth";
+  osc.frequency.setValueAtTime(150, t);
+  osc.frequency.linearRampToValueAtTime(210, t + 0.25);   // up...
+  osc.frequency.linearRampToValueAtTime(130, t + length); // ...and down
+  const gain = audio.createGain();
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(0.25, t + 0.08);
+  gain.gain.linearRampToValueAtTime(0.2, t + length * 0.6);
+  gain.gain.linearRampToValueAtTime(0.0001, t + length);
+  // Two "mouth shape" filters make it sound like "aah" instead of a buzz.
+  const mix = audio.createGain();
+  for (const [freq, level] of [[750, 1], [1200, 0.6]]) {
+    const mouth = audio.createBiquadFilter();
+    mouth.type = "bandpass";
+    mouth.frequency.value = freq;
+    mouth.Q.value = 5;
+    const lvl = audio.createGain();
+    lvl.gain.value = level * 3;
+    gain.connect(mouth).connect(lvl).connect(mix);
+  }
+  osc.connect(gain);
+  mix.connect(audio.destination);
+  osc.start(t);
+  osc.stop(t + length + 0.05);
+  noiseBurst(0, 0.5, 900, 0.25); // a breathy start
+}
+
+// The noise each animal makes. The name matches "noise" in content.json.
+const ANIMAL_NOISES = {
+  // Rabbit: thump, thump with a back foot, then a quick sniff-sniff
+  thump: () => {
+    slideNote(120, 55, 0, 0.18, "sine", 0.5);
+    slideNote(120, 55, 0.35, 0.18, "sine", 0.5);
+    noiseBurst(0.8, 0.08, 2500, 0.5);
+    noiseBurst(0.95, 0.08, 2500, 0.5);
+  },
+  // Hedgehog: snuffly little snorts
+  snuffle: () => {
+    for (let i = 0; i < 5; i++) noiseBurst(i * 0.16, 0.1, 900 + (i % 2) * 300, 0.8);
+  },
+  // Owl: "Hoo... hoo-hoo"
+  hoot: () => {
+    slideNote(420, 380, 0, 0.45, "sine", 0.22);
+    slideNote(400, 360, 0.7, 0.22, "sine", 0.2);
+    slideNote(400, 340, 1.0, 0.5, "sine", 0.2);
+  },
+  // Bear: a soft, friendly "rawr" (a voice-like sound, not a low rumble)
+  growl: () => bearRawr(),
+  // Mouse: tiny squeak-squeaks
+  squeak: () => {
+    slideNote(2400, 3300, 0, 0.09, "sine", 0.08);
+    slideNote(2500, 3500, 0.16, 0.09, "sine", 0.08);
+    slideNote(2400, 3200, 0.45, 0.12, "sine", 0.08);
+  },
+};
+
+// Play the animal's noise: a recording if there is one, else the built-in sound.
+async function animalNoise(animal) {
+  if (!animal.noise || !soundOn) return;
+  const played = await playRecording(animal.art || animal.name.toLowerCase(), "noise");
+  if (played || !audio) return;
+  const make = ANIMAL_NOISES[animal.noise];
+  if (make) make();
+  await wait(1300);
+}
+
+// The closing lullaby: a short, slow, original tune.
+// Each pair is [note frequency in Hz, how many beats it lasts].
+const SONG = [
+  [330, 1], [392, 1], [523, 2], [494, 1], [392, 2],
+  [440, 1], [349, 1], [294, 2], [392, 3],
+  [330, 1], [392, 1], [523, 2], [494, 1], [440, 2],
+  [392, 1], [330, 1], [294, 2], [262, 4],
+];
+// The lullaby plays over and over, softly, until fadeOutMusic() is called.
+let music = null;
+function startLullaby() {
+  if (!audio) return;
+  const beat = 0.55; // seconds per beat (bigger = slower)
+  const volumeKnob = audio.createGain();
+  volumeKnob.connect(audio.destination);
+  let songLength = 0;
+  SONG.forEach(([, beats]) => (songLength += beats * beat));
+  const playOnce = () => {
+    let time = 0;
+    for (const [freq, beats] of SONG) {
+      playNote(freq, time, beats * beat * 0.98, "sine", 0.08, volumeKnob);
+      time += beats * beat;
+    }
+  };
+  playOnce();
+  music = { volumeKnob, repeat: setInterval(playOnce, songLength * 1000) };
+}
+
+// The music gets quieter and quieter, then stops.
+function fadeOutMusic(seconds) {
+  if (!music) return;
+  const knob = music.volumeKnob.gain;
+  knob.setValueAtTime(knob.value, audio.currentTime);
+  knob.linearRampToValueAtTime(0, audio.currentTime + seconds);
+  clearInterval(music.repeat);
+  const old = music;
+  music = null;
+  setTimeout(() => old.volumeKnob.disconnect(), seconds * 1000 + 500);
+}
+
+// A soft, high chime when a good-night star appears.
+// One soft bell note, rung ONCE when an animal gets into (or onto) the mitten.
+// The notes climb a step each time: Rabbit do, Hedgehog re, Owl mi, Bear fa, Mouse sol.
+const BELL_NOTES = [523.25, 587.33, 659.25, 698.46, 783.99]; // C, D, E, F, G
+function bellSound(roundNumber) {
+  const freq = BELL_NOTES[roundNumber % BELL_NOTES.length];
+  playNote(freq, 0, 1.6, "sine", 0.14);         // the main ring
+  playNote(freq * 2, 0, 0.9, "sine", 0.04);     // a little shimmer on top
+  playNote(freq * 3.01, 0, 0.5, "sine", 0.015); // bell "ting"
+}
+
+function chimeSound() {
+  [1319, 1760, 2093].forEach((freq, i) => playNote(freq, i * 0.09, 1.2, "sine", 0.05));
+}
+
+
+// --- Voices ---
+// For each line, the game FIRST looks for a recorded sound file, like
+//     audio/pip/who-is-it.mp3        (Pip saying "Who is it?")
+//     audio/bear/brrr-im-cold-i-want-to-go-in-the-mitten.mp3 (Bear saying "Brrr! I'm cold! I want to go IN the mitten!")
+//     audio/child/he-is-cold.mp3     (the child's words, played after a correct tap)
+// The file name is the sentence in small letters, with dashes instead of spaces and
+// no punctuation. If there is no file, the browser's built-in voice reads the line instead.
+
+// Turns "Let's look! It's a rabbit!" into "lets-look-its-a-rabbit"
+function fileNameFor(text) {
+  return text
+    .toLowerCase()
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+const missingFiles = new Set(); // remembers which recordings don't exist, so we only look once
+
+// Try to play a recording. Gives back true if it played, false if there was no file.
+function playRecording(folder, text) {
+  return new Promise((resolve) => {
+    const path = `audio/${folder}/${fileNameFor(text)}.mp3`;
+    if (content.settings.useRecordings === false || missingFiles.has(path)) return resolve(false);
+    const sound = new Audio(path);
+    sound.volume = softVoice ? 0.7 : 1;
+    sound.onended = () => resolve(true);
+    sound.onerror = () => { missingFiles.add(path); resolve(false); };
+    sound.play().catch(() => { missingFiles.add(path); resolve(false); });
+  });
+}
+
+let chosenVoice = null;
+function pickVoice() {
+  if (!("speechSynthesis" in window)) return;
+  const voices = speechSynthesis.getVoices();
+  const english = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith("en"));
+  // The most natural voices first. "Premium" and "Enhanced" voices are free extra voices
+  // you can download on a Mac (System Settings > Accessibility > Spoken Content).
+  const favorites = ["Premium", "Enhanced", "Ava", "Zoe", "Samantha", "Google US English",
+    "Microsoft Aria", "Microsoft Jenny", "Karen", "Moira"];
+  chosenVoice = null;
+  for (const name of favorites) {
+    chosenVoice = english.find((v) => v.name.includes(name));
+    if (chosenVoice) break;
+  }
+  chosenVoice = chosenVoice || english.find((v) => v.lang === "en-US") || english[0] || null;
+}
+if ("speechSynthesis" in window) {
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice; // some browsers load voices late
+}
+
+// Say some words out loud: a recording if there is one, otherwise the built-in voice.
+// Waits until the words are finished.
+async function speak(text, pitch = 1, folder = "pip") {
+  // Words in CAPITALS are just for emphasis on screen. Say them normally.
+  const spoken = text.replace(/\b[A-Z]{2,}\b/g, (word) => word.toLowerCase());
+  // If the voice is off or missing, pause about as long as reading the words would take.
+  const readingTime = 700 + spoken.length * 55;
+
+  if (!soundOn || SPEED < 1) return wait(readingTime);
+  if (await playRecording(folder, spoken)) return;
+  if (!("speechSynthesis" in window)) return wait(readingTime);
+
+  return new Promise((resolve) => {
+    speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(spoken);
+    if (chosenVoice) utterance.voice = chosenVoice;
+    utterance.lang = "en-US";
+    utterance.rate = (content.settings.voiceRate || 0.9) * (softVoice ? 0.9 : 1);
+    utterance.pitch = pitch;
+    utterance.volume = softVoice ? 0.7 : 1;
+
+    let done = false;
+    const finish = () => { if (!done) { done = true; resolve(); } };
+    utterance.onend = finish;
+    utterance.onerror = finish;
+    // Safety net: if the browser never says "finished", keep the story going anyway.
+    setTimeout(finish, readingTime * 3 + 2000);
+    speechSynthesis.speak(utterance);
+  });
+}
+
+
+/* ---------------------------------------------------------
+   4. SHOWING THINGS ON SCREEN
+   --------------------------------------------------------- */
+
+// Show a speech bubble and say the line out loud.
+// who is "pip" or "animal".
+async function say(who, text, animal = currentAnimal) {
+  isSpeaking = true;
+  const bubble = who === "animal" ? el.animalBubble : el.pipBubble;
+  const other = who === "animal" ? el.pipBubble : el.animalBubble;
+  other.classList.add("hidden");
+  bubble.textContent = text;
+  // Words on screen are turned off for little ones who can't read yet (showWordsOnScreen in content.json).
+  if (content.settings.showWordsOnScreen !== false) bubble.classList.remove("hidden");
+  // Restart the little pop-in animation
+  bubble.style.animation = "none";
+  void bubble.offsetWidth;
+  bubble.style.animation = "";
+
+  const isAnimal = who === "animal" && animal;
+  const pitch = isAnimal ? animal.voicePitch || 1 : content.settings.pipVoicePitch || 1.1;
+  const folder = isAnimal ? animal.name.toLowerCase() : "pip";
+  await speak(text, pitch, folder);
+  isSpeaking = false;
+}
+
+function hideBubbles() {
+  el.pipBubble.classList.add("hidden");
+  el.animalBubble.classList.add("hidden");
+}
+
+// Show big answer buttons and wait for a tap. Returns the choice that was tapped.
+function showChoices(step) {
+  return new Promise((resolve) => {
+    let options = step.choices
+      ? step.choices.map((c) => ({ ...toChoice(c, true), goes: c.goes, recast: c.recast })) // where-steps: every choice is fine
+      : [toChoice(step.answer, true), ...(step.otherChoices || []).map((c) => toChoice(c, false))];
+    if (step.answerLast) options.push(options.shift()); // put the right answer last
+    // Buttons with a "prompt" are read aloud in order, so they don't get mixed up.
+    const hasPrompts = options.some((o) => o.prompt);
+    if (content.settings.shuffleChoices && options.length > 1 && !hasPrompts) options = shuffle(options);
+
+    el.choices.innerHTML = "";
+    const buttons = options.map((option) => {
+      const button = document.createElement("button");
+      button.className = "choice";
+      if (options.length === 1) button.classList.add("say-it"); // "say it with me" button
+      if (option.picture) {
+        const pic = document.createElement("div");
+        pic.className = "picture";
+        pic.innerHTML = buttonPicture(option.picture);
+        button.appendChild(pic);
+      }
+      const words = document.createElement("span");
+      words.textContent = option.text;
+      button.appendChild(words);
+      button.addEventListener("click", () => {
+        el.choices.classList.add("locked"); // only one tap counts
+        resolve({ option, button, buttons });
+      });
+      el.choices.appendChild(button);
+      return { option, button };
+    });
+
+    if (!hasPrompts) {
+      el.choices.classList.remove("locked");
+      return;
+    }
+    // Pip reads each choice while its button lights up: "Is he cold? Or is he hungry?"
+    (async () => {
+      for (let i = 0; i < buttons.length; i++) {
+        const { option, button } = buttons[i];
+        if (!option.prompt) continue;
+        button.classList.add("lit");
+        await say("pip", promptText(option.prompt, i));
+        button.classList.remove("lit");
+        await wait(150);
+      }
+      el.choices.classList.remove("locked");
+    })();
+  });
+}
+
+// The first choice is read as written. The others start with "Or": "Or is he hungry?"
+function promptText(prompt, index) {
+  if (index === 0) return prompt;
+  return "Or " + prompt.charAt(0).toLowerCase() + prompt.slice(1);
+}
+
+function clearChoices() {
+  el.choices.innerHTML = "";
+}
+
+// Put a picture into a box on the screen.
+function place(box, svg) {
+  box.innerHTML = svg;
+  addLife(box);
+}
+
+// Each animal blinks and wiggles its nose at its own random moments,
+// so they don't all blink at the same time.
+function addLife(box) {
+  const blinkDelay = -Math.random() * 5 + "s";
+  box.querySelectorAll(".eye").forEach((eye) => (eye.style.animationDelay = blinkDelay));
+  const noseDelay = -Math.random() * 3 + "s";
+  box.querySelectorAll(".nose").forEach((nose) => (nose.style.animationDelay = noseDelay));
+}
+
+// Put twinkly stars in the night sky (they only show at the end).
+function makeStars() {
+  const night = document.getElementById("night");
+  for (let i = 0; i < 30; i++) {
+    const star = document.createElement("div");
+    star.className = "star";
+    star.style.left = Math.random() * 100 + "%";
+    star.style.top = Math.random() * 45 + "%";
+    star.style.animationDelay = -Math.random() * 3 + "s";
+    night.appendChild(star);
+  }
+}
+
+// Make gently falling snow.
+function makeSnow() {
+  for (let i = 0; i < 28; i++) {
+    const flake = document.createElement("div");
+    flake.className = "flake";
+    const size = 4 + Math.random() * 6;
+    flake.style.width = flake.style.height = size + "px";
+    flake.style.left = Math.random() * 100 + "%";
+    flake.style.animationDuration = 9 + Math.random() * 9 + "s";
+    flake.style.animationDelay = -Math.random() * 18 + "s";
+    el.snow.appendChild(flake);
+  }
+}
+
+// How big the empty mitten is at the start (1 = the size set in style.css).
+// It stretches just enough to fit the animals inside it, so it always stays snug.
+const MITTEN_START_SIZE = 0.55;
+const STRETCH_PER_ANIMAL = 1.1; // each animal inside stretches the mitten at least this much
+
+// How big each animal is, measured against the mitten's starting width:
+//   size = how big the whole animal is
+//   band = how much room its face takes up in the pile inside the mitten
+//   face = where its face is in the drawing (0 = top, 1 = bottom)
+const ANIMAL_SIZES = {
+  rabbit:   { size: 0.40, band: 0.20, face: 0.51 },
+  hedgehog: { size: 0.36, band: 0.12, face: 0.72 },
+  owl:      { size: 0.34, band: 0.17, face: 0.45 },
+  bear:     { size: 0.70, band: 0.30, face: 0.48 },   // Bear is MUCH bigger than everyone
+  mouse:    { size: 0.17, band: 0.07, face: 0.55 },   // Mouse is tiny
+  other:    { size: 0.36, band: 0.16, face: 0.50 },
+};
+function sizeOf(box) {
+  return ANIMAL_SIZES[box.dataset.art] || ANIMAL_SIZES.other;
+}
+
+// The peeking box at the cuff, in the same units (see #inside-animals in style.css).
+const PEEK_BOX_WIDTH = 0.5;
+const PEEK_BOX_HEIGHT = 0.406;
+
+// Work out how big the mitten must be to fit everyone snugly, and where each
+// animal sits. Animals IN the mitten pile up from the bottom. Gives back the size.
+function layoutMitten() {
+  const peekers = [...el.inside.children];
+  // The mitten must be tall enough that the top of every animal's head fits in the opening.
+  // It also stretches a little more for each animal inside, so you can always see it grow.
+  let grow = MITTEN_START_SIZE * Math.pow(STRETCH_PER_ANIMAL, peekers.length);
+  let pile = 0;
+  peekers.forEach((box) => {
+    const a = sizeOf(box);
+    const headTop = pile + a.band / 2 + a.face * a.size - 0.03 * a.size;
+    grow = Math.max(grow, headTop / PEEK_BOX_HEIGHT);
+    pile += a.band;
+  });
+
+  let below = 0; // how much of the pile is underneath this animal
+  peekers.forEach((box, i) => {
+    const a = sizeOf(box);
+    const faceFromBottom = below + a.band / 2;
+    const top = PEEK_BOX_HEIGHT * grow - faceFromBottom - a.face * a.size;
+    const left = -(0.40 + (i % 2) * 0.06) * a.size; // about half the animal stays hidden inside
+    // The mitten box gets scaled up by "grow", so divide by it to keep the animals the same size.
+    box.style.width = (a.size / grow / PEEK_BOX_WIDTH) * 100 + "%";
+    box.style.top = (top / grow / PEEK_BOX_HEIGHT) * 100 + "%";
+    box.style.left = (left / grow / PEEK_BOX_WIDTH) * 100 + "%";
+    box.style.zIndex = 10 - i; // the ones at the bottom are in front
+    below += a.band;
+  });
+
+  [...el.onTop.children].forEach((box, i) => {
+    const pos = ON_SPOTS[i % ON_SPOTS.length];
+    box.style.width = (sizeOf(box).size / grow) * 100 + "%";
+    box.style.left = pos.left + "%";
+    box.style.bottom = pos.bottom + "%";
+  });
+  return grow;
+}
+
+// Spots for animals ON the mitten (in % of the mitten box).
+const ON_SPOTS = [
+  { left: 34, bottom: 59 },
+  { left: 20, bottom: 54 },
+  { left: 48, bottom: 64 },
+  { left: 41, bottom: 59 },
+  { left: 27, bottom: 57 },
+];
+
+
+/* ---------------------------------------------------------
+   5. THE STORY
+   --------------------------------------------------------- */
+
+// Ask one question: say the lines, show buttons, respond kindly.
+async function askStep(step) {
+  el.choices.classList.add("locked");
+  for (const line of step.lines) {
+    await say(line.who, line.text);
+  }
+  lastLines = step.lines;
+  const promptButtons = step.choices
+    ? step.choices.filter((c) => c.prompt)
+    : step.answerLast
+    ? [...(step.otherChoices || []), step.answer].filter((c) => c && c.prompt)
+    : [step.answer, ...(step.otherChoices || [])].filter((c) => c && c.prompt);
+  if (promptButtons.length) {
+    lastLines = [...step.lines, ...promptButtons.map((c, i) => ({ who: "pip", text: promptText(c.prompt, i) }))];
+  }
+
+  const { option, button, buttons } = await showChoices(step);
+
+  if (step.choices) {
+    // A free choice: there is no right or wrong answer (like In or On).
+    // Say the child's words, then Pip says it back in a full sentence.
+    button.classList.add("chosen");
+    buttons.forEach((b) => { if (b.button !== button) b.button.classList.add("faded"); });
+    await speak(option.text, 1.5, "child");
+    clearChoices();
+    if (option.recast) await say("pip", option.recast); // Pip says it back in a fuller way
+    if (step.reply) await say("pip", step.reply);       // like "Good guess!"
+    return option.goes;
+  }
+
+  if (option.correct) {
+    // Right answer: say the child's words, then praise.
+    button.classList.add("chosen");
+    buttons.forEach((b) => { if (b.button !== button) b.button.classList.add("faded"); });
+    await speak(option.text, 1.5, "child");
+    // Pip answers (like "Good night!"), or says a praise word if praise is turned on.
+    if (step.answerReply) await say("pip", step.answerReply);
+    else if (content.settings.praiseAfterEachTap) await say("pip", randomItem(content.settings.praise));
+  } else {
+    // Different answer: no X, no buzzer. Point to the right one and model it.
+    buttons.forEach((b) => {
+      if (b.option.correct) b.button.classList.add("glow");
+      else b.button.classList.add("faded");
+    });
+    await say("pip", step.model);
+    await wait(700);
+  }
+  clearChoices();
+  return step.goes; // a step with "goes" tells the animal where to go ("in" or "on")
+}
+
+// Make a new spot for an animal IN or ON the mitten.
+function makeSpot(animal, where) {
+  const spot = document.createElement("div");
+  spot.dataset.name = animal.name;
+  spot.dataset.art = ANIMAL_SIZES[animal.art] ? animal.art : "other";
+  spot.className = (where === "on" ? "sitter " : "peeker ") + (animal.art || "");
+  spot.innerHTML = animalArt(animal);
+  addLife(spot);
+  (where === "on" ? el.onTop : el.inside).appendChild(spot);
+  return spot;
+}
+
+// Make a "flying" copy of an animal that hops from one place to another.
+// from and to are boxes on the screen. groundHops = little hops along the snow first.
+async function hop(art, from, to, groundHops) {
+  const sceneBox = el.scene.getBoundingClientRect();
+  const flyer = document.createElement("div");
+  flyer.className = "flyer hopping";
+  flyer.innerHTML = art;
+  flyer.style.left = from.left - sceneBox.left + "px";
+  flyer.style.top = from.top - sceneBox.top + "px";
+  flyer.style.width = from.width + "px";
+  el.scene.appendChild(flyer);
+
+  const dx = to.left - from.left;
+  const dy = to.top - from.top;
+  const scale = to.width / from.width;
+  const hops = groundHops + 1;
+  const frames = [{ transform: "translate(0px, 0px) scale(1)" }];
+  for (let i = 1; i <= hops; i++) {
+    const last = i === hops;
+    const x = (dx * i) / hops;
+    const y = last ? dy : 0;                          // stay on the ground until the last hop
+    const size = 1 + ((scale - 1) * i) / hops;
+    const peak = Math.min(0, y) - (last ? 70 : 50);   // how high this hop goes
+    frames.push({ transform: `translate(${x - dx / hops / 2}px, ${peak}px) scale(${size})` });
+    frames.push({ transform: `translate(${x}px, ${y}px) scale(${size}, ${last ? size : size * 0.9})` }); // squish on landing
+  }
+  const duration = 450 * hops * SPEED;
+  for (let i = 1; i <= hops; i++) setTimeout(popSoftSound, (duration * i) / hops);
+  await flyer.animate(frames, { duration, easing: "ease-in-out", fill: "forwards" }).finished;
+  return flyer;
+}
+
+// Fly from one place to another in a high, swooping arc (for Owl), with gentle wing-beat bobs.
+async function fly(art, from, to) {
+  const sceneBox = el.scene.getBoundingClientRect();
+  const flyer = document.createElement("div");
+  flyer.className = "flyer";
+  flyer.innerHTML = art;
+  flyer.style.left = from.left - sceneBox.left + "px";
+  flyer.style.top = from.top - sceneBox.top + "px";
+  flyer.style.width = from.width + "px";
+  el.scene.appendChild(flyer);
+  const dx = to.left - from.left;
+  const dy = to.top - from.top;
+  const scale = to.width / from.width;
+  const frames = [];
+  const steps = 8;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const lift = Math.sin(t * Math.PI) * 140 + (i % 2 ? 10 : 0);   // up high in the middle, little bobs
+    const tilt = i === 0 || i === steps ? 0 : i % 2 ? -7 : 5;      // rocks side to side as it flaps
+    frames.push({ transform: `translate(${dx * t}px, ${dy * t - lift}px) rotate(${tilt}deg) scale(${1 + (scale - 1) * t})` });
+  }
+  const duration = 1800 * SPEED;
+  setTimeout(popSoftSound, duration);
+  await flyer.animate(frames, { duration, easing: "ease-in-out", fill: "forwards" }).finished;
+  return flyer;
+}
+
+// The animal hops from where it is now (fromBox) to IN or ON the mitten.
+async function hopTo(fromBox, animal, where) {
+  const from = fromBox.getBoundingClientRect();
+  const art = animalArt(animal);
+  const realSize = (ANIMAL_SIZES[animal.art] || ANIMAL_SIZES.other).size * el.mittenArea.offsetWidth;
+  fromBox.style.visibility = "hidden";
+
+  if (where === "on") {
+    // Hop, hop, hop... and up onto the top of the mitten. (Owl flies instead.)
+    const spot = makeSpot(animal, "on");
+    spot.style.visibility = "hidden";
+    layoutMitten();
+    const to = spot.getBoundingClientRect();
+    const flyer = animal.travel === "fly" ? await fly(art, from, to) : await hop(art, from, to, 3);
+    flyer.remove();
+    spot.style.visibility = "";
+    return spot;
+  }
+
+  // Hop, hop, hop... to the opening of the mitten.
+  const opening = el.inside.getBoundingClientRect();
+  const door = { left: opening.left + realSize * 0.05, top: opening.bottom - realSize * 0.97, width: realSize };
+  const flyer = await hop(art, from, door, 3);
+
+  // Dive in head first! A box that starts at the mitten's opening hides
+  // anything that goes to the left of it, so the animal disappears inside.
+  const sceneBox = el.scene.getBoundingClientRect();
+  const flyerBox = flyer.getBoundingClientRect();
+  flyer.remove();
+  const diveBox = document.createElement("div");
+  diveBox.className = "dive-box";
+  diveBox.style.left = opening.left - sceneBox.left + "px";
+  el.scene.appendChild(diveBox);
+  const diver = document.createElement("div");
+  diver.className = "diver";
+  diver.innerHTML = art;
+  diver.style.left = flyerBox.left - opening.left + "px";
+  diver.style.top = flyerBox.top - sceneBox.top + "px";
+  diver.style.width = flyerBox.width + "px";
+  diveBox.appendChild(diver);
+  // The hedgehog already faces the mitten. Everyone else tips over, head toward the opening.
+  const tip = animal.art === "hedgehog" ? 0 : -75;
+  pipFlyHome(); // if Pip is sitting on the mitten, he flutters back up to his corner now
+  await diver.animate(
+    [
+      { transform: "translate(0, 0) rotate(0deg)" },
+      { transform: `translate(-5%, 12%) rotate(${tip}deg)`, offset: 0.35 },
+      { transform: `translate(-150%, 12%) rotate(${tip}deg)` },
+    ],
+    { duration: 1100 * SPEED, easing: "ease-in", fill: "forwards" }
+  ).finished;
+  diveBox.remove();
+
+  // Now it's inside. The mitten stretches to fit, and everyone scoots over.
+  const spot = makeSpot(animal, "in");
+  spot.style.visibility = "hidden";
+  spot.style.transition = "none";
+  stretchMitten();
+  await wait(900);
+
+  // It turns around inside and peeks out, face first.
+  spot.style.visibility = "";
+  await spot.animate(
+    [
+      { transform: "translateX(-110%)" },
+      { transform: "translateX(6%)", offset: 0.7 },
+      { transform: "translateX(0)" },
+    ],
+    { duration: 900 * SPEED, easing: "ease-out" }
+  ).finished;
+  spot.style.transition = "";
+  return spot;
+}
+
+// How wide an animal is on the screen, in pixels. Everyone keeps the same size
+// all the way through, so Bear is always big and Mouse is always tiny.
+function animalWidth(animal) {
+  return (ANIMAL_SIZES[animal.art] || ANIMAL_SIZES.other).size * el.mittenArea.offsetWidth;
+}
+
+// Where the left edge of the tree trunk is, measured from the left of the scene.
+function trunkLeft() {
+  const trunk = el.bigTree.querySelector(".trunk").getBoundingClientRect();
+  return trunk.left - el.scene.getBoundingClientRect().left;
+}
+
+// How much of the animal shows when it peeks around the tree (0.45 = a bit less than half).
+const PEEK_AMOUNT = 0.45;
+
+// The animal comes up behind the tree (we hear it but can't see it),
+// then peeks its head around the trunk.
+async function peekAroundTree(animal) {
+  const visitor = el.visitor;
+  const width = animalWidth(animal);
+  const edge = trunkLeft();
+  // Everything to the right of the trunk's edge is hidden "behind the tree".
+  el.peekClip.style.width = edge + "px";
+  el.peekClip.appendChild(visitor);
+  visitor.style.width = width + "px";
+  visitor.style.left = edge - width * PEEK_AMOUNT + "px";
+  visitor.style.transform = `translateX(${width * PEEK_AMOUNT}px)`; // start all the way hidden
+  visitor.classList.add("peeking"); // (Rabbit's ear flops out while peeking: see style.css)
+
+  // Someone is behind the tree! The tree shakes, rustles, and snow falls off its branches.
+  await shakeTree();
+  await wait(400);
+
+  // Peek!
+  await visitor.animate(
+    [
+      { transform: `translateX(${width * PEEK_AMOUNT}px)` },
+      { transform: "translateX(-4%)", offset: 0.75 },
+      { transform: "translateX(0)" },
+    ],
+    { duration: 900 * SPEED, easing: "ease-out", fill: "forwards" }
+  ).finished;
+  visitor.style.transform = "translateX(0)";
+}
+
+// The animal jumps all the way out from behind the tree, in front of it.
+async function jumpOut(animal) {
+  const visitor = el.visitor;
+  const width = animalWidth(animal);
+  const startLeft = parseFloat(visitor.style.left);
+  const endLeft = trunkLeft() - width * 1.08; // just to the left of the trunk
+  el.scene.appendChild(visitor); // out from behind the tree
+  visitor.classList.remove("peeking");
+  visitor.classList.add("out");
+  const dx = endLeft - startLeft;
+  const lift = Math.max(60, width * 0.45);
+  popSoftSound();
+  await visitor.animate(
+    [
+      { transform: "translate(0, 0)" },
+      { transform: `translate(${dx * 0.5}px, ${-lift}px)`, offset: 0.45 },
+      { transform: `translate(${dx}px, 0) scale(1.06, 0.92)`, offset: 0.85 },  // squish on landing
+      { transform: `translate(${dx}px, 0)` },
+    ],
+    { duration: 800 * SPEED, easing: "ease-in-out" }
+  ).finished;
+  visitor.style.left = endLeft + "px";
+  visitor.style.transform = "";
+  popSoftSound();
+}
+
+// The big tree shakes and rustles, and little clumps of snow fall off its branches.
+async function shakeTree() {
+  rustleSound();
+  const tree = el.bigTree.getBoundingClientRect();
+  const sceneBox = el.scene.getBoundingClientRect();
+  // Snow falls from the ends of the branches.
+  for (let i = 0; i < 18; i++) {
+    const clump = document.createElement("div");
+    clump.className = "snow-clump";
+    const side = i % 2 ? 0.12 : 0.88;                 // left or right end of a branch
+    const level = [0.3, 0.52, 0.76][i % 3];           // which branch (top, middle, bottom)
+    const spread = 0.2 + level * 0.25;
+    clump.style.left = tree.left - sceneBox.left + tree.width * (0.5 + (side - 0.5) * spread * 2 + (Math.random() - 0.5) * 0.1) + "px";
+    clump.style.top = tree.top - sceneBox.top + tree.height * level + "px";
+    el.scene.appendChild(clump);
+    clump.animate(
+      [
+        { transform: "translate(0, 0) scale(1)", opacity: 1 },
+        { transform: `translate(${(Math.random() - 0.5) * 30}px, ${tree.height * (0.95 - level)}px) scale(0.6)`, opacity: 0 },
+      ],
+      { duration: (900 + Math.random() * 500) * SPEED, delay: (100 + Math.random() * 1000) * SPEED, easing: "ease-in", fill: "both" }
+    ).finished.then(() => clump.remove());
+  }
+  // The tree wiggles from side to side.
+  await el.bigTree.animate(
+    [
+      { transform: "rotate(0deg)" },
+      { transform: "rotate(-6deg)" },
+      { transform: "rotate(5deg)" },
+      { transform: "rotate(-5deg)" },
+      { transform: "rotate(4deg)" },
+      { transform: "rotate(-3deg)" },
+      { transform: "rotate(2deg)" },
+      { transform: "rotate(-1deg)" },
+      { transform: "rotate(0deg)" },
+    ],
+    { duration: 1800 * SPEED, easing: "ease-in-out" }
+  ).finished;
+}
+
+// Put the animal's speech bubble just above an animal on the screen.
+function placeAnimalBubble(box) {
+  const b = box.getBoundingClientRect();
+  const sceneBox = el.scene.getBoundingClientRect();
+  el.animalBubble.style.left = Math.max(10, b.left - sceneBox.left - b.width * 0.2) + "px";
+  el.animalBubble.style.right = "auto";
+  el.animalBubble.style.top = "auto";
+  el.animalBubble.style.bottom = Math.min(sceneBox.height * 0.8, sceneBox.bottom - b.top + 8) + "px";
+}
+
+// A small frosty puff of breath floats up from the visiting animal's mouth.
+function coldBreath() {
+  const box = el.visitor.getBoundingClientRect();
+  const sceneBox = el.scene.getBoundingClientRect();
+  if (!el.visitor.innerHTML || box.width === 0) return;
+  for (let i = 0; i < 3; i++) {
+    const puff = document.createElement("div");
+    puff.className = "breath";
+    puff.style.left = box.left - sceneBox.left + box.width * (0.38 + i * 0.04) + "px";
+    puff.style.top = box.top - sceneBox.top + box.height * 0.58 + "px";
+    el.scene.appendChild(puff);
+    puff.animate(
+      [
+        { transform: "translate(0, 0) scale(0.4)", opacity: 0 },
+        { transform: `translate(${-14 - i * 8}px, -10px) scale(1)`, opacity: 0.9, offset: 0.3 },
+        { transform: `translate(${-34 - i * 14}px, -36px) scale(1.6)`, opacity: 0 },
+      ],
+      { duration: 1400 * SPEED, delay: i * 120 * SPEED, easing: "ease-out", fill: "both" }
+    ).finished.then(() => puff.remove());
+  }
+}
+
+// The mitten stretches (or shrinks back) with a "boing" to fit the animals inside snugly.
+function stretchMitten() {
+  const oldSize = parseFloat(el.mittenArea.style.getPropertyValue("--grow")) || MITTEN_START_SIZE;
+  const newSize = layoutMitten();
+  el.mittenArea.style.setProperty("--grow", newSize);
+  el.mittenArea.animate(
+    [
+      { transform: `scale(${oldSize})` },
+      { transform: `scale(${newSize * 1.1}, ${newSize * 0.9})`, offset: 0.4 },
+      { transform: `scale(${newSize * 0.97}, ${newSize * 1.03})`, offset: 0.7 },
+      { transform: `scale(${newSize})` },
+    ],
+    { duration: 800 * SPEED, easing: "ease-out" }
+  );
+}
+
+// Send the visitor box back off the screen, empty, ready for the next animal.
+function resetVisitor() {
+  const visitor = el.visitor;
+  visitor.getAnimations().forEach((a) => a.cancel());
+  visitor.classList.remove("out", "peeking");
+  visitor.innerHTML = "";
+  visitor.style.visibility = "";
+  visitor.style.transform = "";
+  el.peekClip.appendChild(visitor); // back behind the tree
+}
+
+// One animal's round.
+async function playRound(animal) {
+  currentAnimal = animal;
+  place(el.visitor, animalArt(animal));
+
+  // (1) Pip may say something first ("Oh, I hear something!"). Then the tree shakes,
+  //     and the animal peeks its head around it, puffing little frosty breaths: it's cold!
+  if (animal.shakeTreeFirst) await shakeTree(); // the tree shakes before Pip says anything
+  for (const line of animal.beforePeek || []) await say("pip", line);
+  await peekAroundTree(animal);
+  const breathing = setInterval(coldBreath, 1600 * SPEED);
+  coldBreath();
+  await animalNoise(animal); // a clue: hoot, growl, squeak...
+  await wait(500);
+
+  // (2)-(3) The questions from content.json, in order.
+  // A step with "jumpOut" makes the animal jump out from behind the tree first.
+  let chosen = animal.likes || "in";
+  for (const step of animal.steps) {
+    if (step.jumpOut && !el.visitor.classList.contains("out")) {
+      await jumpOut(animal);
+      placeAnimalBubble(el.visitor);
+    }
+    const answer = await askStep(step);
+    if (answer === "in" || answer === "on") chosen = answer;
+  }
+  if (!el.visitor.classList.contains("out")) await jumpOut(animal);
+
+  // If the rule is "sayNoFirst", the animal says so before it moves.
+  if (content.settings.whenChildPicksTheOtherPlace === "sayNoFirst" && animal.likes && chosen !== animal.likes) {
+    placeAnimalBubble(el.visitor);
+    await say("animal", animal.changeMind);
+    chosen = animal.likes;
+  }
+
+  // (4) The animal goes where the child chose, and Pip says the sentence.
+  hideBubbles();
+  clearInterval(breathing);
+  let spot = await hopTo(el.visitor, animal, chosen);
+  bellSound(content.animals.indexOf(animal)); // ding! one note, a step higher each animal
+  resetVisitor();
+  await say("pip", chosen === "on" ? animal.onSentence : animal.inSentence);
+
+  // (5) If that's not where the animal likes to be, it says so and moves.
+  const rule = content.settings.whenChildPicksTheOtherPlace || "goThenMove";
+  const likes = animal.likes || chosen;
+  if (rule === "goThenMove" && chosen !== likes && animal.changeMind) {
+    placeAnimalBubble(spot);
+    await say("animal", animal.changeMind);
+    hideBubbles();
+    const oldSpot = spot;
+    spot = await hopTo(oldSpot, animal, likes);
+    oldSpot.remove();
+    stretchMitten(); // the mitten settles to fit whoever is inside now
+    await say("pip", likes === "on" ? animal.onSentence : animal.inSentence);
+  }
+
+  // (6) Pip talks about the stretchy mitten: "The mitten is getting bigger!"
+  if (spot.parentElement === el.inside && animal.mittenLine) await say("pip", animal.mittenLine);
+  await wait(500);
+}
+
+// The beginning: Pip says hello. The mitten is already lying in the snow.
+async function playIntro() {
+  for (const item of content.intro) {
+    // A line can be plain words, or { "text": ..., "action": "flyToMitten" }.
+    const line = typeof item === "string" ? { text: item } : item;
+    if (line.action === "flyToMitten" || line.action === "dropMitten") {
+      // Pip spots the mitten, flies down while talking, and sits on it.
+      const landing = pipFlyToMitten();
+      await say("pip", line.text);
+      await landing;
+    } else {
+      await say("pip", line.text);
+    }
+  }
+}
+
+// Pip flies down from the corner and perches on top of the mitten.
+let pipPerch = null; // where Pip is sitting (null = Pip is home in the corner)
+async function pipFlyToMitten() {
+  const pip = el.pip.getBoundingClientRect();
+  const mitten = el.mittenArea.getBoundingClientRect();
+  const size = 0.55;                                   // Pip gets a little smaller, like he's farther away
+  const targetX = mitten.left + mitten.width * 0.42;
+  const targetBottom = mitten.top + mitten.height * 0.12;
+  const dx = targetX - (pip.left + pip.width / 2);
+  const dy = targetBottom - pip.height * size * 0.42 - (pip.top + pip.height / 2);
+  pipPerch = { dx, dy, size };
+  await el.pip.animate(
+    [
+      { transform: "translate(0, 0) scale(1)" },
+      { transform: `translate(${dx * 0.5}px, ${dy * 0.3 - 40}px) scale(${(1 + size) / 2}) rotate(10deg)`, offset: 0.5 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${size})` },
+    ],
+    { duration: 1400 * SPEED, easing: "ease-in-out", fill: "forwards", id: "perch" }
+  ).finished;
+  popSoftSound();
+}
+
+// Pip flutters back up to the corner.
+async function pipFlyHome() {
+  if (!pipPerch) return;
+  const { dx, dy, size } = pipPerch;
+  pipPerch = null;
+  await el.pip.animate(
+    [
+      { transform: `translate(${dx}px, ${dy}px) scale(${size})` },
+      { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 60}px) scale(${(1 + size) / 2}) rotate(-10deg)`, offset: 0.5 },
+      { transform: "translate(0, 0) scale(1)" },
+    ],
+    { duration: 1400 * SPEED, easing: "ease-in-out" }
+  ).finished;
+  el.pip.getAnimations().filter((a) => a.id === "perch").forEach((a) => a.cancel());
+}
+
+// The ending: night falls, everyone snuggles in and closes their eyes,
+// the child says "Good night!", and stars say good night in other languages.
+async function playEnding() {
+  const ending = content.ending;
+  for (const line of ending.beforeNight || []) await say("pip", line);
+  hideBubbles();
+
+  // The sky slowly turns to night, and a soft lullaby starts.
+  el.scene.classList.add("night");
+  startLullaby();
+  await wait(2500);
+
+  // Everyone snuggles in and closes their eyes. Little Zzz's float up.
+  for (const line of ending.sleepyLines || []) await say("pip", line);
+  hideBubbles();
+  el.scene.classList.add("sleeping");
+  const snoring = setInterval(floatZ, 1600 * SPEED);
+  floatZ();
+  softVoice = true; // Pip talks softly now
+  await wait(1200);
+
+  // "Good night, friends! Can you say good night?"  "Good night!"  "Good night!"
+  if (ending.goodNightStep) await askStep(ending.goodNightStep);
+  hideBubbles();
+
+  // A shooting star zooms across the sky, does a loop-the-loop,
+  // and whooshes down to light a cozy campfire.
+  const star = shootAcrossSky();
+  if (ending.starLine) await say("pip", ending.starLine);
+  await star.done;
+  await loopDownToCampfire(star.element);
+  await wait(2500);
+  hideBubbles();
+
+  // Then "The End", and the music fades away.
+  el.gnStars.classList.add("fading");
+  await wait(1500);
+  el.theEnd.textContent = ending.theEnd || "The End";
+  el.theEnd.classList.remove("hidden");
+  fadeOutMusic(5);
+  // "The End" is only shown, not spoken. To have Pip say it, set "sayTheEnd": true in content.json.
+  if (ending.sayTheEnd) speak(el.theEnd.textContent, content.settings.pipVoicePitch || 1.1, "pip");
+  await wait(5000);
+  clearInterval(snoring);
+  clearInterval(crackling);
+  showPlayAgain();
+}
+
+// The path the shooting star zooms along: a gentle curve across the night sky,
+// from the left side to the right side. The numbers are parts of the scene's
+// width and height (0.5 = the middle).
+const STAR_PATH = { start: [0.18, 0.16], bend: [0.5, 0.34], end: [0.82, 0.18] };
+function pointOnStarPath(t) {
+  const sceneBox = el.scene.getBoundingClientRect();
+  const { start, bend, end } = STAR_PATH;
+  const along = (k) => (1 - t) * (1 - t) * start[k] + 2 * (1 - t) * t * bend[k] + t * t * end[k];
+  return { x: along(0) * sceneBox.width, y: along(1) * sceneBox.height };
+}
+
+// The shooting star zooms across the sky from left to right, with a sparkly tail
+// and a twinkly sound. Gives back the star and a promise that finishes when it arrives.
+function shootAcrossSky() {
+  const start = pointOnStarPath(0);
+  const star = document.createElement("div");
+  star.className = "shooting-star";
+  star.style.left = start.x + "px";
+  star.style.top = start.y + "px";
+  el.scene.appendChild(star);
+  const frames = [];
+  for (let i = 0; i <= 20; i++) {
+    const p = pointOnStarPath(i / 20);
+    frames.push({ transform: `translate(${p.x - start.x}px, ${p.y - start.y}px)` });
+  }
+  const tail = setInterval(() => sparkle(star, 2), 30);
+  zoomSound();
+  const done = star
+    .animate(frames, { duration: 1800 * SPEED, easing: "ease-in-out", fill: "forwards" })
+    .finished.then(() => clearInterval(tail));
+  return { element: star, done };
+}
+
+// A twinkly sound that zips up high, for the star zooming across the sky.
+function zoomSound() {
+  [659, 784, 988, 1175, 1319, 1568, 1760, 2093].forEach((freq, i) => playNote(freq, i * 0.09, 0.4, "sine", 0.05));
+}
+
+// A "whoosh": soft noise that swoops from low to high and back down.
+function whooshSound() {
+  if (!audio || !soundOn) return;
+  const length = 1.3;
+  const buffer = audio.createBuffer(1, audio.sampleRate * length, audio.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const noise = audio.createBufferSource();
+  noise.buffer = buffer;
+  const filter = audio.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.Q.value = 1.2;
+  const t = audio.currentTime;
+  filter.frequency.setValueAtTime(300, t);
+  filter.frequency.exponentialRampToValueAtTime(2400, t + 0.6);
+  filter.frequency.exponentialRampToValueAtTime(500, t + length);
+  const gain = audio.createGain();
+  gain.gain.setValueAtTime(0.001, t);
+  gain.gain.exponentialRampToValueAtTime(0.5, t + 0.5);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + length);
+  noise.connect(filter).connect(gain).connect(audio.destination);
+  noise.start(t);
+}
+
+// The shooting star does a loop-the-loop, then whooshes down to the snow,
+// bursts into sparkles, and a little campfire appears.
+let crackling = null;
+async function loopDownToCampfire(oldStar) {
+  const sceneBox = el.scene.getBoundingClientRect();
+  // Where the campfire will be
+  const fire = el.campfire;
+  fire.classList.remove("hidden");
+  fire.style.visibility = "hidden";
+  const fireBox = fire.getBoundingClientRect();
+  fire.style.visibility = "";
+  fire.classList.add("hidden");
+  const fireX = fireBox.left - sceneBox.left + fireBox.width / 2;
+  const fireY = fireBox.top - sceneBox.top + fireBox.height * 0.6;
+
+  // A fresh star where the old one is waiting
+  const b = oldStar.getBoundingClientRect();
+  const startX = b.left - sceneBox.left + b.width / 2;
+  const startY = b.top - sceneBox.top + b.height / 2;
+  oldStar.remove();
+  const star = document.createElement("div");
+  star.className = "shooting-star";
+  star.style.left = startX + "px";
+  star.style.top = startY + "px";
+  el.scene.appendChild(star);
+
+  // The loop: around a circle above where the star is, then a swoop down to the fire.
+  const radius = sceneBox.height * 0.09;
+  const frames = [];
+  for (let k = 0; k <= 16; k++) {
+    const angle = (k / 16) * Math.PI * 2;
+    const x = Math.sin(angle) * radius;
+    const y = -radius + Math.cos(angle) * radius;
+    frames.push({ transform: `translate(${x}px, ${y}px) scale(1)`, offset: (k / 16) * 0.5 });
+  }
+  for (let k = 1; k <= 10; k++) {
+    const t = k / 10;
+    const x = (fireX - startX) * t;
+    const y = (fireY - startY) * t * t;        // starts gently, then dives faster
+    frames.push({ transform: `translate(${x}px, ${y}px) scale(${1 - 0.4 * t})`, offset: 0.5 + t * 0.5 });
+  }
+  const trail = setInterval(() => sparkle(star, 1), 40);
+  const duration = 3000 * SPEED;
+  setTimeout(whooshSound, duration * 0.45);
+  await star.animate(frames, { duration, easing: "ease-in-out", fill: "forwards" }).finished;
+  clearInterval(trail);
+
+  // Poof! Sparkles everywhere, and there's the campfire.
+  sparkle(star, 14);
+  star.remove();
+  fire.classList.remove("hidden");
+  fire.animate(
+    [{ transform: "scale(0)", opacity: 0 }, { transform: "scale(1.15)", opacity: 1, offset: 0.6 }, { transform: "scale(1)", opacity: 1 }],
+    { duration: 900 * SPEED, easing: "ease-out" }
+  );
+  el.scene.classList.add("firelight");
+  crackling = setInterval(crackleSound, 700);
+  await wait(900);
+}
+
+// Little twinkly bits that pop out around something and fade away.
+function sparkle(fromBox, count) {
+  const box = fromBox.getBoundingClientRect();
+  const sceneBox = el.scene.getBoundingClientRect();
+  for (let i = 0; i < count; i++) {
+    const bit = document.createElement("div");
+    bit.className = "sparkle";
+    bit.style.left = box.left - sceneBox.left + box.width / 2 + "px";
+    bit.style.top = box.top - sceneBox.top + box.height / 2 + "px";
+    el.scene.appendChild(bit);
+    const angle = Math.random() * Math.PI * 2;
+    const reach = count > 1 ? 40 + Math.random() * 50 : 10 + Math.random() * 15;
+    bit.animate(
+      [
+        { transform: "translate(0, 0) scale(1)", opacity: 1 },
+        { transform: `translate(${Math.cos(angle) * reach}px, ${Math.sin(angle) * reach + 20}px) scale(0.2)`, opacity: 0 },
+      ],
+      { duration: 900 * SPEED, easing: "ease-out", fill: "forwards" }
+    ).finished.then(() => bit.remove());
+  }
+}
+
+// A twinkly rising "magic" sound.
+function magicSound() {
+  [784, 988, 1175, 1568, 1319, 1760].forEach((freq, i) => playNote(freq, i * 0.12, 0.5, "sine", 0.06));
+}
+
+// A soft pop now and then, like a crackling fire.
+function crackleSound() {
+  if (!audio || !soundOn || Math.random() < 0.4) return;
+  const length = 0.05;
+  const buffer = audio.createBuffer(1, audio.sampleRate * length, audio.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+  const noise = audio.createBufferSource();
+  noise.buffer = buffer;
+  const gain = audio.createGain();
+  gain.gain.value = 0.08;
+  noise.connect(gain).connect(audio.destination);
+  noise.start();
+}
+
+// A little "z" floats up out of the mitten.
+function floatZ() {
+  const box = el.inside.getBoundingClientRect();
+  const sceneBox = el.scene.getBoundingClientRect();
+  const z = document.createElement("div");
+  z.className = "zzz";
+  z.textContent = "z";
+  z.style.left = box.left - sceneBox.left + box.width * 0.15 + "px";
+  z.style.top = box.top - sceneBox.top + box.height * 0.2 + "px";
+  el.scene.appendChild(z);
+  z.animate(
+    [
+      { transform: "translate(0, 0) scale(0.6)", opacity: 0 },
+      { transform: "translate(15px, -30px) scale(1)", opacity: 1, offset: 0.3 },
+      { transform: "translate(45px, -110px) scale(1.5)", opacity: 0 },
+    ],
+    { duration: 3000 * SPEED, easing: "ease-out", fill: "forwards" }
+  ).finished.then(() => z.remove());
+}
+
+function showPlayAgain() {
+  clearChoices();
+  const button = document.createElement("button");
+  button.className = "choice say-it";
+  button.textContent = content.settings.playAgainButton || "Play again";
+  button.addEventListener("click", () => { resetScene(); runStory(); });
+  el.choices.appendChild(button);
+  el.choices.classList.remove("locked");
+}
+
+// Put everything back the way it was at the start.
+function resetScene() {
+  clearChoices();
+  hideBubbles();
+  el.inside.innerHTML = "";
+  el.onTop.innerHTML = "";
+  el.popped.innerHTML = "";
+  resetVisitor();
+  el.scene.classList.remove("night", "sleeping", "firelight");
+  el.gnStars.innerHTML = "";
+  pipPerch = null;
+  el.pip.getAnimations().filter((a) => a.id === "perch").forEach((a) => a.cancel());
+  el.gnStars.classList.remove("fading");
+  el.theEnd.classList.add("hidden");
+  softVoice = false;
+  fadeOutMusic(0.5);
+  el.campfire.classList.add("hidden");
+  el.mittenArea.style.setProperty("--grow", MITTEN_START_SIZE);
+}
+
+// The whole story, from start to finish.
+async function runStory() {
+  el.choices.classList.add("locked");
+  await playIntro();
+  for (const animal of content.animals) {
+    await playRound(animal);
+  }
+  await playEnding();
+}
+
+
+/* ---------------------------------------------------------
+   6. STARTING THE GAME
+   --------------------------------------------------------- */
+
+// Draw the scene right away (before the Start button is tapped).
+place(el.backdrop, ART.backdrop());
+place(el.bigTree, ART.bigTree());
+place(el.campfire, ART.campfire());
+place(el.pip, ART.pip());
+place(el.mitten, ART.mitten());
+el.mittenArea.style.setProperty("--grow", MITTEN_START_SIZE); // the mitten is lying in the snow from the start
+makeSnow();
+makeStars();
+
+// The Start button waits until content.json has loaded.
+el.startButton.disabled = true;
+fetch("content.json")
+  .then((response) => response.json())
+  .then((data) => {
+    content = data;
+    el.startButton.textContent = content.settings.startButton || "Start";
+    el.startButton.disabled = false;
+  })
+  .catch((error) => {
+    console.error(error);
+    el.loadMessage.textContent =
+      "The game couldn't read content.json. Make sure you opened it with Live Server " +
+      "(not by double-clicking index.html). If you just edited content.json, check for a " +
+      "missing or extra comma or quote mark.";
+  });
+
+el.startButton.addEventListener("click", () => {
+  // Sound can only start after a tap, so we set it up here.
+  audio = new (window.AudioContext || window.webkitAudioContext)();
+  el.startScreen.classList.add("hidden");
+  runStory();
+});
+
+// 🔊 Hear the last question again.
+el.repeatButton.addEventListener("click", async () => {
+  if (isSpeaking || lastLines.length === 0) return;
+  for (const line of lastLines) await say(line.who, line.text);
+});
+
+// 🗣️ Turn the voice on or off.
+el.soundButton.addEventListener("click", () => {
+  soundOn = !soundOn;
+  el.soundButton.classList.toggle("off", !soundOn);
+  if (!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+});

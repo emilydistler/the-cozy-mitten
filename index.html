@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- Makes the game fit phones and tablets nicely -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Can I Come In? A Mitten Story</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:,"> <!-- no tab icon (stops a harmless error message) -->
+</head>
+<body>
+
+  <!-- THE SCENE: everything the child looks at. game.js fills in the drawings. -->
+  <main id="scene" aria-live="polite">
+
+    <!-- Gently falling snow (made by game.js) -->
+    <div id="snow" aria-hidden="true"></div>
+
+    <!-- Snowy hills and trees in the background -->
+    <div id="backdrop" aria-hidden="true"></div>
+
+    <!-- Night sky for the goodnight ending: it fades in, with a moon and twinkly stars -->
+    <div id="night" aria-hidden="true"><div id="moon"></div></div>
+
+    <!-- Pip the cardinal and Pip's speech bubble -->
+    <div id="pip"></div>
+    <div id="pip-bubble" class="bubble hidden"></div>
+
+    <!-- The mitten. Animals that go IN peek out of the cuff; animals that go ON sit on top. -->
+    <div id="mitten-area">
+      <div id="mitten"></div>          <!-- the mitten, lying in the snow -->
+      <div id="inside-animals"></div>  <!-- animals IN the mitten, peeking out of the cuff -->
+      <div id="on-top"></div>          <!-- animals ON the mitten -->
+    </div>
+
+    <!-- The magic campfire (it appears at the very end) -->
+    <div id="fire-glow" aria-hidden="true"></div>
+    <div id="campfire" class="hidden"></div>
+
+    <!-- The tree the animals peek out from behind.
+         peek-clip hides any part of the animal that is still "behind the tree". -->
+    <div id="peek-clip"><div id="visitor"></div></div>
+    <div id="big-tree" aria-hidden="true"></div>
+    <div id="animal-bubble" class="bubble hidden"></div>
+
+    <!-- Animals that pop out at the end (not used right now) -->
+    <div id="popped-animals"></div>
+
+    <!-- The ending: stars that say good night in other languages, then "The End" -->
+    <div id="goodnight-stars" aria-live="polite"></div>
+    <div id="the-end" class="hidden"></div>
+
+    <!-- Small grown-up buttons in the corner -->
+    <div id="helper-buttons">
+      <button id="repeat-button" title="Hear it again" aria-label="Hear it again">🔊</button>
+      <button id="sound-button" title="Voice on or off" aria-label="Voice on or off">🗣️</button>
+    </div>
+  </main>
+
+  <!-- THE ANSWER BUTTONS: game.js puts big buttons here for each question -->
+  <section id="choices" aria-label="Answer buttons"></section>
+
+  <!-- START SCREEN: speech in browsers only starts after a tap, so we begin with a Start button -->
+  <div id="start-screen">
+    <h1>Can I Come In?</h1>
+    <p class="subtitle">A Mitten Story</p>
+    <button id="start-button" class="big-button">Start</button>
+    <p id="load-message"></p>
+    <a id="about-link" href="about.html">About this demo</a>
+  </div>
+
+  <!-- game.js is loaded last so the page is ready when it runs -->
+  <script src="game.js"></script>
+</body>
+</html>

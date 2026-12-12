@@ -1,0 +1,63 @@
+RECORDING LIST for the Mitten game
+
+(Animal noises are not on this list. To use a real one, save it as audio/owl/noise.mp3, audio/bear/noise.mp3, and so on.)
+
+Record one take for each group below. Say the lines in order, and wait about
+3 seconds between lines. Claude cuts each take into the separate sound files.
+Any line without a recording is read by the browser's built-in voice instead.
+
+=== Take 1: Pip, the guide (32 lines) ===
+   1. Hi! I'm Pip.
+   2. It's cooold in the forest today!
+   3. Oops! Somebody dropped a mitten!
+   4. Oh, I hear something!
+   5. Look at the tree.
+   6. Who is it?
+   7. It's Rabbit!
+   8. Rabbit is cold.
+   9. He wants to go in the mitten.
+  10. Say, "In the mitten!"
+  11. Rabbit is in the mitten!
+  12. Rabbit is on the mitten!
+  13. It's Hedgehog!
+  14. Hedgehog is cold.
+  15. Hedgehog is in the mitten!
+  16. Hedgehog is on the mitten!
+  17. It's Owl!
+  18. Owl likes to sit up high.
+  19. Say, "On the mitten!"
+  20. Owl is in the mitten!
+  21. Owl is on the mitten!
+  22. It's Bear!
+  23. Bear is cold.
+  24. Bear is in the mitten!
+  25. Bear is on the mitten!
+  26. It's Mouse!
+  27. Mouse is cold.
+  28. She wants to go in the mitten.
+  29. Mouse is in the mitten!
+  30. Mouse is on the mitten!
+  31. Good night, animals! Can you say good night?
+  32. Good night!
+
+=== Take 2: The child's words (played after the child taps a button) (13 lines) ===
+   1. Rabbit!
+   2. Bear!
+   3. Mouse!
+   4. It's Rabbit!
+   5. In the mitten!
+   6. Hedgehog!
+   7. Owl!
+   8. It's Hedgehog!
+   9. It's Owl!
+  10. On the mitten!
+  11. It's Bear!
+  12. It's Mouse!
+  13. Good night!
+
+=== Take 3: The animals' voices (use a different voice for each!) (5 lines) ===
+   1. [rabbit]  Brrr! I'm cold! I want to go IN the mitten!
+   2. [hedgehog]  Brrr! I'm cold! I want to go IN the mitten!
+   3. [owl]  It's too squishy in there! I want to go ON the mitten!
+   4. [bear]  Brrr! I'm cold! I want to go IN the mitten!
+   5. [mouse]  Brrr! I'm cold! I want to go IN the mitten!

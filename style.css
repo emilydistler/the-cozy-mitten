@@ -1,0 +1,646 @@
+/* =========================================================
+   style.css — how the game LOOKS
+   Colors live at the top so they are easy to change.
+   ========================================================= */
+
+:root {
+  --sky-top: #cfe1ef;      /* pale winter blue */
+  --sky-bottom: #f3f7fb;   /* almost white near the snow */
+  --snow: #ffffff;
+  --snow-shadow: #e3ecf4;
+  --tree: #7e9fa6;         /* soft blue-green pine */
+  --tree-dark: #6a8b93;
+  --ink: #34404f;          /* text color: dark blue-gray, softer than black */
+  --button: #ffffff;
+  --button-edge: #c9dbe9;
+  --glow: #ffd98a;         /* warm gold used to point at the right answer */
+  --say-it: #fff4e3;       /* warm cream for "say it with me" buttons */
+}
+
+/* ---------- Page basics ---------- */
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;              /* no scrolling: the whole game fits the screen */
+  color: var(--ink);
+  font-family: ui-rounded, "Arial Rounded MT Bold", "Nunito", "Verdana", sans-serif;
+  -webkit-user-select: none;     /* stops text from being highlighted by little fingers */
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--sky-bottom);
+}
+
+.hidden { display: none !important; }
+
+/* ---------- The scene (top part of the screen) ---------- */
+#scene {
+  position: relative;
+  flex: 1;                       /* takes all the space the buttons don't use */
+  overflow: hidden;
+  background: linear-gradient(var(--sky-top), var(--sky-bottom) 75%);
+}
+
+#backdrop, #snow {
+  position: absolute;
+  inset: 0;
+}
+#backdrop svg { width: 100%; height: 100%; display: block; }
+
+/* Pip the cardinal, top left, gently bobbing */
+#pip {
+  position: absolute;
+  left: 3%;
+  top: 4%;
+  width: min(15vw, 20vh);
+  z-index: 5;
+  animation: bob 3s ease-in-out infinite;
+}
+
+/* Speech bubbles */
+.bubble {
+  position: absolute;
+  z-index: 10;
+  background: #fff;
+  border-radius: 1.6rem;
+  padding: 0.6em 0.9em;
+  font-size: clamp(1.4rem, 3.6vw, 2.6rem);
+  line-height: 1.2;
+  box-shadow: 0 6px 18px rgba(52, 64, 79, 0.12);
+  animation: pop-in 0.35s ease-out;
+  max-width: 55%;
+}
+#pip-bubble {
+  left: calc(4% + min(15vw, 20vh));
+  top: 5%;
+}
+#animal-bubble {
+  right: 6%;
+  top: 18%;
+  max-width: 40%;
+  background: #fffaf2;
+}
+
+/* The mitten and the animals around it */
+#mitten-area {
+  position: absolute;
+  left: 12%;
+  bottom: 3%;
+  width: min(27vw, 39vh);
+  z-index: 3;
+  transform-origin: 20% 100%;
+  transform: scale(var(--grow, 0.7));       /* game.js makes the mitten grow as it fills */
+  transition: transform 0.8s ease;
+}
+#mitten { position: relative; z-index: 1; }
+#mitten svg { width: 100%; display: block; }
+
+/* Animals IN the mitten peek out of the cuff. This box starts exactly at the
+   middle of the opening, and anything to the left of it is hidden, so the
+   animals' bodies stay inside the mitten. */
+#inside-animals {
+  position: absolute;
+  left: 80.6%;
+  top: 26.25%;
+  width: 50%;
+  height: 57.5%;
+  overflow: hidden;
+  z-index: 2;
+}
+.peeker {
+  position: absolute;      /* game.js works out each animal's size and spot */
+  transition: left 0.8s ease, top 0.8s ease, width 0.8s ease;   /* scoot over smoothly */
+}
+.peeker.hedgehog svg { transform: scaleX(-1); }  /* turn the hedgehog to face out */
+
+/* Animals ON the mitten sit on top of it */
+#on-top { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.sitter { position: absolute; transition: width 0.8s ease; }
+
+/* The box that hides an animal as it dives into the mitten's opening */
+.dive-box { position: absolute; top: 0; right: 0; bottom: 0; overflow: hidden; z-index: 9; pointer-events: none; }
+.diver { position: absolute; }
+
+/* The copy of an animal that makes the hop */
+.flyer { position: absolute; z-index: 9; transform-origin: 0 0; }
+.flyer.hopping .foot-a, .flyer.hopping .foot-b {   /* feet tuck up a little while hopping */
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: step 0.45s ease-in-out infinite;
+}
+
+/* The visiting animal. It hides behind the big tree, peeks its head around
+   the trunk, then jumps out. game.js sets its size and spot. */
+#peek-clip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;                            /* game.js sets this to the trunk's left edge */
+  overflow: hidden;                    /* hides the part of the animal that is behind the tree */
+  z-index: 6;                          /* behind the tree */
+  pointer-events: none;
+}
+#visitor {
+  position: absolute;
+  bottom: 5%;
+  width: 20%;
+  z-index: 8;
+}
+#visitor.out { z-index: 8; }           /* once it jumps out, it's in front of the tree */
+@keyframes step {
+  0%, 50%, 100% { transform: translate(0, 0); }
+  25%           { transform: translate(-6px, -14px) rotate(-12deg); }
+}
+
+#big-tree {
+  position: absolute;
+  right: 13%;
+  bottom: 4%;
+  width: min(26vw, 36vh);
+  height: 84%;
+  z-index: 7;                    /* in front of an animal that is hiding behind it */
+}
+#big-tree svg { width: 100%; height: 100%; display: block; }
+
+/* Animals that popped out at the end */
+#popped-animals { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+.popped { position: absolute; width: min(11vw, 16vh); }
+.popped.big { width: min(14vw, 20vh); }           /* the big bear */
+.dancing .popped { animation: bob 0.8s ease-in-out infinite; }
+.dancing .popped:nth-child(even) { animation-delay: 0.4s; }
+.puff {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 4px rgba(150, 175, 195, 0.6);
+}
+
+/* Small grown-up buttons in the top-right corner */
+#helper-buttons {
+  position: absolute;
+  top: 2%;
+  right: 2%;
+  z-index: 20;
+  display: flex;
+  gap: 0.5rem;
+}
+#helper-buttons button {
+  font-size: 1.6rem;
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 50%;
+  border: 2px solid var(--button-edge);
+  background: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+}
+#helper-buttons button.off { opacity: 0.4; }
+
+/* ---------- The goodnight ending ---------- */
+#night {
+  position: absolute;
+  inset: 0;
+  z-index: 2;                    /* in front of the sky and hills, behind the animals */
+  background: linear-gradient(#1f2b4d, #34466e 55%, rgba(60, 80, 120, 0.55) 75%, rgba(60, 80, 120, 0.35));
+  opacity: 0;
+  transition: opacity 4s ease;
+  pointer-events: none;
+}
+.night #night { opacity: 1; }
+#moon {
+  position: absolute;
+  right: 3%;
+  top: 34%;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #fff6d8;
+  box-shadow: 0 0 30px 10px rgba(255, 246, 216, 0.35);
+}
+.star {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fffbe8;
+  animation: twinkle 3s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.3; transform: scale(0.8); }
+  50%      { opacity: 1;   transform: scale(1.2); }
+}
+/* The shooting star and its sparkles */
+.shooting-star {
+  position: absolute;
+  z-index: 9;
+  width: 18px;
+  height: 18px;
+  margin: -9px;
+  border-radius: 50%;
+  background: #fffbe0;
+  box-shadow: 0 0 12px 6px rgba(255, 240, 170, 0.9), 0 0 30px 14px rgba(255, 230, 140, 0.45);
+  pointer-events: none;
+}
+.sparkle {
+  position: absolute;
+  z-index: 9;
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+  background: #fff3b0;
+  transform: rotate(45deg);
+  box-shadow: 0 0 6px rgba(255, 235, 150, 0.9);
+  pointer-events: none;
+}
+
+/* The campfire, with flickering flames and a warm glow */
+#campfire {
+  position: absolute;
+  left: 56%;
+  bottom: 4%;
+  width: min(11vw, 16vh);
+  z-index: 5;
+  transform-origin: 50% 100%;
+}
+#campfire svg { width: 100%; display: block; }
+.flame { transform-box: fill-box; transform-origin: 50% 100%; }
+.flame-1 { animation: flicker 0.9s ease-in-out infinite; }
+.flame-2 { animation: flicker 0.7s ease-in-out infinite reverse; }
+.flame-3 { animation: flicker 0.5s ease-in-out infinite; }
+@keyframes flicker {
+  0%, 100% { transform: scale(1, 1) skewX(0deg); }
+  33%      { transform: scale(0.94, 1.08) skewX(3deg); }
+  66%      { transform: scale(1.04, 0.95) skewX(-3deg); }
+}
+#fire-glow {
+  position: absolute;
+  left: calc(62% + min(6.5vw, 9.5vh));
+  bottom: 0;
+  width: 70vh;
+  height: 70vh;
+  transform: translate(-50%, 40%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 170, 80, 0.55), rgba(255, 150, 60, 0.18) 45%, rgba(255, 140, 60, 0) 70%);
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 2s ease;
+  pointer-events: none;
+}
+.firelight #fire-glow { opacity: 1; animation: glow-pulse 2.5s ease-in-out infinite; }
+@keyframes glow-pulse {
+  0%, 100% { filter: brightness(1); }
+  50%      { filter: brightness(1.15); }
+}
+
+/* Sleepy: everyone's eyes stay closed */
+.sleeping .eye { animation: none; transform: scaleY(0.12); }
+.sleeping .nose { animation: none; }
+.zzz {
+  position: absolute;
+  z-index: 9;
+  font-size: 2.2rem;
+  font-weight: bold;
+  color: #e9f0ff;
+  text-shadow: 0 0 8px rgba(160, 190, 255, 0.8);
+  pointer-events: none;
+}
+
+/* Blinking eyes and wiggly noses (each animal gets its own timing from game.js) */
+.eye, .nose { transform-box: fill-box; transform-origin: center; }
+.eye  { animation: blink 4.5s infinite; }
+.nose { animation: sniff 3s infinite; }
+@keyframes blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97%           { transform: scaleY(0.1); }
+}
+@keyframes sniff {
+  0%, 80%, 100% { transform: translateY(0) scale(1); }
+  85%           { transform: translateY(-8%) scale(1.15, 0.9); }
+  90%           { transform: translateY(0) scale(1); }
+  95%           { transform: translateY(-8%) scale(1.15, 0.9); }
+}
+
+/* Frosty breath puffs */
+.breath {
+  position: absolute;
+  z-index: 9;
+  width: 16px;
+  height: 16px;
+  margin: -8px;
+  border-radius: 50%;
+  background: rgba(214, 229, 241, 0.95);   /* pale frosty blue, so it shows against the snow */
+  box-shadow: 0 0 8px rgba(140, 170, 196, 0.8);
+  pointer-events: none;
+}
+
+/* Falling snowflakes */
+.flake {
+  position: absolute;
+  top: -5%;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.85;
+  animation: fall linear infinite;
+}
+
+/* ---------- The answer buttons (bottom part of the screen) ---------- */
+#choices {
+  height: 27vh;
+  min-height: 150px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4vw;
+  padding: 1.5vh 3vw;
+  background: var(--snow);
+  border-top: 6px solid var(--snow-shadow);
+}
+#choices.locked { pointer-events: none; }   /* no taps while Pip is talking */
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  flex: 0 1 min(38vw, 420px); /* buttons shrink to fit, so 3 buttons never run off the screen */
+  min-width: 0;
+  height: 92%;
+  padding: 0.5rem 1.5rem;
+  border-radius: 2rem;
+  border: 5px solid var(--button-edge);
+  background: var(--button);
+  color: var(--ink);
+  font: inherit;
+  font-size: clamp(1.5rem, 4.2vw, 2.8rem);
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 8px 0 var(--snow-shadow);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  animation: pop-in 0.4s ease-out;
+}
+.choice:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--snow-shadow); }
+.choice .picture { height: 55%; max-height: 13vh; }
+.choice .picture svg { height: 100%; width: auto; display: block; }
+.choice.say-it { background: var(--say-it); border-color: #f1d3a6; }
+.choice.glow { animation: glow 1s ease-in-out infinite; border-color: var(--glow); }
+/* "lit" = the button Pip is talking about right now */
+.choice.lit {
+  border-color: var(--glow);
+  background: #fff8e6;
+  transform: scale(1.06);
+  box-shadow: 0 0 0 12px rgba(255, 217, 138, 0.45), 0 8px 0 var(--snow-shadow);
+}
+.choice.chosen { border-color: #9cc7a4; }
+.choice.faded { opacity: 0.45; }
+
+/* ---------- Start screen ---------- */
+#start-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(225, 237, 246, 0.94);
+  text-align: center;
+}
+#start-screen h1 { font-size: clamp(2.5rem, 8vw, 5rem); margin: 0; }
+#start-screen .subtitle { font-size: clamp(1.4rem, 4vw, 2.4rem); margin: 0.3em 0 1.2em; }
+#load-message { font-size: 1.2rem; max-width: 34rem; padding: 0 1rem; }
+
+.big-button {
+  font: inherit;
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  font-weight: bold;
+  padding: 0.5em 1.6em;
+  border-radius: 2.5rem;
+  border: 5px solid var(--button-edge);
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 8px 0 var(--snow-shadow);
+}
+.big-button:disabled { opacity: 0.5; }
+
+/* ---------- Gentle animations ---------- */
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+@keyframes shiver {
+  0%   { transform: translateX(0) rotate(0); }
+  25%  { transform: translateX(-2px) rotate(-1.5deg); }
+  75%  { transform: translateX(2px) rotate(1.5deg); }
+  100% { transform: translateX(0) rotate(0); }
+}
+@keyframes pop-in {
+  from { transform: scale(0.85); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+@keyframes peek-up {
+  from { transform: translateY(70%); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 0 0 var(--glow); }
+  50%      { box-shadow: 0 0 0 14px rgba(255, 217, 138, 0.35); }
+}
+@keyframes wiggle {
+  0%, 100% { transform: scale(var(--grow, 0.7)) rotate(0); }
+  20% { transform: scale(var(--grow, 0.7)) rotate(-4deg); }
+  40% { transform: scale(var(--grow, 0.7)) rotate(4deg); }
+  60% { transform: scale(var(--grow, 0.7)) rotate(-3deg); }
+  80% { transform: scale(var(--grow, 0.7)) rotate(3deg); }
+}
+#mitten-area.wiggle { animation: wiggle 0.6s ease-in-out 2; }
+
+
+
+@keyframes fall {
+  from { transform: translate(0, 0); }
+  to   { transform: translate(3vw, 110vh); }
+}
+
+/* Children (or grown-ups) who prefer less motion get a calmer game */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  #snow { display: none; }
+}
+
+/* Short wide screens (like a laptop): keep the buttons from getting too tall */
+@media (max-height: 560px) {
+  #choices { height: 30vh; min-height: 120px; }
+}
+
+/* Bedtime: everyone breathes slowly while they sleep */
+.sleeping .peeker svg, .sleeping .sitter svg {
+  transform-origin: 50% 100%;
+  animation: snooze 3.2s ease-in-out infinite;
+}
+.sleeping .peeker.hedgehog svg { animation-name: snooze-flipped; }
+@keyframes snooze {
+  0%, 100% { transform: scale(1, 1); }
+  50%      { transform: scale(1.02, 0.97); }
+}
+@keyframes snooze-flipped {
+  0%, 100% { transform: scaleX(-1); }
+  50%      { transform: scale(-1.02, 0.97); }
+}
+
+/* The good-night stars: each one says good night in another language */
+#goodnight-stars { position: absolute; inset: 0; z-index: 11; pointer-events: none; transition: opacity 1.5s ease; }
+#goodnight-stars.fading { opacity: 0; }
+.gn-star {
+  position: absolute;
+  transform: translate(-50%, 0);
+  text-align: center;
+  color: #fff8dc;
+  animation: star-in 1.2s ease-out both;
+  white-space: nowrap;
+}
+.gn-shape {
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  line-height: 1;
+  color: #ffe9a3;
+  text-shadow: 0 0 14px rgba(255, 233, 163, 0.9), 0 0 30px rgba(255, 220, 130, 0.5);
+  animation: twinkle 3s ease-in-out infinite;
+}
+.gn-words {
+  font-size: clamp(1rem, 2.2vw, 1.7rem);
+  text-shadow: 0 2px 6px rgba(20, 30, 60, 0.8);
+}
+.gn-sounds {
+  font-size: clamp(0.8rem, 1.6vw, 1.2rem);
+  font-style: italic;
+  opacity: 0.85;
+  text-shadow: 0 2px 6px rgba(20, 30, 60, 0.8);
+}
+@keyframes star-in {
+  0%   { opacity: 0; transform: translate(-50%, 20px) scale(0.3); }
+  60%  { opacity: 1; transform: translate(-50%, -4px) scale(1.1); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+/* "The End" fades in gently */
+#the-end {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  transform: translateX(-50%);
+  z-index: 12;
+  font-size: clamp(2.4rem, 7vw, 5rem);
+  color: #fff8dc;
+  text-shadow: 0 0 20px rgba(255, 233, 163, 0.6), 0 3px 8px rgba(20, 30, 60, 0.7);
+  animation: fade-in 3s ease both;
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Clumps of snow that fall off the big tree when it shakes */
+.snow-clump {
+  position: absolute;
+  z-index: 8;
+  width: 16px;
+  height: 12px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(52, 64, 79, 0.15);
+  pointer-events: none;
+}
+#big-tree { transform-origin: 50% 100%; }
+
+/* The glowing dots the shooting star leaves behind, so you can see its trail */
+.trail-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: #fff3c4;
+  box-shadow: 0 0 8px 3px rgba(255, 233, 163, 0.6);
+  animation: twinkle 3s ease-in-out infinite;
+}
+.gn-star.above { display: flex; flex-direction: column-reverse; }   /* words on top, star underneath */
+
+/* The good night that rides on the front edge of the shooting star */
+.gn-rider {
+  position: absolute;
+  left: 0;
+  top: 22px;
+  white-space: nowrap;
+  color: #fff8dc;
+  transform-origin: 0 0;
+}
+.gn-rider.above { top: auto; bottom: 22px; }
+/* The good nights left behind on the star's trail */
+.gn-left {
+  position: absolute;
+  white-space: nowrap;
+  color: #fff8dc;
+}
+
+/* While Rabbit peeks around the tree, his front ear flops out sideways
+   so children can see it and guess who it is. */
+.front-ear {
+  transform-box: view-box;
+  transform-origin: 84px 88px;
+  transition: transform 0.6s ease;
+}
+#visitor.peeking .front-ear { transform: rotate(-110deg); }
+
+/* ---------- Microphone button ---------- */
+/* A big round button. It glows and pulses while the game is listening. */
+.mic-button {
+  flex: 0 0 auto;
+  width: min(15vh, 18vw);
+  height: min(15vh, 18vw);
+  border-radius: 50%;
+  border: 5px solid var(--button-edge);
+  background: #fff;
+  font-size: min(7vh, 8vw);
+  cursor: pointer;
+  opacity: 0.6;
+  box-shadow: 0 8px 0 var(--snow-shadow);
+  animation: pop-in 0.4s ease-out;
+}
+.mic-button.listening {
+  opacity: 1;
+  border-color: var(--glow);
+  animation: mic-glow 1.2s ease-in-out infinite;
+}
+@keyframes mic-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 200, 90, 0.7), 0 8px 0 var(--snow-shadow); transform: scale(1); }
+  50%      { box-shadow: 0 0 0 22px rgba(255, 200, 90, 0), 0 8px 0 var(--snow-shadow); transform: scale(1.08); }
+}
+/* Pip leans in to listen */
+#pip.ear svg { transform: rotate(-10deg); transition: transform 0.3s ease; }
+
+/* Small link on the start screen to the "About this demo" page */
+#about-link { margin-top: 1.5rem; color: #5b6b78; font-size: 1rem; }
+
+/* Each layer of branches shakes from its own middle-top, like a swishing skirt */
+#big-tree .tier { transform-box: fill-box; transform-origin: 50% 15%; }
+
+/* ---------- At the end: cold animals shake, and the one talking glows ---------- */
+.sitter.shivering svg { animation: shiver 0.18s linear infinite; }
+.peeker.talking, .sitter.talking { z-index: 200 !important; }
+.peeker.talking, .sitter.talking {
+  filter: drop-shadow(0 0 5px #fff3c4) drop-shadow(0 0 12px #ffc94d) drop-shadow(0 0 20px #ffc94d);
+}
+.peeker.talking { animation: talk-bob 0.45s ease-in-out infinite; }
+.sitter.talking:not(.shivering) { animation: talk-bob 0.45s ease-in-out infinite; }
+@keyframes talk-bob {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -6%; }
+}
