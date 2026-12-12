@@ -86,8 +86,8 @@
   },
   "intro": [
     "Hi! I'm Pip.",
-    "It's cooold in the forest today!",
-    { "text": "Oops! Somebody dropped a mitten!", "action": "flyToMitten" }
+    "It's cold in the forest today!",
+    { "text": "Oops! Somebody lost a mitten!", "action": "flyToMitten" }
   ],
   "animals": [
     {
@@ -98,7 +98,7 @@
       "likes": "in",
       "voicePitch": 1.3,
       "shakeTreeFirst": true,
-      "beforePeek": ["Oh, I hear something!", "Look at the tree."],
+      "beforePeek": ["I hear something!", "Look at the tree."],
       "steps": [
         {
           "lines": [{ "who": "pip", "text": "Who is it?" }],
