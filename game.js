@@ -912,7 +912,8 @@ function showChoices(step) {
     if (step.answerLast) options.push(options.shift()); // put the right answer last
     // Buttons with a "prompt" are read aloud in order, so they don't get mixed up.
     const hasPrompts = options.some((o) => o.prompt);
-    if (content.settings.shuffleChoices && options.length > 1 && !hasPrompts) options = shuffle(options);
+    // In / On questions (needsAChoice) are never mixed up: "In" stays on the left, "On" on the right.
+    if (content.settings.shuffleChoices && options.length > 1 && !hasPrompts && !step.needsAChoice) options = shuffle(options);
 
     el.choices.innerHTML = "";
     const buttons = options.map((option) => {
@@ -1335,6 +1336,12 @@ let saidOtherName = null;
 
 // "Say it with me: It's Hedgehog!" One turn for the child to say (or tap) it,
 // then praise for ANY try ("Nice!", "Great job!"), and the story goes on.
+// A little praise when the child names the right animal (settings.praiseAfterRightName).
+async function praiseRightName() {
+  const praise = content.settings.praiseAfterRightName;
+  if (praise && praise.length) await say("pip", randomItem(praise));
+}
+
 async function sayItWithMe(w) {
   await askStep({
     lines: [{ who: "pip", text: w.sayWithMe }],
@@ -1770,6 +1777,7 @@ async function playRound(animal) {
     if (step.jumpOut && saidOtherName) {
       await say("pip", saidOtherName.pipSays);
       if (saidOtherName.sayItWithMe && step.ifWrongGuess) await sayItWithMe(step.ifWrongGuess);
+      else await praiseRightName(); // "bunny" is right too: "Yes, a bunny! It's Rabbit! Nice!"
       continue;
     }
     // Spanish counts as correct. Then "Say it with me: It's Rabbit!" so the child tries the English too.
@@ -1783,6 +1791,12 @@ async function playRound(animal) {
     if (step.jumpOut && guessedWrongAnimal && step.ifWrongGuess) {
       for (const line of step.lines) await say(line.who, line.text);
       await sayItWithMe(step.ifWrongGuess);
+      continue;
+    }
+    // The child named the right animal: "It's Rabbit!" and then a little praise ("Great job!").
+    if (step.jumpOut) {
+      for (const line of step.lines) await say(line.who, line.text);
+      await praiseRightName();
       continue;
     }
     const answer = await askStep(step);

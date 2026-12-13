@@ -61,6 +61,7 @@
     " - spanish: the animal's name in Spanish. If the child says one of these words on \"Who is it?\", Pip says \"pipSays\" (like \"Yes, conejo! It's Rabbit!\") instead of just \"It's Rabbit!\", so the child hears the English name right after their own word. The microphone listens in English, so each list also has English sound-alikes Chrome may hear instead (\"oh so\" for oso, \"rat on\" for ratón). Add more if a Spanish name is missed.",
     " - ifWrongGuess: if the child names a different animal on \"Who is it?\", Pip says \"It's Hedgehog!\" and then \"sayWithMe\", and the child gets one turn to say \"answer\". Then the story goes on.",
     " - settings.praiseAfterSayItWithMe: after \"Say it with me\", Pip praises ANY try with one of these (picked at random).",
+    " - settings.praiseAfterRightName: when the child names the right animal on \"Who is it?\", Pip says \"It's Rabbit!\" and then one of these. Make it [] for no praise.",
     " - otherNames: other words for the animal on \"Who is it?\". pipSays is what Pip answers. sayItWithMe true (close guesses like \"porcupine\") adds \"Say it with me\"; false (good names like \"bunny\", \"bird\") does not."
   ],
   "settings": {
@@ -77,6 +78,7 @@
     "listenSeconds": 7,
     "sayTogether": "Let's say it together!",
     "praiseAfterSayItWithMe": ["Nice!", "Great job!", "Nice! Great job!"],
+    "praiseAfterRightName": ["Great job!", "Nice!"],
     "backgroundMusic": "",
     "musicVolume": 0.2,
     "backgroundMusic_note": "To add music: put a music file (for example a flute track you downloaded) in the audio/music folder, then write its name here, like \"audio/music/flute.mp3\". It plays softly during the story and fades out at night. musicVolume: 0 is silent, 1 is loud.",
