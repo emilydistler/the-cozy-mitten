@@ -728,12 +728,33 @@ function fileNameFor(text) {
 
 const missingFiles = new Set(); // remembers which recordings don't exist, so we only look once
 
+// ---------- DOWNLOAD THE RECORDINGS EARLY ----------
+// On the web (GitHub Pages), each recording has to download before it can play, which
+// adds a little pause before every line. So while the start screen is showing, the game
+// downloads every recording listed in audio/files.json and keeps it ready in memory.
+// If you add a new recording, add its path to audio/files.json too. (A recording that
+// isn't in the list still plays; it just downloads when it's needed.)
+const readyRecordings = {}; // "audio/pip/hi-im-pip.mp3" -> a copy kept in memory
+function downloadRecordingsEarly() {
+  fetch("audio/files.json")
+    .then((response) => response.json())
+    .then((paths) => {
+      paths.forEach((path) => {
+        fetch(path)
+          .then((response) => (response.ok ? response.blob() : null))
+          .then((blob) => { if (blob) readyRecordings[path] = URL.createObjectURL(blob); })
+          .catch(() => {}); // if one fails, it just downloads later when needed
+      });
+    })
+    .catch(() => {}); // no list: recordings download when needed, like before
+}
+
 // Try to play a recording. Gives back true if it played, false if there was no file.
 function playRecording(folder, text) {
   return new Promise((resolve) => {
     const path = `audio/${folder}/${fileNameFor(text)}.mp3`;
     if (content.settings.useRecordings === false || missingFiles.has(path)) return resolve(false);
-    const sound = new Audio(path);
+    const sound = new Audio(readyRecordings[path] || path); // the early-downloaded copy, if it's ready
     sound.volume = softVoice ? 0.7 : 1;
     sound.onended = () => resolve(true);
     sound.onerror = () => { missingFiles.add(path); resolve(false); };
@@ -2166,6 +2187,7 @@ fetch("content.json")
     content = data;
     el.startButton.textContent = content.settings.startButton || "Start";
     el.startButton.disabled = false;
+    downloadRecordingsEarly(); // get the recordings ready while the start screen shows
   })
   .catch((error) => {
     console.error(error);
