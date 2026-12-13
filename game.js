@@ -738,6 +738,13 @@ function downloadRecordingsEarly() {
     .catch(() => {}); // no list: recordings download when needed, like before
 }
 
+// If the game wants to know when a line starts and how long it lasts (to light up the
+// In / On buttons in time with Pip's words), it puts a function here for one line.
+let onLineStart = null;
+function lineStarted(ms, recorded = false) {
+  if (onLineStart) { const f = onLineStart; onLineStart = null; f(ms, recorded); }
+}
+
 // Try to play a recording. Gives back true if it played, false if there was no file.
 function playRecording(folder, text) {
   return new Promise((resolve) => {
@@ -745,6 +752,7 @@ function playRecording(folder, text) {
     if (content.settings.useRecordings === false || missingFiles.has(path)) return resolve(false);
     const sound = new Audio(readyRecordings[path] || path); // the early-downloaded copy, if it's ready
     sound.volume = softVoice ? 0.7 : 1;
+    sound.onplaying = () => lineStarted((sound.duration || 3) * 1000, true);
     sound.onended = () => resolve(true);
     sound.onerror = () => { missingFiles.add(path); resolve(false); };
     sound.play().catch(() => { missingFiles.add(path); resolve(false); });
@@ -796,9 +804,10 @@ async function speak(text, pitch = 1, folder = "pip") {
   // If the voice is off or missing, pause about as long as reading the words would take.
   const readingTime = 700 + spoken.length * 55;
 
-  if (!soundOn || SPEED < 1) return wait(readingTime);
+  if (!soundOn || SPEED < 1) { lineStarted(readingTime * SPEED); return wait(readingTime); }
   if (await playRecording(folder, spoken)) return;
-  if (!("speechSynthesis" in window)) return wait(readingTime);
+  if (!("speechSynthesis" in window)) { lineStarted(readingTime); return wait(readingTime); }
+  lineStarted(spoken.length * 80); // a guess at how long the computer voice takes
 
   // A word in CAPITALS (like "IN the mitten!") is the TARGET word: the computer voice
   // says it a little slower, louder and higher, with a tiny pause after it.
@@ -867,6 +876,31 @@ async function say(who, text, animal = currentAnimal) {
 function hideBubbles() {
   el.pipBubble.classList.add("hidden");
   el.animalBubble.classList.add("hidden");
+}
+
+// Softly light up each button while Pip says its words. For "Should he go IN the mitten
+// or ON the mitten?", the In button lights up during "IN the mitten" and the On button
+// during "ON the mitten". For a recording, the exact times (in seconds) can be listed in
+// content.json under settings > buttonHintTimes. Otherwise the timing is a guess from
+// where the words are in the sentence.
+function hintButtons(text, ms, recorded) {
+  const said = text.toLowerCase();
+  const times = recorded && (content.settings.buttonHintTimes || {})[fileNameFor(said)];
+  for (const button of el.choices.querySelectorAll(".choice")) {
+    const label = button.textContent.trim();
+    const words = label.toLowerCase().replace(/[!.?]/g, "").trim();
+    let start, end;
+    if (times && times[label]) {
+      [start, end] = times[label].map((seconds) => seconds * 1000);
+    } else {
+      const at = said.indexOf(words);
+      if (at < 0 || !words) continue;
+      start = (ms * at) / said.length;
+      end = (ms * (at + words.length)) / said.length + 300;
+    }
+    setTimeout(() => button.classList.add("hint"), start);
+    setTimeout(() => button.classList.remove("hint"), end);
+  }
 }
 
 // Show big answer buttons and wait for a tap. Returns the choice that was tapped.
@@ -1207,8 +1241,20 @@ function showMicButton() {
 // or by TAPPING a button. There are no wrong answers.
 async function askStep(step) {
   el.choices.classList.add("locked");
-  for (const line of step.lines) {
-    await say(line.who, line.text);
+  let tapped = null;
+  for (const [i, line] of step.lines.entries()) {
+    // In / On questions: the buttons come up with the LAST line ("Should he go IN the mitten
+    // or ON the mitten?"), and each one softly lights up while Pip says its words.
+    if (step.needsAChoice && i === step.lines.length - 1) {
+      tapped = showChoices(step);
+      el.choices.classList.add("locked"); // no taps until Pip finishes the question
+      onLineStart = (ms, recorded) => hintButtons(line.text, ms, recorded);
+      await say(line.who, line.text);
+      onLineStart = null;
+      el.choices.classList.remove("locked");
+    } else {
+      await say(line.who, line.text);
+    }
   }
   lastLines = step.lines;
   // A step with no buttons (like Pip's "It's Owl!") is just Pip talking: no turn for the child.
@@ -1223,7 +1269,7 @@ async function askStep(step) {
   }
 
   // The buttons appear. "tapped" finishes when the child taps one.
-  const tapped = showChoices(step);
+  if (!tapped) tapped = showChoices(step);
   const answer = micReady() ? await talkOrTap(step, tapped) : { tap: await tapped };
   stopListening();
 

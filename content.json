@@ -88,6 +88,11 @@
     "startButton": "Start",
     "playAgainButton": "Play again",
     "aboutLink": "About this game",
+    "buttonHintTimes": {
+      "should-he-go-in-the-mitten-or-on-the-mitten": { "In the mitten!": [0.85, 2.3], "On the mitten!": [3.4, 4.95] },
+      "should-she-go-in-the-mitten-or-on-the-mitten": { "In the mitten!": [1.05, 2.45], "On the mitten!": [3.7, 5.3] }
+    },
+    "buttonHintTimes_note": "When Pip asks IN or ON, each button glows softly while she says its words. These are the start and end times (in seconds) in Emily's recording of that line.",
     "whenChildPicksTheOtherPlace": "stay",
     "whenChildPicksTheOtherPlace_note": "goThenMove = the animal goes where the child picked, then moves to where it likes. stay = it stays where the child picked. sayNoFirst = it says its changeMind line, then goes where it likes."
   },
