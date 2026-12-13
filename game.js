@@ -270,38 +270,6 @@ const ART = {
       <ellipse cx="274" cy="132" rx="11" ry="69" fill="#6e2a2a"/>
     </svg>`,
 
-  // Button pictures for "In!" and "On!": a little lying mitten with a ball peeking out, or sitting on top.
-  in: () => `
-    <svg viewBox="0 0 170 120" aria-label="in">
-      <path d="M120 44 L55 44 Q14 44 14 78 Q14 112 55 112 L120 112 Z" fill="#c8443f"/>
-      <rect x="112" y="38" width="30" height="80" rx="8" fill="#f7f3ee"/>
-      <ellipse cx="143" cy="78" rx="7" ry="36" fill="#6e2a2a"/>
-      <path d="M143 60 A18 18 0 0 1 143 96 Z" fill="#f2c14e"/>
-    </svg>`,
-  on: () => `
-    <svg viewBox="0 0 170 120" aria-label="on">
-      <circle cx="75" cy="26" r="18" fill="#f2c14e"/>
-      <path d="M120 44 L55 44 Q14 44 14 78 Q14 112 55 112 L120 112 Z" fill="#c8443f"/>
-      <rect x="112" y="38" width="30" height="80" rx="8" fill="#f7f3ee"/>
-      <ellipse cx="143" cy="78" rx="7" ry="36" fill="#6e2a2a"/>
-    </svg>`,
-
-  // Button pictures for "In!" and "On!": a little standing mitten with a ball IN it, or ON its thumb.
-  in: () => `
-    <svg viewBox="-14 0 134 140" aria-label="in">
-      <circle cx="60" cy="26" r="18" fill="#f2c14e"/>
-      <ellipse cx="22" cy="92" rx="11" ry="22" fill="#b83b37" transform="rotate(-20 22 92)"/>
-      <path d="M30 48 C20 80 20 110 32 128 C45 142 80 142 92 128 C104 110 102 80 92 48 Z" fill="#c8443f"/>
-      <rect x="24" y="30" width="74" height="22" rx="6" fill="#f7f3ee"/>
-    </svg>`,
-  on: () => `
-    <svg viewBox="-14 0 134 140" aria-label="on">
-      <ellipse cx="22" cy="92" rx="11" ry="22" fill="#b83b37" transform="rotate(-20 22 92)"/>
-      <path d="M30 48 C20 80 20 110 32 128 C45 142 80 142 92 128 C104 110 102 80 92 48 Z" fill="#c8443f"/>
-      <rect x="24" y="30" width="74" height="22" rx="6" fill="#f7f3ee"/>
-      <circle cx="12" cy="54" r="15" fill="#f2c14e"/>
-    </svg>`,
-
   // The magic campfire: stones, logs, and three flickering flames
   campfire: () => `
     <svg viewBox="0 0 200 200" aria-label="campfire">
@@ -396,8 +364,29 @@ function animalArt(animal) {
 
 // Get a small picture for a button.
 function buttonPicture(name) {
+  if (name === "in" || name === "on") return inOnPicture(name);
   if (ART[name]) return ART[name]();
   return "";
+}
+
+// The "In the mitten!" / "On the mitten!" button pictures: the game's own mitten, lying on
+// its side, with the animal we're asking about peeking out of the opening (IN) or sitting
+// on top (ON). Without an animal, a yellow ball is used instead.
+let pictureCount = 0;
+function inOnPicture(kind) {
+  const mitten = ART.mitten().replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
+  const name = currentAnimal && ART[currentAnimal.art] ? currentAnimal.art : null;
+  const animalAt = (x, y, size) =>
+    name ? ART[name]().replace("<svg ", `<svg x="${x}" y="${y}" width="${size}" height="${size}" `)
+         : `<circle cx="${x + size / 2}" cy="${y + size / 2}" r="${size / 4}" fill="#f2c14e"/>`;
+  if (kind === "in") {
+    // Only the part of the animal to the right of the opening shows, so it looks like it's inside.
+    const id = "peek-clip-" + pictureCount++;
+    return `<svg viewBox="50 20 320 220" aria-label="in the mitten">${mitten}
+      <clipPath id="${id}"><rect x="270" y="0" width="200" height="300"/></clipPath>
+      <g clip-path="url(#${id})">${animalAt(222, 72, 120)}</g></svg>`;
+  }
+  return `<svg viewBox="40 -45 300 265" aria-label="on the mitten">${mitten}${animalAt(92, -42, 150)}</svg>`;
 }
 
 
@@ -899,6 +888,7 @@ function showChoices(step) {
       if (option.picture) {
         const pic = document.createElement("div");
         pic.className = "picture";
+        if (option.picture === "in" || option.picture === "on") pic.classList.add("in-on"); // a bit bigger
         pic.innerHTML = buttonPicture(option.picture);
         button.appendChild(pic);
       }

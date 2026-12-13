@@ -395,6 +395,7 @@ body {
 .choice:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--snow-shadow); }
 .choice .picture { height: 55%; max-height: 13vh; }
 .choice .picture svg { height: 100%; width: auto; display: block; }
+.choice .picture.in-on { height: 68%; max-height: 17vh; } /* In/On pictures (mitten + animal) */
 .choice.say-it { background: var(--say-it); border-color: #f1d3a6; }
 .choice.glow { animation: glow 1s ease-in-out infinite; border-color: var(--glow); }
 /* "lit" = the button Pip is talking about right now */
