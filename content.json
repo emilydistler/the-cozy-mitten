@@ -87,6 +87,7 @@
     "showWordsOnScreen_note": "true = speech bubbles show the words. false = no words on screen (only on the buttons).",
     "startButton": "Start",
     "playAgainButton": "Play again",
+    "aboutLink": "About this game",
     "whenChildPicksTheOtherPlace": "stay",
     "whenChildPicksTheOtherPlace_note": "goThenMove = the animal goes where the child picked, then moves to where it likes. stay = it stays where the child picked. sayNoFirst = it says its changeMind line, then goes where it likes."
   },

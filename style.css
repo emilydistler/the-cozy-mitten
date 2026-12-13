@@ -365,6 +365,10 @@ body {
   border-top: 6px solid var(--snow-shadow);
 }
 #choices.locked { pointer-events: none; }   /* no taps while Pip is talking */
+/* At the end: "Play again" with a small "About this game" link under it */
+.end-buttons { display: flex; flex-direction: column; align-items: center; gap: 1.2vh; height: 100%; justify-content: center; }
+.end-buttons .choice { height: auto; flex: 0 0 auto; padding: 2vh 4vw; }
+.end-about { color: #5b6b78; font-size: 1.1rem; }
 
 .choice {
   display: flex;

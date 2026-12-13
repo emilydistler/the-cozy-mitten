@@ -2126,7 +2126,15 @@ function showPlayAgain() {
   button.className = "choice say-it";
   button.textContent = content.settings.playAgainButton || "Play again";
   button.addEventListener("click", () => { resetScene(); runStory(); });
-  el.choices.appendChild(button);
+  // A small "About this game" link under the button (opens about.html).
+  const about = document.createElement("a");
+  about.className = "end-about";
+  about.href = "about.html";
+  about.textContent = content.settings.aboutLink || "About this game";
+  const box = document.createElement("div");
+  box.className = "end-buttons";
+  box.append(button, about);
+  el.choices.appendChild(box);
   el.choices.classList.remove("locked");
 }
 
