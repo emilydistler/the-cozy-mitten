@@ -253,7 +253,7 @@
             {
               "text": "Owl!",
               "picture": "owl",
-              "listenFor": ["owl", "owls", "howl", "all", "ow", "how", "hole", "awl", "al", "oh well"]
+              "listenFor": ["owl", "owls", "howl", "all", "alright", "ow", "oww", "owe", "aw", "wow", "how", "hole", "awl", "al", "oh well", "out", "old", "owel", "aul"]
             },
             { "text": "Mouse!", "picture": "mouse", "listenFor": ["mouse"] },
             { "text": "Hedgehog!", "picture": "hedgehog", "listenFor": ["hedgehog", "hedge hog"] }
@@ -266,7 +266,7 @@
           "ifWrongGuess": {
             "sayWithMe": "Say it with me: It's Owl!",
             "answer": "It's Owl!",
-            "listenFor": ["owl", "owls", "howl", "all", "ow", "how", "hole", "awl"]
+            "listenFor": ["owl", "owls", "howl", "all", "alright", "ow", "oww", "owe", "aw", "wow", "how", "hole", "awl", "out", "old", "owel", "aul"]
           }
         },
         {
