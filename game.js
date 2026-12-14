@@ -746,16 +746,42 @@ function lineStarted(ms, recorded = false) {
 }
 
 // Try to play a recording. Gives back true if it played, false if there was no file.
+// iPhones and iPads only let a web page play sound that starts right after a tap.
+// So when the child taps Start, we "unlock" one sound player (and the computer voice)
+// by starting them silently, then use that same player for every recording.
+const voicePlayer = new Audio();
+const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+function unlockSound() {
+  voicePlayer.src = SILENCE;
+  voicePlayer.play().catch(() => {});
+  if ("speechSynthesis" in window) {
+    const hush = new SpeechSynthesisUtterance(" ");
+    hush.volume = 0;
+    speechSynthesis.speak(hush);
+  }
+  if (audio && audio.resume) audio.resume();
+}
+
 function playRecording(folder, text) {
   return new Promise((resolve) => {
     const path = `audio/${folder}/${fileNameFor(text)}.mp3`;
     if (content.settings.useRecordings === false || missingFiles.has(path)) return resolve(false);
-    const sound = new Audio(readyRecordings[path] || path); // the early-downloaded copy, if it's ready
+    const sound = voicePlayer; // one player for every line (see unlockSound, for iPhones)
+    // Safety net: if a phone never starts (or never finishes) the sound, keep the story going.
+    let done = false;
+    const finish = (played) => { if (!done) { done = true; clearTimeout(timer); resolve(played); } };
+    let timer = setTimeout(() => { sound.pause(); finish(false); }, 6000); // never started: use the computer voice
+    sound.onplaying = () => {
+      const ms = (isFinite(sound.duration) && sound.duration ? sound.duration : 5) * 1000;
+      clearTimeout(timer);
+      timer = setTimeout(() => finish(true), ms + 1500);                // never said "ended"
+      lineStarted(ms, true);
+    };
+    sound.onended = () => finish(true);
+    sound.onerror = () => { missingFiles.add(path); finish(false); };
+    sound.src = readyRecordings[path] || path; // the early-downloaded copy, if it's ready
     sound.volume = softVoice ? 0.7 : 1;
-    sound.onplaying = () => lineStarted((sound.duration || 3) * 1000, true);
-    sound.onended = () => resolve(true);
-    sound.onerror = () => { missingFiles.add(path); resolve(false); };
-    sound.play().catch(() => { missingFiles.add(path); resolve(false); });
+    sound.play().catch(() => finish(false)); // blocked: use the computer voice this time
   });
 }
 
@@ -2227,6 +2253,23 @@ async function runStory() {
    6. STARTING THE GAME
    --------------------------------------------------------- */
 
+// If something goes wrong (for example on a phone), show the error in a small box at the
+// bottom of the screen, so it can be copied and fixed.
+function showError(message) {
+  let box = document.getElementById("error-box");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "error-box";
+    box.style.cssText = "position:fixed;bottom:6px;left:6px;right:6px;z-index:9999;background:#fff3f3;" +
+      "border:2px solid #c66;border-radius:8px;padding:6px 10px;font:14px sans-serif;color:#633";
+    document.body.appendChild(box);
+  }
+  box.textContent = "Oops, something went wrong: " + message;
+}
+window.addEventListener("error", (e) => showError(`${e.message} (line ${e.lineno})`));
+window.addEventListener("unhandledrejection", (e) =>
+  showError((e.reason && (e.reason.stack || e.reason.message)) || String(e.reason)));
+
 // Draw the scene right away (before the Start button is tapped).
 place(el.backdrop, ART.backdrop());
 place(el.bigTree, ART.bigTree());
@@ -2258,6 +2301,7 @@ fetch("content.json")
 el.startButton.addEventListener("click", () => {
   // Sound can only start after a tap, so we set it up here.
   audio = new (window.AudioContext || window.webkitAudioContext)();
+  unlockSound(); // lets iPhones play the recordings later
   el.startScreen.classList.add("hidden");
   runStory();
 });
