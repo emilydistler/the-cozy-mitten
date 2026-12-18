@@ -650,6 +650,20 @@ body {
 }
 /* Pip leans in to listen */
 #pip.ear svg { transform: rotate(-10deg); transition: transform 0.3s ease; }
+/* While Pip talks: her head tilts gently side to side, and her wing gives a few small flaps */
+#pip .pip-head { transform-origin: 112px 112px; }       /* tilt from the neck */
+#pip .pip-wing { transform-origin: 70px 112px; }        /* flap from the shoulder */
+#pip.pip-talking .pip-head { animation: head-tilt 1.4s ease-in-out infinite; }
+#pip.pip-talking .pip-wing { animation: wing-flap 0.28s ease-in-out 4; }
+@keyframes head-tilt {
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(6deg); }
+  75%      { transform: rotate(-6deg); }
+}
+@keyframes wing-flap {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(-14deg); }
+}
 
 /* Small link on the start screen to the "About this demo" page */
 #about-link { margin-top: 1.5rem; color: #5b6b78; font-size: 1rem; }

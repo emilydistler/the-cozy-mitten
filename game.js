@@ -111,7 +111,8 @@ function shuffle(list) {
 // This turns both kinds into the same shape.
 function toChoice(item, isCorrect) {
   if (typeof item === "string") return { text: item, picture: null, correct: isCorrect };
-  return { text: item.text, picture: item.picture || null, prompt: item.prompt || null, correct: isCorrect };
+  // "says" = the whole phrase the game says when the button is tapped (the button can show just "In").
+  return { text: item.text, says: item.says || null, picture: item.picture || null, prompt: item.prompt || null, correct: isCorrect };
 }
 
 
@@ -137,22 +138,29 @@ const ART = {
   // Pip, the friendly little brown sparrow (the same Pip as in the beach game)
   pip: () => `
     <svg viewBox="0 0 200 200" aria-label="Pip the sparrow">
+      <!-- Body: tail, brown body, cream belly, streaks on the back -->
       <g stroke="#5a4030" stroke-width="3" stroke-linejoin="round">
         <path d="M48 122 L8 150 L14 160 L52 138 Z" fill="#8a5e3f"/>
         <ellipse cx="100" cy="125" rx="60" ry="50" fill="#a9774f"/>
         <ellipse cx="116" cy="142" rx="38" ry="28" fill="#f1e3c8" stroke="none"/>
-        <circle cx="118" cy="80" r="36" fill="#a9774f"/>
-      </g>
-      <path d="M92 58 Q118 40 146 62 Q128 56 112 62 Q100 64 92 58 Z" fill="#7a4e33"/>
-      <ellipse cx="130" cy="92" rx="18" ry="14" fill="#efe4d2"/>
-      <path d="M150 78 L170 85 L150 93 Z" fill="#6e5a48" stroke="#4a3a2e" stroke-width="2" stroke-linejoin="round"/>
-      <g class="eye"><circle cx="134" cy="74" r="6" fill="#2b2b2b"/><circle cx="136" cy="72" r="2" fill="#fff"/></g>
-      <g transform="rotate(-18 82 126)">
-        <ellipse cx="82" cy="126" rx="36" ry="23" fill="#8a5e3f" stroke="#5a4030" stroke-width="3"/>
-        <path d="M58 120 q10 -6 20 0 M66 132 q10 -6 20 0 M84 118 q10 -6 20 0 M90 132 q8 -5 16 0" stroke="#4f3524" stroke-width="4" fill="none" stroke-linecap="round"/>
       </g>
       <path d="M78 96 q6 -4 12 0 M70 108 q6 -4 12 0" stroke="#5e3f2a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
       <path d="M95 173 L92 192 M112 173 L115 192" stroke="#b07a5a" stroke-width="5" stroke-linecap="round"/>
+      <!-- Head (class "pip-head" tilts side to side while Pip talks) -->
+      <g class="pip-head">
+        <circle cx="118" cy="80" r="36" fill="#a9774f" stroke="#5a4030" stroke-width="3"/>
+        <path d="M92 58 Q118 40 146 62 Q128 56 112 62 Q100 64 92 58 Z" fill="#7a4e33"/>
+        <ellipse cx="130" cy="92" rx="18" ry="14" fill="#efe4d2"/>
+        <path d="M150 78 L170 85 L150 93 Z" fill="#6e5a48" stroke="#4a3a2e" stroke-width="2" stroke-linejoin="round"/>
+        <g class="eye"><circle cx="134" cy="74" r="6" fill="#2b2b2b"/><circle cx="136" cy="72" r="2" fill="#fff"/></g>
+      </g>
+      <!-- Wing (class "pip-wing" gives a few small flaps while Pip talks) -->
+      <g class="pip-wing">
+        <g transform="rotate(-18 82 126)">
+          <ellipse cx="82" cy="126" rx="36" ry="23" fill="#8a5e3f" stroke="#5a4030" stroke-width="3"/>
+          <path d="M58 120 q10 -6 20 0 M66 132 q10 -6 20 0 M84 118 q10 -6 20 0 M90 132 q8 -5 16 0" stroke="#4f3524" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </g>
+      </g>
     </svg>`,
 
   // Rabbit has a soft gray outline (stroke) so she stands out against the white snow.
@@ -648,20 +656,167 @@ function startLullaby() {
   music = { volumeKnob, repeat: setInterval(playOnce, songLength * 1000) };
 }
 
-// ---------- BACKGROUND MUSIC (optional) ----------
-// Put a music file in the audio/music folder and write its name in content.json
-// ("backgroundMusic"). It plays softly and loops during the story, then fades
-// out when night falls (the lullaby takes over). No file = no music.
-let backgroundMusic = null;
-function startBackgroundMusic() {
-  const file = content.settings.backgroundMusic;
-  if (!file || !soundOn || SPEED < 1) return;
-  backgroundMusic = new Audio(file);
-  backgroundMusic.loop = true;
-  backgroundMusic.volume = content.settings.musicVolume ?? 0.2;
-  backgroundMusic.play().catch(() => { backgroundMusic = null; }); // missing file: just no music
+// ---------- BACKGROUND MUSIC ----------
+// Soft, cozy music that loops during the story, made by the browser
+// (no music file needed). A music box plays gentle chords, and a low
+// bass note starts each bar. A very soft "hush of snow" plays under everything.
+// It fades out when night falls (the lullaby takes over).
+// Loudness: "musicVolume" in content.json (0 = silent, 1 = loudest).
+// (If you ever want to use a real music file instead, write its name
+// in content.json under "backgroundMusic".)
+let backgroundMusic = null; // a music file, if one is used
+let synthMusic = null;      // the browser-made music, while it plays
+
+// It uses the same key, speed and soft tone as the good-night lullaby,
+// so the story music flows right into the lullaby at night.
+const BEAT = 0.55;          // seconds per beat (same as the lullaby)
+const BAR = BEAT * 4;       // 4 beats in a bar
+// The 4 chords: C, F, G, C (the lullaby's chords). Numbers are piano keys (60 = middle C).
+const MUSIC_BARS = [
+  { bass: 36, chord: [48, 52, 55, 60] }, // C
+  { bass: 41, chord: [53, 57, 60, 65] }, // F
+  { bass: 43, chord: [55, 59, 62, 67] }, // G
+  { bass: 36, chord: [48, 55, 60, 64] }  // C
+];
+const keyToHz = (key) => 440 * Math.pow(2, (key - 69) / 12);
+
+function musicVolume() {
+  return content.settings.musicVolume ?? 0.15;
 }
+
+function startBackgroundMusic() {
+  if (SPEED < 1) return; // no music in quick test runs
+  const file = content.settings.backgroundMusic;
+  if (file) {
+    backgroundMusic = new Audio(file);
+    backgroundMusic.loop = true;
+    backgroundMusic.volume = soundOn ? musicVolume() : 0;
+    backgroundMusic.play().catch(() => { backgroundMusic = null; }); // missing file: just no music
+    return;
+  }
+  startSynthMusic();
+}
+
+function startSynthMusic() {
+  if (!audio || synthMusic) return;
+  // One volume knob for all the music, so the voices stay easy to hear.
+  const knob = audio.createGain();
+  knob.gain.value = 0;
+  knob.connect(audio.destination);
+  synthMusic = { knob, nextLoop: audio.currentTime + 0.3, timer: null, hush: null };
+  setMusicLoudness(1.5); // gentle fade in
+  startSnowHush(knob);
+  // Every quarter second, check if the next loop needs to be lined up.
+  synthMusic.timer = setInterval(scheduleMusic, 250);
+  scheduleMusic();
+}
+
+// Line up the next 4-bar loop a little before it is needed.
+function scheduleMusic() {
+  if (!synthMusic) return;
+  while (synthMusic.nextLoop < audio.currentTime + 2) {
+    const loopStart = synthMusic.nextLoop;
+    MUSIC_BARS.forEach((bar, i) => {
+      const barStart = loopStart + i * BAR;
+      bassNote(keyToHz(bar.bass), barStart, synthMusic.knob);
+      bar.chord.forEach((key, beat) => musicBoxNote(keyToHz(key), barStart + beat * BEAT, synthMusic.knob));
+    });
+    synthMusic.nextLoop += BAR * MUSIC_BARS.length;
+  }
+}
+
+// Turn the music up to the right loudness (or down to 0 when sound is off
+// or the game is hidden), smoothly over "seconds".
+function setMusicLoudness(seconds = 0.5) {
+  if (backgroundMusic) backgroundMusic.volume = soundOn && !document.hidden ? musicVolume() : 0;
+  if (!synthMusic) return;
+  const target = soundOn && !document.hidden ? musicVolume() : 0;
+  const knob = synthMusic.knob.gain;
+  knob.cancelScheduledValues(audio.currentTime);
+  knob.setValueAtTime(knob.value, audio.currentTime);
+  knob.linearRampToValueAtTime(target, audio.currentTime + seconds);
+}
+
+// A low, soft bass note at the start of each bar.
+function bassNote(freq, time, output) {
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  osc.type = "sine";
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0, time);
+  gain.gain.linearRampToValueAtTime(0.22, time + 0.08);
+  gain.gain.exponentialRampToValueAtTime(0.001, time + BAR * 0.95);
+  osc.connect(gain).connect(output);
+  osc.start(time);
+  osc.stop(time + BAR);
+}
+
+// A quiet music-box / harp pluck: quick start, slow ring out.
+function musicBoxNote(freq, time, output) {
+  const osc = audio.createOscillator();
+  const shimmer = audio.createOscillator(); // a faint higher "ting"
+  const gain = audio.createGain();
+  const shimmerGain = audio.createGain();
+  osc.type = "sine";         // the same soft tone as the lullaby
+  osc.frequency.value = freq;
+  shimmer.type = "sine";
+  shimmer.frequency.value = freq * 2;
+  shimmerGain.gain.value = 0.15;
+  gain.gain.setValueAtTime(0, time);
+  gain.gain.linearRampToValueAtTime(0.09, time + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.001, time + 1.6);
+  osc.connect(gain);
+  shimmer.connect(shimmerGain).connect(gain);
+  gain.connect(output);
+  osc.start(time); shimmer.start(time);
+  osc.stop(time + 1.7); shimmer.stop(time + 1.7);
+}
+
+// A very soft "hush of snow" (gentle wind) under the music.
+function startSnowHush(output) {
+  const hush = audio.createBufferSource();
+  hush.buffer = noiseBuffer(3);
+  hush.loop = true;
+  const soften = audio.createBiquadFilter();
+  soften.type = "lowpass";
+  soften.frequency.value = 450;
+  const gain = audio.createGain();
+  gain.gain.value = 0.05;
+  // The wind slowly swells and settles.
+  const swell = audio.createOscillator();
+  const swellSize = audio.createGain();
+  swell.frequency.value = 0.08;
+  swellSize.gain.value = 0.03;
+  swell.connect(swellSize).connect(gain.gain);
+  hush.connect(soften).connect(gain).connect(output);
+  hush.start(); swell.start();
+  synthMusic.hush = [hush, swell];
+}
+
+// Random "shhh" sound, made once and reused.
+const noiseBuffers = {};
+function noiseBuffer(seconds) {
+  if (noiseBuffers[seconds]) return noiseBuffers[seconds];
+  const buffer = audio.createBuffer(1, audio.sampleRate * seconds, audio.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  return (noiseBuffers[seconds] = buffer);
+}
+
 function fadeOutBackgroundMusic(seconds = 3) {
+  const song = synthMusic;
+  if (song) {
+    synthMusic = null;
+    clearInterval(song.timer);
+    const knob = song.knob.gain;
+    knob.cancelScheduledValues(audio.currentTime);
+    knob.setValueAtTime(knob.value, audio.currentTime);
+    knob.linearRampToValueAtTime(0, audio.currentTime + seconds);
+    setTimeout(() => {
+      song.hush.forEach((sound) => sound.stop());
+      song.knob.disconnect();
+    }, seconds * 1000 + 3000);
+  }
   const track = backgroundMusic;
   if (!track) return;
   backgroundMusic = null;
@@ -674,6 +829,10 @@ function fadeOutBackgroundMusic(seconds = 3) {
     if (n >= steps) { clearInterval(fader); track.pause(); }
   }, (seconds * 1000) / steps);
 }
+
+// Quiet the music while the game is hidden (another tab or app), and
+// bring it back when the game comes back.
+document.addEventListener("visibilitychange", () => setMusicLoudness(0.4));
 
 // The music gets quieter and quieter, then stops.
 function fadeOutMusic(seconds) {
@@ -898,10 +1057,17 @@ async function say(who, text, animal = currentAnimal) {
   void bubble.offsetWidth;
   bubble.style.animation = "";
 
+  // Pip tilts her head and gives a few small wing flaps while she talks.
+  if (who === "pip") {
+    el.pip.classList.remove("pip-talking");
+    void el.pip.offsetWidth; // restart the flaps for each new line
+    el.pip.classList.add("pip-talking");
+  }
   const isAnimal = who === "animal" && animal;
   const pitch = isAnimal ? animal.voicePitch || 1 : content.settings.pipVoicePitch || 1.1;
   const folder = isAnimal ? animal.name.toLowerCase() : "pip";
   await speak(text, pitch, folder);
+  el.pip.classList.remove("pip-talking");
   isSpeaking = false;
 }
 
@@ -919,7 +1085,7 @@ function hintButtons(text, ms, recorded) {
   const said = text.toLowerCase();
   const times = recorded && (content.settings.buttonHintTimes || {})[fileNameFor(said)];
   for (const button of el.choices.querySelectorAll(".choice")) {
-    const label = button.textContent.trim();
+    const label = button.dataset.phrase || button.textContent.trim(); // "In the mitten!"
     const words = label.toLowerCase().replace(/[!.?]/g, "").trim();
     let start, end;
     if (times && times[label]) {
@@ -961,6 +1127,7 @@ function showChoices(step) {
       }
       const words = document.createElement("span");
       words.textContent = option.text;
+      button.dataset.phrase = option.says || option.text; // what the game says for this button
       button.appendChild(words);
       button.addEventListener("click", () => {
         el.choices.classList.add("locked"); // only one tap counts
@@ -1095,17 +1262,30 @@ function layoutMitten() {
     below += a.band;
   });
 
-  [...el.onTop.children].forEach((box, i) => {
-    const pos = ON_SPOTS[i % ON_SPOTS.length];
-    box.style.width = (sizeOf(box).size / grow) * 100 + "%";
-    box.style.left = pos.left + "%";
-    box.style.bottom = pos.bottom + "%";
+  const sitters = [...el.onTop.children];
+  const biggest = Math.max(...sitters.map((box) => sizeOf(box).size));
+  sitters.forEach((box, i) => {
+    let { left, bottom } = ON_SPOTS[i % ON_SPOTS.length];
+    const width = (sizeOf(box).size / grow) * 100; // in % of the mitten
+    // A big animal (Bear) sits in the middle at the back of the mitten.
+    if (width > 50 && sizeOf(box).size === biggest) {
+      left = BIG_SITTER_CENTER - width / 2;
+      bottom = BIG_SITTER_BOTTOM;
+    }
+    // Keep every animal fully on the mitten (nobody hangs off the edge).
+    left = Math.max(0, Math.min(left, 100 - width));
+    box.style.width = width + "%";
+    box.style.left = left + "%";
+    box.style.bottom = bottom + "%";
     // Bigger animals sit BEHIND smaller ones, so big Bear never hides the others.
     box.style.zIndex = 100 - Math.round(sizeOf(box).size * 100);
   });
   return grow;
 }
 
+// Where a big animal (Bear) sits ON the mitten: its middle and how high (in % of the mitten box).
+const BIG_SITTER_CENTER = 42;
+const BIG_SITTER_BOTTOM = 66;
 // Spots for animals ON the mitten (in % of the mitten box).
 const ON_SPOTS = [
   { left: 34, bottom: 59 },
@@ -1226,10 +1406,17 @@ function matchSpeech(step, options, guesses) {
     for (const other of currentAnimal.otherNames || []) {
       if (heardAny(guesses, other.listenFor || [])) return { ok: true, option: right || options[0], otherName: other };
     }
-    // 3. The right animal, in ANY of Chrome's guesses? Correct. (Generous on purpose:
+    // 3. Did the child name a DIFFERENT animal ("It's Hedgie!" for Owl), and not this one?
+    //    Then it gets the gentle model, even if Chrome also heard a sound-alike
+    //    like "all" for Owl. (Each animal's "names" in content.json.)
+    const namesOf = (animal) => animal.names || [animal.art];
+    const saidThisAnimal = heardAny(guesses, namesOf(currentAnimal));
+    const saidAnotherAnimal = content.animals.some((animal) => animal !== currentAnimal && heardAny(guesses, namesOf(animal)));
+    if (saidAnotherAnimal && !saidThisAnimal) return { ok: true, option: right || options[0], wrongAnimal: true };
+    // 4. The right animal, in ANY of Chrome's guesses? Correct. (Generous on purpose:
     //    Chrome often mishears little voices, so we never want to miss a right answer.)
     if (right && right.listenFor && heardAny(guesses, right.listenFor)) return { ok: true, option: right, named: true };
-    // 4. Anything else ("Bear!" for Mouse, or "Robbie") gets a gentle model later:
+    // 5. Anything else ("Bear!" for Mouse, or "Robbie") gets a gentle model later:
     //    "It's Mouse! Say it with me: It's Mouse!"
     return { ok: true, option: right || options[0], wrongAnimal: true };
   }
@@ -1313,7 +1500,7 @@ async function askStep(step) {
       // A free choice (like "Who is it?"): every choice is fine.
       button.classList.add("chosen");
       buttons.forEach((b) => { if (b.button !== button) b.button.classList.add("faded"); });
-      await speak(option.text, 1.5, "child");
+      await speak(option.says || option.text, 1.5, "child");
       clearChoices();
       noteWrongGuess(step, option);
       if (option.recast) await say("pip", option.recast);
@@ -1323,7 +1510,7 @@ async function askStep(step) {
     if (option.correct) {
       button.classList.add("chosen");
       buttons.forEach((b) => { if (b.button !== button) b.button.classList.add("faded"); });
-      await speak(option.text, 1.5, "child"); // the game says the button's words
+      await speak(option.says || option.text, 1.5, "child"); // the game says the button's words
       if (step.praiseAnyTry) await say("pip", randomItem(step.praiseAnyTry));
       else if (step.answerReply) await say("pip", step.answerReply);
       else if (content.settings.praiseAfterEachTap) await say("pip", randomItem(content.settings.praise));
@@ -1432,7 +1619,7 @@ async function talkOrTap(step, tapped) {
       el.choices.classList.add("locked");
       if (!step.choices) {
         if (!opposite) await say("pip", content.settings.sayTogether || "Let's say it together!");
-        await say("pip", step.model || options[0].text);
+        await say("pip", step.model || options[0].says || options[0].text);
       } else if (step.askAgain) {
         await say("pip", step.askAgain); // "In the mitten, or on the mitten?"
       }
@@ -1520,6 +1707,18 @@ async function fly(art, from, to) {
 }
 
 // The animal hops from where it is now (fromBox) to IN or ON the mitten.
+// How much empty space is on the left of an animal's picture (0.1 = a tenth of its width).
+function emptySpaceOnLeft(box) {
+  const svg = box.querySelector("svg");
+  try {
+    const drawing = svg.getBBox();
+    const picture = svg.viewBox.baseVal;
+    return Math.max(0, (drawing.x - picture.x) / picture.width);
+  } catch (e) {
+    return 0;
+  }
+}
+
 async function hopTo(fromBox, animal, where) {
   const from = fromBox.getBoundingClientRect();
   const art = animalArt(animal);
@@ -1541,7 +1740,9 @@ async function hopTo(fromBox, animal, where) {
 
   // Hop, hop, hop... to the opening of the mitten.
   const opening = el.inside.getBoundingClientRect();
-  const door = { left: opening.left + realSize * 0.05, top: opening.bottom - realSize * 0.97, width: realSize };
+  // The animal's picture has some empty space on its left (tiny Mouse has a lot!),
+  // so we find where the animal itself starts and land it right AT the opening.
+  const door = { left: opening.left - realSize * (emptySpaceOnLeft(fromBox) + 0.05), top: opening.bottom - realSize * 0.97, width: realSize };
   const flyer = await hop(art, from, door, 3);
 
   // Dive in head first! A box that starts at the mitten's opening hides
@@ -1567,7 +1768,7 @@ async function hopTo(fromBox, animal, where) {
     [
       { transform: "translate(0, 0) rotate(0deg)" },
       { transform: `translate(-5%, 12%) rotate(${tip}deg)`, offset: 0.35 },
-      { transform: `translate(-150%, 12%) rotate(${tip}deg)` },
+      { transform: `translate(-180%, 12%) rotate(${tip}deg)` }, // all the way past the opening
     ],
     { duration: 1100 * SPEED, easing: "ease-in", fill: "forwards" }
   ).finished;
@@ -2331,4 +2532,5 @@ el.soundButton.addEventListener("click", () => {
   soundOn = !soundOn;
   el.soundButton.classList.toggle("off", !soundOn);
   if (!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  setMusicLoudness(0.3); // music off with the sound, back on with it
 });

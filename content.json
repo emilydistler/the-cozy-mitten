@@ -40,6 +40,7 @@
     "     answerReply: what Pip says after the child says the answer (instead of a random praise word).",
     "     goes: \"in\" or \"on\" on a step: after it, the animal goes in or on the mitten.",
     "   A button can be plain text like \"In!\" or have a picture like { \"text\": \"Owl!\", \"picture\": \"owl\" }.",
+    "   \"says\" (optional) is the whole phrase the game says when the button is tapped, so a button can show just \"In\" and say \"In the mitten!\".",
     "   Pictures you can use: rabbit, hedgehog, owl, bear, mouse, in, on, cold, hungry.",
     "   A button can also have a \"prompt\", like \"Is he cold?\". Pip reads each prompt while that",
     "   button lights up (\"Is he cold? Or is he hungry?\"). These buttons stay in the order you write them.",
@@ -62,7 +63,8 @@
     " - ifWrongGuess: if the child names a different animal on \"Who is it?\", Pip says \"It's Hedgehog!\" and then \"sayWithMe\", and the child gets one turn to say \"answer\". Then the story goes on.",
     " - settings.praiseAfterSayItWithMe: after \"Say it with me\", Pip praises ANY try with one of these (picked at random).",
     " - settings.praiseAfterRightName: when the child names the right animal on \"Who is it?\", Pip says \"It's Rabbit!\" and then one of these. Make it [] for no praise.",
-    " - otherNames: other words for the animal on \"Who is it?\". pipSays is what Pip answers. sayItWithMe true (close guesses like \"porcupine\") adds \"Say it with me\"; false (good names like \"bunny\", \"bird\") does not."
+    " - otherNames: other words for the animal on \"Who is it?\". pipSays is what Pip answers. sayItWithMe true (close guesses like \"porcupine\") adds \"Say it with me\"; false (good names like \"bunny\", \"bird\") does not.",
+    " - names: the animal's name and nicknames (\"hedgie\"). On \"Who is it?\", if the child says ANOTHER animal's name (and not this one's), Pip gives the gentle model, even if Chrome also heard a sound-alike."
   ],
   "settings": {
     "voiceRate": 0.9,
@@ -80,8 +82,8 @@
     "praiseAfterSayItWithMe": ["Nice!", "Great job!", "Nice! Great job!"],
     "praiseAfterRightName": ["Great job!", "Nice!"],
     "backgroundMusic": "",
-    "musicVolume": 0.2,
-    "backgroundMusic_note": "To add music: put a music file (for example a flute track you downloaded) in the audio/music folder, then write its name here, like \"audio/music/flute.mp3\". It plays softly during the story and fades out at night. musicVolume: 0 is silent, 1 is loud.",
+    "musicVolume": 0.15,
+    "backgroundMusic_note": "The game makes its own soft music (music box, bass and a hush of snow) that loops during the story and fades out at night. musicVolume: 0 is silent, 1 is loudest (0.15 is soft). Leave backgroundMusic empty to use the game's own music, or write a music file name here (like \"audio/music/flute.mp3\") to play that instead.",
     "praise": ["Yes!", "Great job!", "You did it!", "Wonderful!", "Nice talking!"],
     "praiseAfterEachTap": false,
     "praiseAfterEachTap_note": "true = Pip says one of the praise words after each tap. false = no praise words.",
@@ -108,6 +110,7 @@
       "name": "Rabbit",
       "noise": "thump",
       "art": "rabbit",
+      "names": ["rabbit", "bunny"],
       "color": "#e9e4dc",
       "likes": "in",
       "voicePitch": 1.3,
@@ -139,14 +142,16 @@
           ],
           "choices": [
             {
-              "text": "In the mitten!",
+              "text": "In",
+              "says": "In the mitten!",
               "picture": "in",
               "goes": "in",
               "listenFor": ["in", "inside", "into"],
               "recast": "IN the mitten!"
             },
             {
-              "text": "On the mitten!",
+              "text": "On",
+              "says": "On the mitten!",
               "picture": "on",
               "goes": "on",
               "listenFor": ["on", "on top"],
@@ -175,6 +180,7 @@
       "name": "Hedgehog",
       "noise": "snuffle",
       "art": "hedgehog",
+      "names": ["hedgehog", "hedge hog", "hedgie", "hedgy"],
       "color": "#a0785a",
       "likes": "in",
       "voicePitch": 1.2,
@@ -183,7 +189,7 @@
         {
           "lines": [{ "who": "pip", "text": "Who is it?" }],
           "choices": [
-            { "text": "Hedgehog!", "picture": "hedgehog", "listenFor": ["hedgehog", "hedge hog"] },
+            { "text": "Hedgehog!", "picture": "hedgehog", "listenFor": ["hedgehog", "hedge hog", "hedgie", "hedgy"] },
             { "text": "Owl!", "picture": "owl", "listenFor": ["owl"] },
             { "text": "Rabbit!", "picture": "rabbit", "listenFor": ["rabbit", "bunny"] }
           ],
@@ -195,7 +201,7 @@
           "ifWrongGuess": {
             "sayWithMe": "Say it with me: It's Hedgehog!",
             "answer": "It's Hedgehog!",
-            "listenFor": ["hedgehog", "hedge hog"]
+            "listenFor": ["hedgehog", "hedge hog", "hedgie", "hedgy"]
           }
         },
         {
@@ -205,14 +211,16 @@
           ],
           "choices": [
             {
-              "text": "In the mitten!",
+              "text": "In",
+              "says": "In the mitten!",
               "picture": "in",
               "goes": "in",
               "listenFor": ["in", "inside", "into"],
               "recast": "IN the mitten!"
             },
             {
-              "text": "On the mitten!",
+              "text": "On",
+              "says": "On the mitten!",
               "picture": "on",
               "goes": "on",
               "listenFor": ["on", "on top"],
@@ -241,6 +249,7 @@
       "name": "Owl",
       "noise": "hoot",
       "art": "owl",
+      "names": ["owl", "owls"],
       "travel": "fly",
       "color": "#9b7b5b",
       "likes": "on",
@@ -256,7 +265,7 @@
               "listenFor": ["owl", "owls", "howl", "all", "alright", "ow", "oww", "owe", "aw", "wow", "how", "hole", "awl", "al", "oh well", "out", "old", "owel", "aul"]
             },
             { "text": "Mouse!", "picture": "mouse", "listenFor": ["mouse"] },
-            { "text": "Hedgehog!", "picture": "hedgehog", "listenFor": ["hedgehog", "hedge hog"] }
+            { "text": "Hedgehog!", "picture": "hedgehog", "listenFor": ["hedgehog", "hedge hog", "hedgie", "hedgy"] }
           ],
           "reply": ""
         },
@@ -276,14 +285,16 @@
           ],
           "choices": [
             {
-              "text": "In the mitten!",
+              "text": "In",
+              "says": "In the mitten!",
               "picture": "in",
               "goes": "in",
               "listenFor": ["in", "inside", "into"],
               "recast": "IN the mitten!"
             },
             {
-              "text": "On the mitten!",
+              "text": "On",
+              "says": "On the mitten!",
               "picture": "on",
               "goes": "on",
               "listenFor": ["on", "on top"],
@@ -308,6 +319,7 @@
       "shakeLayers": ["bottom", "middle"],
       "noise": "growl",
       "art": "bear",
+      "names": ["bear", "teddy bear"],
       "color": "#8a5a3c",
       "likes": "in",
       "voicePitch": 0.75,
@@ -334,14 +346,16 @@
           ],
           "choices": [
             {
-              "text": "In the mitten!",
+              "text": "In",
+              "says": "In the mitten!",
               "picture": "in",
               "goes": "in",
               "listenFor": ["in", "inside", "into"],
               "recast": "IN the mitten!"
             },
             {
-              "text": "On the mitten!",
+              "text": "On",
+              "says": "On the mitten!",
               "picture": "on",
               "goes": "on",
               "listenFor": ["on", "on top"],
@@ -370,6 +384,7 @@
       "name": "Mouse",
       "noise": "squeak",
       "art": "mouse",
+      "names": ["mouse", "mice"],
       "color": "#b8b2ad",
       "likes": "in",
       "voicePitch": 1.5,
@@ -379,7 +394,7 @@
           "lines": [{ "who": "pip", "text": "Who is it?" }],
           "choices": [
             { "text": "Mouse!", "picture": "mouse", "listenFor": ["mouse"] },
-            { "text": "Hedgehog!", "picture": "hedgehog", "listenFor": ["hedgehog", "hedge hog"] },
+            { "text": "Hedgehog!", "picture": "hedgehog", "listenFor": ["hedgehog", "hedge hog", "hedgie", "hedgy"] },
             { "text": "Bear!", "picture": "bear", "listenFor": ["bear"] }
           ],
           "reply": ""
@@ -396,14 +411,16 @@
           ],
           "choices": [
             {
-              "text": "In the mitten!",
+              "text": "In",
+              "says": "In the mitten!",
               "picture": "in",
               "goes": "in",
               "listenFor": ["in", "inside", "into"],
               "recast": "IN the mitten!"
             },
             {
-              "text": "On the mitten!",
+              "text": "On",
+              "says": "On the mitten!",
               "picture": "on",
               "goes": "on",
               "listenFor": ["on", "on top"],
