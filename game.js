@@ -134,19 +134,25 @@ function spikyBack(cx, cy, rx, ry, count, spikeSize) {
 }
 
 const ART = {
-  // Pip, the friendly cardinal
+  // Pip, the friendly little brown sparrow (the same Pip as in the beach game)
   pip: () => `
-    <svg viewBox="0 0 200 200" aria-label="Pip the cardinal">
-      <path d="M45 125 L5 165 L22 118 Z" fill="#a8323a"/>
-      <ellipse cx="100" cy="125" rx="62" ry="52" fill="#d94a4a"/>
-      <ellipse cx="118" cy="142" rx="32" ry="24" fill="#e8726b"/>
-      <path d="M100 52 L112 14 L130 52 Z" fill="#d94a4a"/>
-      <circle cx="117" cy="78" r="38" fill="#d94a4a"/>
-      <ellipse cx="138" cy="86" rx="19" ry="15" fill="#3d3034"/>
-      <path d="M148 78 L176 89 L148 99 Z" fill="#f2a65a"/>
-      <g class="eye"><circle cx="130" cy="72" r="6" fill="#2b2b2b"/><circle cx="132" cy="70" r="2" fill="#fff"/></g>
-      <ellipse cx="82" cy="128" rx="34" ry="22" fill="#b93b40" transform="rotate(-18 82 128)"/>
-      <path d="M95 175 L92 192 M112 175 L115 192" stroke="#e08a4a" stroke-width="5" stroke-linecap="round"/>
+    <svg viewBox="0 0 200 200" aria-label="Pip the sparrow">
+      <g stroke="#5a4030" stroke-width="3" stroke-linejoin="round">
+        <path d="M48 122 L8 150 L14 160 L52 138 Z" fill="#8a5e3f"/>
+        <ellipse cx="100" cy="125" rx="60" ry="50" fill="#a9774f"/>
+        <ellipse cx="116" cy="142" rx="38" ry="28" fill="#f1e3c8" stroke="none"/>
+        <circle cx="118" cy="80" r="36" fill="#a9774f"/>
+      </g>
+      <path d="M92 58 Q118 40 146 62 Q128 56 112 62 Q100 64 92 58 Z" fill="#7a4e33"/>
+      <ellipse cx="130" cy="92" rx="18" ry="14" fill="#efe4d2"/>
+      <path d="M150 78 L170 85 L150 93 Z" fill="#6e5a48" stroke="#4a3a2e" stroke-width="2" stroke-linejoin="round"/>
+      <g class="eye"><circle cx="134" cy="74" r="6" fill="#2b2b2b"/><circle cx="136" cy="72" r="2" fill="#fff"/></g>
+      <g transform="rotate(-18 82 126)">
+        <ellipse cx="82" cy="126" rx="36" ry="23" fill="#8a5e3f" stroke="#5a4030" stroke-width="3"/>
+        <path d="M58 120 q10 -6 20 0 M66 132 q10 -6 20 0 M84 118 q10 -6 20 0 M90 132 q8 -5 16 0" stroke="#4f3524" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </g>
+      <path d="M78 96 q6 -4 12 0 M70 108 q6 -4 12 0" stroke="#5e3f2a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M95 173 L92 192 M112 173 L115 192" stroke="#b07a5a" stroke-width="5" stroke-linecap="round"/>
     </svg>`,
 
   // Rabbit has a soft gray outline (stroke) so she stands out against the white snow.
@@ -1891,14 +1897,19 @@ async function pipFlyToMitten() {
   const dx = targetX - (pip.left + pip.width / 2);
   const dy = targetBottom - pip.height * size * 0.42 - (pip.top + pip.height / 2);
   pipPerch = { dx, dy, size };
-  await el.pip.animate(
+  // Pip moves with "translate" and "scale" (not "transform"), so the gentle bobbing in
+  // style.css can't push Pip back to the corner. (iPhones did that before.)
+  const flight = el.pip.animate(
     [
-      { transform: "translate(0, 0) scale(1)" },
-      { transform: `translate(${dx * 0.5}px, ${dy * 0.3 - 40}px) scale(${(1 + size) / 2}) rotate(10deg)`, offset: 0.5 },
-      { transform: `translate(${dx}px, ${dy}px) scale(${size})` },
+      { translate: "0px 0px", scale: "1", rotate: "0deg" },
+      { translate: `${dx * 0.5}px ${dy * 0.3 - 40}px`, scale: `${(1 + size) / 2}`, rotate: "10deg", offset: 0.5 },
+      { translate: `${dx}px ${dy}px`, scale: `${size}`, rotate: "0deg" },
     ],
-    { duration: 1400 * SPEED, easing: "ease-in-out", fill: "forwards", id: "perch" }
-  ).finished;
+    { duration: 1400 * SPEED, easing: "ease-in-out" }
+  );
+  await flight.finished;
+  el.pip.style.translate = `${dx}px ${dy}px`; // stay on the mitten
+  el.pip.style.scale = `${size}`;
   popSoftSound();
 }
 
@@ -1907,15 +1918,17 @@ async function pipFlyHome() {
   if (!pipPerch) return;
   const { dx, dy, size } = pipPerch;
   pipPerch = null;
-  await el.pip.animate(
+  const flight = el.pip.animate(
     [
-      { transform: `translate(${dx}px, ${dy}px) scale(${size})` },
-      { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 60}px) scale(${(1 + size) / 2}) rotate(-10deg)`, offset: 0.5 },
-      { transform: "translate(0, 0) scale(1)" },
+      { translate: `${dx}px ${dy}px`, scale: `${size}`, rotate: "0deg" },
+      { translate: `${dx * 0.5}px ${dy * 0.5 - 60}px`, scale: `${(1 + size) / 2}`, rotate: "-10deg", offset: 0.5 },
+      { translate: "0px 0px", scale: "1", rotate: "0deg" },
     ],
     { duration: 1400 * SPEED, easing: "ease-in-out" }
-  ).finished;
-  el.pip.getAnimations().filter((a) => a.id === "perch").forEach((a) => a.cancel());
+  );
+  el.pip.style.translate = ""; // home again when the flight ends
+  el.pip.style.scale = "";
+  await flight.finished;
 }
 
 // The ending: night falls, everyone snuggles in and closes their eyes,
@@ -2225,7 +2238,8 @@ function resetScene() {
   el.scene.classList.remove("night", "sleeping", "firelight");
   el.gnStars.innerHTML = "";
   pipPerch = null;
-  el.pip.getAnimations().filter((a) => a.id === "perch").forEach((a) => a.cancel());
+  el.pip.style.translate = ""; // Pip back home in the corner
+  el.pip.style.scale = "";
   el.gnStars.classList.remove("fading");
   el.theEnd.classList.add("hidden");
   softVoice = false;
