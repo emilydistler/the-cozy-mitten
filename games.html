@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pip and Friends games</title>
+  <link rel="icon" href="data:,">
+  <style>
+    body { margin: 0; background: #eef5fa; color: #34404f;
+           font: 18px/1.5 ui-rounded, "Arial Rounded MT Bold", "Nunito", "Verdana", sans-serif; }
+    main { max-width: 900px; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; text-align: center; }
+    h1 { margin: 0 0 0.3rem; font-size: clamp(2rem, 6vw, 3.2rem); }
+    .subtitle { margin: 0 auto 2rem; max-width: 34rem; }
+    .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1.5rem; }
+    .game { display: block; overflow: hidden; border: 4px solid #c9dbe9; border-radius: 1.75rem; background: #fff;
+            color: inherit; text-decoration: none; }
+    .game:hover, .game:focus-visible { border-color: #ffd98a; }
+    .game img { display: block; width: 100%; aspect-ratio: 8 / 5; object-fit: cover; }
+    .game h2 { margin: 1rem 1rem 0.2rem; font-size: 1.5rem; }
+    .game p { margin: 0 1rem 1.2rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Pip and Friends</h1>
+    <p class="subtitle">Speaking games for young English learners. Each story practices "in" and "on" in a new place.</p>
+    <div class="games">
+      <a class="game" href="index.html">
+        <img src="pictures/mitten.jpg" alt="Animals in and on a red mitten in the snow">
+        <h2>The Cozy Mitten</h2>
+        <p>In the mitten, or on the mitten?</p>
+      </a>
+      <a class="game" href="beach/index.html">
+        <img src="pictures/beach.jpg" alt="Animals with a sandcastle and a red bucket at the beach">
+        <h2>Who's at the Beach?</h2>
+        <p>In the bucket, or on the sandcastle?</p>
+      </a>
+    </div>
+  </main>
+</body>
+</html>

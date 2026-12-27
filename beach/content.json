@@ -1,0 +1,1052 @@
+{
+  "_help": [
+    "WHO'S AT THE BEACH?: this game uses the same code as The Cozy Mitten. Only this file, the drawings, and the ending are new.",
+    "This file holds ALL the words in the game. You can change it without touching game.js.",
+    "After you save this file, Live Server reloads the game for you.",
+    "",
+    "RULES FOR EDITING JSON (the computer is picky!):",
+    " - Every piece of text goes inside \"double quotes\".",
+    " - Put a comma between items in a list, but NOT after the last item.",
+    " - If the game stops loading after an edit, a missing or extra comma is the usual cause.",
+    "",
+    "WHAT EACH PART MEANS:",
+    " - settings: voice speed and pitch, praise words, and on-screen labels.",
+    "     useRecordings: true means the game plays recorded sound files from the audio folder when they exist.",
+    " - intro: the lines Pip says before the first animal arrives. A line written as { \"text\": \"...\", \"action\": \"flyToMitten\" } makes Pip fly down to the bucket (already on the sand) and sit on it.",
+    " - animals: the animals, in the order they arrive. Copy one animal block to add a new one.",
+    " - ending: the bye-bye ending (see the notes inside it).",
+    "",
+    "INSIDE ONE ANIMAL:",
+    " - name: the animal's name, used in sentences (Crab, Dog...).",
+    " - art: which drawing to use: crab, starfish, turtle, bird, or dog.",
+    "        Any other word draws a simple round animal in the 'color' you choose.",
+    " - color: only used for the simple round animal (e.g. \"#c9a27e\").",
+    " - noise: the sound the animal makes when it peeks out (a clue!): thump, snuffle, hoot, growl, or squeak.",
+    "        To use a real recording, save it as audio/<art>/noise.mp3 (for example audio/owl/noise.mp3).",
+    " - travel: \"fly\" makes the animal fly onto the bucket (like Owl). Leave it out to hop.",
+    " - likes: where the animal wants to be: \"in\" or \"on\".",
+    " - voicePitch: how high the animal's voice sounds. 0.5 is low, 1 is normal, 2 is very high.",
+    " - voiceNames: computer voices to try for this animal, in order (the first one this computer has is used). Your own recordings replace them.",
+    " - shakeTreeFirst: true makes the tree shake once before Pip's beforePeek lines (and again when the animal peeks).",
+    " - beforePeek: what Pip says before the tree shakes (use [] for nothing).",
+    " - steps: the questions in this round, in order. The animal starts out peeking around the tree.",
+    "     A step with \"jumpOut\": true makes the animal jump out from behind the rock first.",
+    "     lines: what is said before the buttons appear. 'who' is \"pip\" or \"animal\".",
+    "     answer: the button to say (a 'say it with me' step has one button and otherChoices: []).",
+    "     otherChoices: other buttons. model: what Pip says gently if a different button is tapped.",
+    "     choices (instead of answer): a free choice. Every button is fine.",
+    "       Each choice can have a \"recast\": what Pip says right after the child picks it.",
+    "       \"reply\" on the step: what Pip says after ANY choice (like \"Good guess!\").",
+    "     answerReply: what Pip says after the child says the answer (instead of a random praise word).",
+    "     goes: \"in\" or \"on\" on a step: after it, the animal goes in or on the bucket.",
+    "   A button can be plain text like \"In!\" or have a picture like { \"text\": \"Owl!\", \"picture\": \"owl\" }.",
+    "   Pictures you can use: crab, starfish, turtle, bird, dog, in, on.",
+    "   A button can also have a \"prompt\", like \"Is he cold?\". Pip reads each prompt while that",
+    "   button lights up (\"Is he cold? Or is he hungry?\"). These buttons stay in the order you write them.",
+    " - inSentence / onSentence: what Pip says when the animal is in or on the bucket.",
+    " - bucketLine: what Pip says about the bucket after the animal squeezes IN and it stretches.",
+    "     Leave it \"\" for nothing.",
+    "",
+    " - listenFor: the KEY WORDS the microphone listens for (any one counts). Example: [\"dog\", \"puppy\"].",
+    " - model: what Pip says to recast. Write the TARGET word in CAPITALS (\"IN the bucket!\") and Pip stresses it.",
+    " - oppositeWords: if the child says one of these (like \"on\" for an IN animal), Pip recasts right away with the stressed model.",
+    " - alsoListenFor: small words that should be there too (like \"it's\"). If the child says the key word without them, it still counts, and Pip says the \"expand\" line (\"IT'S Hedgehog!\"), then the child gets one more chance to say it.",
+    " - closeWords: a close word and what Pip says back, like \"porcupine\": \"Close! He looks like a porcupine. It's Hedgehog!\"",
+    " - MICROPHONE: if the child's words don't match, Pip says \"Let's say it together!\" and the model line, then listens once more. After 2 tries the story just goes on.",
+    "",
+    " - IN OR ON is the child's choice: Pip asks \"Should he go IN the bucket or ON the bucket?\" and the animal goes wherever the child says or taps. Each choice has a \"recast\" (\"IN the bucket!\") that Pip says back, stressing the CAPITAL word.",
+    " - needsAChoice: true means the child has to say \"in\" or \"on\" (if not, Pip asks again with askAgain). \"Who is it?\" doesn't need this: any guess counts.",
+    " - spanish: the animal's name in Spanish. If the child says one of these words on \"Who is it?\", Pip says \"pipSays\" (like \"Yes, conejo! It's Rabbit!\") instead of just \"It's Rabbit!\", so the child hears the English name right after their own word. The microphone listens in English, so each list also has English sound-alikes Chrome may hear instead (\"oh so\" for oso, \"rat on\" for ratón). Add more if a Spanish name is missed.",
+    " - ifWrongGuess: if the child names a different animal on \"Who is it?\", Pip says \"It's Hedgehog!\" and then \"sayWithMe\", and the child gets one turn to say \"answer\". Then the story goes on.",
+    " - settings.praiseAfterSayItWithMe: after \"Say it with me\", Pip praises ANY try with one of these (picked at random).",
+    " - settings.praiseAfterRightName: when the child names the right animal on \"Who is it?\", Pip says one of these and then \"It's Turtle!\". Make it [] for no praise.",
+    " - otherNames: other words for the animal on \"Who is it?\". pipSays is what Pip answers. sayItWithMe true (close guesses like \"porcupine\") adds \"Say it with me\"; false (good names like \"bunny\", \"bird\") does not.",
+    " - whenChildPicksTheOtherPlace (inside one animal): that animal's own rule. Bear uses sayNoFirst: if the child says IN, Bear says his changeMind line and jumps ON the sandcastle.",
+    "arrival (for an animal): sand = pokes up out of the sand, wave = a wave washes it in, fly = flies in from the sky, sea = floats in from the ocean, run = runs in by the water. Leave it out to peek from behind the rock.",
+    "arrivingLine (for an animal): what Pip says WHILE the animal is arriving."
+  ],
+  "settings": {
+    "voiceRate": 0.9,
+    "pipVoicePitch": 1.1,
+    "shuffleChoices": true,
+    "pipVoicePitch_note": "1 sounds most natural. Higher numbers sound more like a cartoon but more robotic.",
+    "useRecordings": true,
+    "useMicrophone": true,
+    "useMicrophone_note": "true = the child can answer by talking (Chrome only). The tap buttons always stay as a backup.",
+    "showWhatMicHeard": false,
+    "showWhatMicHeard_note": "For testing: true = a white box at the top shows what the microphone heard. Set to false before sharing the game.",
+    "micTries": 2,
+    "listenSeconds": 7,
+    "sayTogether": "Let's say it together!",
+    "praiseAfterSayItWithMe": [
+      "Nice!",
+      "Great job!",
+      "Nice! Great job!"
+    ],
+    "praiseAfterRightName": [
+      "Great job!",
+      "Nice!"
+    ],
+    "backgroundMusic": "",
+    "musicVolume": 0.35,
+    "backgroundMusic_note": "To add music: put a music file (for example a flute track you downloaded) in the audio/music folder, then write its name here, like \"audio/music/flute.mp3\". It plays softly during the story and fades out at night. musicVolume: 0 is silent, 1 is loud.",
+    "praise": [
+      "Yes!",
+      "Great job!",
+      "You did it!",
+      "Wonderful!",
+      "Nice talking!"
+    ],
+    "praiseAfterEachTap": false,
+    "praiseAfterEachTap_note": "true = Pip says one of the praise words after each tap. false = no praise words.",
+    "showWordsOnScreen": false,
+    "showWordsOnScreen_note": "true = speech bubbles show the words. false = no words on screen (only on the buttons).",
+    "startButton": "Start",
+    "playAgainButton": "Play again",
+    "aboutLink": "About this game",
+    "whenChildPicksTheOtherPlace": "stay",
+    "whenChildPicksTheOtherPlace_note": "goThenMove = the animal goes where the child picked, then moves to where it likes. stay = it stays where the child picked. sayNoFirst = it says its changeMind line, then goes where it likes.",
+    "useRecordings_note": "true = the game plays Emily's recordings in the audio folder. Any line without a recording uses the computer voice.",
+    "buttonHintTimes": {"want-him-to-go-in-the-bucket-or-on-the-sandcastle": {"In": [1.41, 2.81], "On": [3.86, 5.71]}, "want-her-to-go-in-the-bucket-or-on-the-sandcastle": {"In": [1.82, 3.65], "On": [4.57, 6.22]}, "in-the-bucket-or-on-the-sandcastle": {"In": [0.06, 1.4], "On": [2.47, 4.32]}, "where-should-we-build-it-in-the-water-or-on-the-rock": {"In": [1.73, 3.18], "On": [4.64, 5.89]}, "in-the-water-or-on-the-rock": {"In": [0.06, 1.51], "On": [2.77, 4.47]}},
+    "buttonHintTimes_note": "When Pip asks IN or ON, each button glows while she says its words. These are the start and end times (in seconds) in the recording of that line.",
+    "season": "summer",
+    "shakeAmount": 5,
+    "shakeAmount_note": "How much the rock wiggles when someone is behind it (small, because it's a rock).",
+    "musicVolume_note": "The beachy ukulele music is made by the game itself. musicVolume: 0 is silent, 1 is loud.",
+    "waveVolume": 0.07,
+    "waveVolume_note": "How loud the ocean wave sound is. 0 is silent, 1 is loud.",
+    "bucketFullLine": "The bucket is getting full!",
+    "bucketFullAt": 2,
+    "bucketFullLine_note": "Pip says this once, when there are at least bucketFullAt animals in the bucket."
+  },
+  "intro": [
+    "Hi! I'm Pip.",
+    {
+      "before": "Oh look!",
+      "text": "A sandcastle!",
+      "action": "flyToCastle"
+    },
+    {
+      "text": "And a bucket!",
+      "action": "flyToBucket"
+    },
+    "Hmmmmm... I wonder who's at the beach today."
+  ],
+  "animals": [
+    {
+      "name": "Crab",
+      "art": "crab",
+      "noise": "click",
+      "likes": "in",
+      "voicePitch": 1.3,
+      "beforePeek": [],
+      "steps": [
+        {
+          "lines": [
+            {
+              "who": "pip",
+              "text": "Who is it?"
+            }
+          ],
+          "choices": [
+            {
+              "text": "Crab!",
+              "picture": "crab",
+              "listenFor": [
+                "crab",
+                "crabs",
+                "cab",
+                "grab",
+                "crap",
+                "craig",
+                "krab",
+                "crib"
+              ]
+            },
+            {
+              "text": "Starfish!",
+              "picture": "starfish",
+              "listenFor": [
+                "starfish",
+                "star fish",
+                "tarfish",
+                "star",
+                "starfishes",
+                "sar fish",
+                "stuff fish"
+              ]
+            },
+            {
+              "text": "Bird!",
+              "picture": "bird",
+              "listenFor": [
+                "bird",
+                "birds",
+                "bert",
+                "burt",
+                "bud",
+                "berg",
+                "word",
+                "bored"
+              ]
+            }
+          ],
+          "reply": ""
+        },
+        {
+          "jumpOut": true,
+          "lines": [
+            {
+              "who": "pip",
+              "text": "It's Crab!"
+            }
+          ],
+          "ifWrongGuess": {
+            "sayWithMe": "Say it with me: It's Crab!",
+            "answer": "It's Crab!",
+            "listenFor": [
+              "crab",
+              "crabs",
+              "cab",
+              "grab",
+              "crap",
+              "craig",
+              "krab",
+              "crib"
+            ]
+          }
+        },
+        {
+          "lines": [
+            {
+              "who": "pip",
+              "text": "Want him to go IN the bucket or ON the sandcastle?"
+            }
+          ],
+          "choices": [
+            {
+              "text": "In",
+              "picture": "in",
+              "goes": "in",
+              "listenFor": [
+                "in",
+                "inside",
+                "into",
+                "in the",
+                "bucket"
+              ],
+              "say": "In the bucket!",
+              "recast": "IN the bucket!"
+            },
+            {
+              "text": "On",
+              "picture": "on",
+              "goes": "on",
+              "listenFor": [
+                "on",
+                "on top",
+                "top",
+                "castle",
+                "sandcastle",
+                "sand castle"
+              ],
+              "say": "On the sandcastle!",
+              "recast": "ON the sandcastle!"
+            }
+          ],
+          "needsAChoice": true,
+          "askAgain": "IN the bucket, or ON the sandcastle?",
+          "reply": ""
+        }
+      ],
+      "inSentence": "Crab is in the bucket!",
+      "onSentence": "Crab is on the sandcastle!",
+      "mittenLine": "",
+      "spanish": {
+        "listenFor": [
+          "cangrejo",
+          "cangrejito",
+          "can grey ho",
+          "con grey ho",
+          "cane gray ho",
+          "congrejo"
+        ],
+        "pipSays": "Yes, cangrejo! It's Crab!"
+      },
+      "voiceNames": [
+        "Fred",
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "otherNames": [
+        {
+          "listenFor": [
+            "lobster"
+          ],
+          "pipSays": "He looks like a lobster! It's Crab!",
+          "sayItWithMe": true
+        }
+      ],
+      "arrival": "sand"
+    },
+    {
+      "name": "Starfish",
+      "art": "starfish",
+      "noise": "bloop",
+      "likes": "in",
+      "voicePitch": 1.2,
+      "beforePeek": [],
+      "arrivingLine": "Oh look! Who's in the water?",
+      "steps": [
+        {
+          "lines": [],
+          "choices": [
+            {
+              "text": "Starfish!",
+              "picture": "starfish",
+              "listenFor": [
+                "starfish",
+                "star fish",
+                "tarfish",
+                "star",
+                "starfishes",
+                "sar fish",
+                "stuff fish"
+              ]
+            },
+            {
+              "text": "Turtle!",
+              "picture": "turtle",
+              "listenFor": [
+                "turtle",
+                "turtles",
+                "tuttle",
+                "turtel",
+                "tortle",
+                "turkle",
+                "total"
+              ]
+            },
+            {
+              "text": "Dog!",
+              "picture": "dog",
+              "listenFor": [
+                "dog",
+                "dogs",
+                "doggy",
+                "dawg",
+                "dock",
+                "duck dog",
+                "dug",
+                "doug"
+              ]
+            }
+          ],
+          "reply": ""
+        },
+        {
+          "jumpOut": true,
+          "lines": [
+            {
+              "who": "pip",
+              "text": "It's Starfish!"
+            }
+          ],
+          "ifWrongGuess": {
+            "sayWithMe": "Say it with me: It's Starfish!",
+            "answer": "It's Starfish!",
+            "listenFor": [
+              "starfish",
+              "star fish",
+              "tarfish",
+              "star",
+              "starfishes",
+              "sar fish",
+              "stuff fish"
+            ]
+          }
+        },
+        {
+          "lines": [
+            {
+              "who": "pip",
+              "text": "Want her to go IN the bucket or ON the sandcastle?"
+            }
+          ],
+          "choices": [
+            {
+              "text": "In",
+              "picture": "in",
+              "goes": "in",
+              "listenFor": [
+                "in",
+                "inside",
+                "into",
+                "in the",
+                "bucket"
+              ],
+              "say": "In the bucket!",
+              "recast": "IN the bucket!"
+            },
+            {
+              "text": "On",
+              "picture": "on",
+              "goes": "on",
+              "listenFor": [
+                "on",
+                "on top",
+                "top",
+                "castle",
+                "sandcastle",
+                "sand castle"
+              ],
+              "say": "On the sandcastle!",
+              "recast": "ON the sandcastle!"
+            }
+          ],
+          "needsAChoice": true,
+          "askAgain": "IN the bucket, or ON the sandcastle?",
+          "reply": ""
+        }
+      ],
+      "inSentence": "Starfish is in the bucket!",
+      "onSentence": "Starfish is on the sandcastle!",
+      "mittenLine": "",
+      "spanish": {
+        "listenFor": [
+          "estrella",
+          "estrella de mar",
+          "estrellita",
+          "a stray ya",
+          "es trey a",
+          "estrela"
+        ],
+        "pipSays": "Yes, estrella! It's Starfish!"
+      },
+      "voiceNames": [
+        "Samantha",
+        "Karen",
+        "Google US English"
+      ],
+      "otherNames": [
+        {
+          "listenFor": [
+            "sea star"
+          ],
+          "pipSays": "Yes, a sea star! It's Starfish!",
+          "sayItWithMe": false
+        }
+      ],
+      "arrival": "sea"
+    },
+    {
+      "name": "Turtle",
+      "art": "turtle",
+      "likes": "in",
+      "voicePitch": 0.9,
+      "beforePeek": [],
+      "steps": [
+        {
+          "lines": [
+            {
+              "who": "pip",
+              "text": "Who's this behind the rock?"
+            }
+          ],
+          "choices": [
+            {
+              "text": "Turtle!",
+              "picture": "turtle",
+              "listenFor": [
+                "turtle",
+                "turtles",
+                "tuttle",
+                "turtel",
+                "tortle",
+                "turkle",
+                "total"
+              ]
+            },
+            {
+              "text": "Bird!",
+              "picture": "bird",
+              "listenFor": [
+                "bird",
+                "birds",
+                "bert",
+                "burt",
+                "bud",
+                "berg",
+                "word",
+                "bored"
+              ]
+            },
+            {
+              "text": "Crab!",
+              "picture": "crab",
+              "listenFor": [
+                "crab",
+                "crabs",
+                "cab",
+                "grab",
+                "crap",
+                "craig",
+                "krab",
+                "crib"
+              ]
+            }
+          ],
+          "reply": ""
+        },
+        {
+          "jumpOut": true,
+          "lines": [
+            {
+              "who": "pip",
+              "text": "It's Turtle!"
+            }
+          ],
+          "ifWrongGuess": {
+            "sayWithMe": "Say it with me: It's Turtle!",
+            "answer": "It's Turtle!",
+            "listenFor": [
+              "turtle",
+              "turtles",
+              "tuttle",
+              "turtel",
+              "tortle",
+              "turkle",
+              "total"
+            ]
+          }
+        },
+        {
+          "lines": [
+            {
+              "who": "pip",
+              "text": "Want him to go IN the bucket or ON the sandcastle?"
+            }
+          ],
+          "choices": [
+            {
+              "text": "In",
+              "picture": "in",
+              "goes": "in",
+              "listenFor": [
+                "in",
+                "inside",
+                "into",
+                "in the",
+                "bucket"
+              ],
+              "say": "In the bucket!",
+              "recast": "IN the bucket!"
+            },
+            {
+              "text": "On",
+              "picture": "on",
+              "goes": "on",
+              "listenFor": [
+                "on",
+                "on top",
+                "top",
+                "castle",
+                "sandcastle",
+                "sand castle"
+              ],
+              "say": "On the sandcastle!",
+              "recast": "ON the sandcastle!"
+            }
+          ],
+          "needsAChoice": true,
+          "askAgain": "IN the bucket, or ON the sandcastle?",
+          "reply": ""
+        }
+      ],
+      "inSentence": "Turtle is in the bucket!",
+      "onSentence": "Turtle is on the sandcastle!",
+      "mittenLine": "",
+      "spanish": {
+        "listenFor": [
+          "tortuga",
+          "tortuguita",
+          "tor too ga",
+          "tortuca",
+          "tortoga"
+        ],
+        "pipSays": "Yes, tortuga! It's Turtle!"
+      },
+      "voiceNames": [
+        "Alex",
+        "Tom",
+        "Google US English"
+      ],
+      "otherNames": [
+        {
+          "listenFor": [
+            "tortoise"
+          ],
+          "pipSays": "He looks like a tortoise! It's Turtle!",
+          "sayItWithMe": true
+        }
+      ],
+      "scrape": true
+    },
+    {
+      "name": "Bird",
+      "art": "bird",
+      "noise": "squawk",
+      "likes": "on",
+      "voicePitch": 1.35,
+      "beforePeek": [],
+      "steps": [
+        {
+          "lines": [
+            {
+              "who": "pip",
+              "text": "Oh... who's this?"
+            }
+          ],
+          "choices": [
+            {
+              "text": "Bird!",
+              "picture": "bird",
+              "listenFor": [
+                "bird",
+                "birds",
+                "bert",
+                "burt",
+                "bud",
+                "berg",
+                "word",
+                "bored"
+              ]
+            },
+            {
+              "text": "Dog!",
+              "picture": "dog",
+              "listenFor": [
+                "dog",
+                "dogs",
+                "doggy",
+                "dawg",
+                "dock",
+                "duck dog",
+                "dug",
+                "doug"
+              ]
+            },
+            {
+              "text": "Starfish!",
+              "picture": "starfish",
+              "listenFor": [
+                "starfish",
+                "star fish",
+                "tarfish",
+                "star",
+                "starfishes",
+                "sar fish",
+                "stuff fish"
+              ]
+            }
+          ],
+          "reply": ""
+        },
+        {
+          "jumpOut": true,
+          "lines": [
+            {
+              "who": "pip",
+              "text": "It's Bird!"
+            }
+          ],
+          "ifWrongGuess": {
+            "sayWithMe": "Say it with me: It's Bird!",
+            "answer": "It's Bird!",
+            "listenFor": [
+              "bird",
+              "birds",
+              "bert",
+              "burt",
+              "bud",
+              "berg",
+              "word",
+              "bored"
+            ]
+          }
+        },
+        {
+          "lines": [
+            {
+              "who": "pip",
+              "text": "Want her to go IN the bucket or ON the sandcastle?"
+            }
+          ],
+          "choices": [
+            {
+              "text": "In",
+              "picture": "in",
+              "goes": "in",
+              "listenFor": [
+                "in",
+                "inside",
+                "into",
+                "in the",
+                "bucket"
+              ],
+              "say": "In the bucket!",
+              "recast": "IN the bucket!"
+            },
+            {
+              "text": "On",
+              "picture": "on",
+              "goes": "on",
+              "listenFor": [
+                "on",
+                "on top",
+                "top",
+                "castle",
+                "sandcastle",
+                "sand castle"
+              ],
+              "say": "On the sandcastle!",
+              "recast": "ON the sandcastle!"
+            }
+          ],
+          "needsAChoice": true,
+          "askAgain": "IN the bucket, or ON the sandcastle?",
+          "reply": ""
+        }
+      ],
+      "inSentence": "Bird is in the bucket!",
+      "onSentence": "Bird is on the sandcastle!",
+      "mittenLine": "",
+      "spanish": {
+        "listenFor": [
+          "pájaro",
+          "pajaro",
+          "pajarito",
+          "pa ha ro",
+          "gaviota",
+          "ave"
+        ],
+        "pipSays": "Yes, pájaro! It's Bird!"
+      },
+      "voiceNames": [
+        "Kathy",
+        "Victoria",
+        "Google US English"
+      ],
+      "otherNames": [
+        {
+          "listenFor": [
+            "seagull",
+            "sea gull",
+            "gull"
+          ],
+          "pipSays": "Yes, a seagull! It's Bird!",
+          "sayItWithMe": false
+        },
+        {
+          "listenFor": [
+            "duck",
+            "chicken"
+          ],
+          "pipSays": "She looks like a duck! It's Bird!",
+          "sayItWithMe": true
+        }
+      ],
+      "whenChildPicksTheOtherPlace": "goThenMove",
+      "changeMind": "I like to be up high. I'm going ON the sandcastle!",
+      "travel": "fly",
+      "arrival": "fly",
+      "afterMoveLine": ""
+    },
+    {
+      "name": "Dog",
+      "art": "dog",
+      "noise": "woof",
+      "likes": "on",
+      "voicePitch": 0.85,
+      "beforePeek": [],
+      "steps": [
+        {
+          "lines": [
+            {
+              "who": "pip",
+              "text": "Oh dear! Who's this?"
+            }
+          ],
+          "choices": [
+            {
+              "text": "Dog!",
+              "picture": "dog",
+              "listenFor": [
+                "dog",
+                "dogs",
+                "doggy",
+                "dawg",
+                "dock",
+                "duck dog",
+                "dug",
+                "doug"
+              ]
+            },
+            {
+              "text": "Crab!",
+              "picture": "crab",
+              "listenFor": [
+                "crab",
+                "crabs",
+                "cab",
+                "grab",
+                "crap",
+                "craig",
+                "krab",
+                "crib"
+              ]
+            },
+            {
+              "text": "Turtle!",
+              "picture": "turtle",
+              "listenFor": [
+                "turtle",
+                "turtles",
+                "tuttle",
+                "turtel",
+                "tortle",
+                "turkle",
+                "total"
+              ]
+            }
+          ],
+          "reply": ""
+        },
+        {
+          "jumpOut": true,
+          "lines": [
+            {
+              "who": "pip",
+              "text": "It's Dog!"
+            }
+          ],
+          "ifWrongGuess": {
+            "sayWithMe": "Say it with me: It's Dog!",
+            "answer": "It's Dog!",
+            "listenFor": [
+              "dog",
+              "dogs",
+              "doggy",
+              "dawg",
+              "dock",
+              "duck dog",
+              "dug",
+              "doug"
+            ]
+          }
+        }
+      ],
+      "inSentence": "Dog is in the bucket!",
+      "onSentence": "Dog is on the sandcastle!",
+      "mittenLine": "",
+      "spanish": {
+        "listenFor": [
+          "perro",
+          "perrito",
+          "pero",
+          "pedro",
+          "perra",
+          "berro"
+        ],
+        "pipSays": "Yes, perro! It's Dog!"
+      },
+      "voiceNames": [
+        "Ralph",
+        "Bruce",
+        "Albert"
+      ],
+      "otherNames": [
+        {
+          "listenFor": [
+            "puppy",
+            "doggie",
+            "doggy"
+          ],
+          "pipSays": "Yes, a puppy! It's Dog!",
+          "sayItWithMe": false
+        }
+      ],
+      "endsInMiddle": true,
+      "zoomies": true,
+      "arrival": "run"
+    }
+  ],
+  "ending": {
+    "_notes": [
+      "uhOhLine: Pip, while the sandcastle wobbles under Dog.",
+      "squishLine: Pip, after the castle goes flat.",
+      "sunsetLine: Pip, as the sun goes down.",
+      "byeStep: Pip says 'Bye-bye!' and the child says it back (any try is praised).",
+      "cueLine: what Pip says to help if the child hasn't answered after cueAfterSeconds.",
+      "quietLine: what Pip says instead of the praise if the child stays quiet.",
+      "echoLines: animals say it too (empty now: the picture just fades out).",
+      "theEnd: the words shown at the very end.",
+      "splatArt: the drawing for Dog after his big jump (legs out to the sides).",
+      "sayItStep: speaking practice after Dog lands (any try is praised)."
+    ],
+    "uhOhLine": "Uh oh! Dog is so big!",
+    "squishLine": "",
+    "sunsetLine": "The sun is going down. Time to go home!",
+    "byeStep": {
+      "lines": [
+        {
+          "who": "pip",
+          "text": "Bye-bye!"
+        }
+      ],
+      "cueLine": "Say it with me... Bye-bye!",
+      "cueAfterSeconds": 3,
+      "tries": 1,
+      "quietLine": "See you later!",
+      "answer": "Bye-bye!",
+      "otherChoices": [],
+      "model": "Bye-bye!",
+      "listenFor": [
+        "bye",
+        "bye-bye",
+        "bye bye",
+        "goodbye",
+        "good bye",
+        "see you",
+        "see ya",
+        "adios",
+        "adiós",
+        "chao",
+        "chau",
+        "by"
+      ],
+      "praiseAnyTry": [
+        "Great job! See you later!"
+      ]
+    },
+    "echoLines": [],
+    "theEnd": "The End",
+    "splatArt": "dogSplat"
+  },
+  "zoomies": {
+    "_note": "Dog runs around the beach dragging his leash, then jumps ON the sandcastle.",
+    "runLine": "Oh no! Where is Dog going?",
+    "landLine": "Oh no! He jumped ON the sandcastle!",
+    "splatArt": "dogSplat"
+  },
+  "owner": {
+    "_note": "Dog's owner, who comes looking for Dog at the end.",
+    "name": "Sam",
+    "art": "kid",
+    "dogName": "Dog",
+    "voicePitch": 1.3,
+    "voiceNames": [
+      "Samantha",
+      "Karen",
+      "Google US English"
+    ],
+    "lookingLines": [
+      "Dog! Dog! Where's my dog?"
+    ],
+    "whereStep": {
+      "lines": [
+        {
+          "who": "pip",
+          "text": "Can you help? Where is Dog?"
+        }
+      ],
+      "answer": {
+        "text": "On",
+        "picture": "on",
+        "say": "On the sandcastle!"
+      },
+      "otherChoices": [
+        {
+          "text": "In",
+          "picture": "in",
+          "say": "In the bucket!"
+        }
+      ],
+      "model": "Hmmmm... Dog is NOT in the bucket. He's ON the sandcastle!",
+      "listenFor": [
+        "on",
+        "sandcastle",
+        "sand castle",
+        "castle",
+        "on top",
+        "top"
+      ],
+      "answerReply": "Yes! Dog is ON the sandcastle!",
+      "answerLast": true,
+      "keepOrder": true,
+      "ifWrongSayWithMe": {
+        "sayWithMe": "Say it with me: On the sandcastle!",
+        "answer": "On the sandcastle!",
+        "listenFor": [
+          "on the sandcastle",
+          "sandcastle",
+          "sand castle",
+          "castle",
+          "on"
+        ]
+      }
+    },
+    "foundLines": [
+      "Oh, Dog! You jumped ON the sandcastle!",
+      "Let's make a new one!"
+    ],
+    "flipLine": "One, two, three... flip!",
+    "helpLine": "Everybody, help! Put sand IN the bucket!",
+    "rockStep": {
+      "lines": [
+        {
+          "who": "pip",
+          "text": "Where should we build it? IN the water, or ON the rock?"
+        }
+      ],
+      "choices": [
+        {
+          "text": "In",
+          "say": "In the water!",
+          "picture": "inWater",
+          "goes": "in",
+          "listenFor": [
+            "in",
+            "water",
+            "in the water",
+            "ocean",
+            "sea"
+          ],
+          "recast": "IN the water!"
+        },
+        {
+          "text": "On",
+          "say": "On the rock!",
+          "picture": "onRock",
+          "goes": "on",
+          "listenFor": [
+            "on",
+            "rock",
+            "on the rock",
+            "on top",
+            "top"
+          ],
+          "recast": "ON the rock!"
+        }
+      ],
+      "needsAChoice": true,
+      "askAgain": "IN the water, or ON the rock?",
+      "reply": ""
+    },
+    "inWaterLine": "IN the water? Okay, let's try it!",
+    "washedLine": "Oh no! It's gone!",
+    "tryRockLine": "Let's try ON the rock!",
+    "onRockLine": "ON the rock! Good idea!",
+    "newCastleLine": "Look! A new sandcastle ON the rock!"
+  }
+}

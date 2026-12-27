@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- Makes the game fit phones and tablets nicely -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Who's at the Beach?</title>
+  <meta name="claude:search" content="A speaking game for young English learners at the beach. Animals hide behind a rock; the child says who it is and whether each animal goes in the bucket or on the sandcastle. Big Dog squishes the castle flat, the sun sets, and the child says bye-bye. Big picture buttons and gentle voice feedback.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:,"> <!-- no tab icon (stops a harmless error message) -->
+</head>
+<body>
+
+  <!-- THE SCENE: everything the child looks at. game.js fills in the drawings. -->
+  <main id="scene" aria-live="polite">
+
+    <!-- Little drifting bits in the air (made by game.js, hidden at the beach) -->
+    <div id="snow" aria-hidden="true"></div>
+
+    <!-- The sea and sand in the background -->
+    <div id="backdrop" aria-hidden="true"></div>
+
+    <!-- The warm glow at sunset -->
+    <div id="night" aria-hidden="true"><div id="moon"></div></div>
+
+    <!-- Pip the sparrow and Pip's speech bubble -->
+    <div id="pip"></div>
+    <div id="pip-bubble" class="bubble hidden"></div>
+
+    <!-- The sandcastle and the red bucket. (They use the "mitten" names from The Cozy Mitten's code.)
+         Animals that go IN peek over the rim of the bucket; animals that go ON sit on the sandcastle. -->
+    <div id="mitten-area">
+      <div id="mitten"></div>          <!-- the sandcastle and bucket -->
+      <div id="inside-animals"></div>  <!-- animals IN the bucket -->
+      <div id="on-top"></div>          <!-- animals ON the sandcastle -->
+    </div>
+
+    <!-- Not used in this story -->
+    <div id="fire-glow" aria-hidden="true"></div>
+    <div id="campfire" class="hidden"></div>
+
+    <!-- The rock some animals peek out from behind.
+         peek-clip hides any part of the animal that is still "behind the rock". -->
+    <div id="peek-clip"><div id="visitor"></div></div>
+    <div id="big-tree" aria-hidden="true"></div>
+    <div id="animal-bubble" class="bubble hidden"></div>
+
+    <!-- Animals that pop out at the end (not used right now) -->
+    <div id="popped-animals"></div>
+
+    <!-- The ending: "The End" -->
+    <div id="goodnight-stars" aria-live="polite"></div>
+    <div id="the-end" class="hidden"></div>
+
+    <!-- Grown-up pause button (bottom left): stop the story to talk about it -->
+    <button id="pause-button" title="Pause" aria-label="Pause or play">⏸</button>
+
+    <!-- Small grown-up buttons in the corner -->
+    <div id="helper-buttons">
+      <button id="repeat-button" title="Hear it again" aria-label="Hear it again">🔊</button>
+      <button id="sound-button" title="Voice on or off" aria-label="Voice on or off">🗣️</button>
+    </div>
+  </main>
+
+  <!-- THE ANSWER BUTTONS: game.js puts big buttons here for each question -->
+  <section id="choices" aria-label="Answer buttons"></section>
+
+  <!-- START SCREEN: speech in browsers only starts after a tap, so we begin with a Start button -->
+  <div id="start-screen">
+    <h1>Who's at the Beach?</h1>
+    <p class="subtitle">A Pip and Friends story</p>
+    <button id="start-button" class="big-button">Start</button>
+    <p id="load-message"></p>
+    <a id="more-link" href="../games.html">More games</a>
+    <a id="about-link" href="about.html">About this demo</a>
+  </div>
+
+  <!-- game.js is loaded last so the page is ready when it runs -->
+  <script src="game.js"></script>
+</body>
+</html>
