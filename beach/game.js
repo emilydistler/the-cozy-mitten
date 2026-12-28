@@ -60,8 +60,9 @@ function showHeard(heard) {
   }
   if (heard === null) { box.textContent = "Listening..."; return; }
   const who = currentAnimal ? currentAnimal.name : "Pip";
-  heardLog.push(who + ": " + (heard.length ? heard.join(" | ") : "(nothing)"));
-  box.textContent = "Heard: " + (heard.length ? heard.join("  |  ") : "(nothing)") + "   (click to copy all)";
+  const nothing = voiceHeard() ? "(a voice, but no words)" : "(nothing)";
+  heardLog.push(who + ": " + (heard.length ? heard.join(" | ") : nothing));
+  box.textContent = "Heard: " + (heard.length ? heard.join("  |  ") : nothing) + "   (click to copy all)";
 }
 
 // Grab the parts of the page we will change.
@@ -920,6 +921,7 @@ function pipLooksDown(on) {
 
 async function say(who, text, animal = currentAnimal) {
   isSpeaking = true;
+  openBoost(false); // the boosted microphone skips Pip's own words
   const bubble = who === "animal" ? el.animalBubble : el.pipBubble;
   const other = who === "animal" ? el.pipBubble : el.animalBubble;
   other.classList.add("hidden");
@@ -948,6 +950,7 @@ async function say(who, text, animal = currentAnimal) {
     pipTurnsBack = setTimeout(() => el.pip.classList.remove("facing"), 600); // ...and she turns back, unless she has more to say
   }
   isSpeaking = false;
+  openBoost(true);
 }
 
 function hideBubbles() {
@@ -1233,6 +1236,7 @@ function listenOnce(onTalking = () => {}) {
       if (done) return;
       done = true;
       clearTimeout(timer);
+      clearInterval(voiceCheck);
       currentListener = null;
       if (!heard.length) heard = maybeHeard;
       showHeard(heard);           // only with ?heard in the web address
@@ -1245,7 +1249,8 @@ function listenOnce(onTalking = () => {}) {
     // Time is up: stop, but give Chrome a moment to send a late answer.
     const timeIsUp = () => {
       const now = performance.now();
-      if (now < endsAt) { timer = setTimeout(timeIsUp, endsAt - now); return; }
+      const late = boosted ? boostHold() : 0; // the boosted voice reaches Chrome a little late
+      if (now < endsAt + late) { timer = setTimeout(timeIsUp, endsAt + late - now); return; }
       if (talking && now < endsAt + 3000) { timer = setTimeout(timeIsUp, 250); return; } // let the child finish
       stopping = true;
       try { rec.stop(); } catch (e) {}
@@ -1254,6 +1259,19 @@ function listenOnce(onTalking = () => {}) {
 
     let micIsOpen = () => {};
     micOpened = new Promise((open) => { micIsOpen = open; setTimeout(open, 1500); });
+
+    // The microphone heard a voice, then quiet, and Chrome still has no words for it (this happens
+    // with very short words). Stop there, which also pushes Chrome to send its best guess, so the
+    // child isn't left waiting for the rest of the turn.
+    voice.ms = 0;
+    const voiceCheck = setInterval(() => {
+      if (done || stopping || talking || heard.length || maybeHeard.length || !voiceHeard()) return;
+      if (performance.now() - voice.last < 2000 + (boosted ? boostHold() : 0)) return;
+      stopping = true;
+      clearTimeout(timer);
+      try { rec.stop(); } catch (e) {}
+      timer = setTimeout(finish, 1500);
+    }, 200);
 
     const start = () => {
       rec = new Recognizer();
@@ -1329,6 +1347,45 @@ function stopListening() {
 // measure and listen at the same time. Turn it off with "growingMicrophone": false in content.json.
 let micMeter = null;
 
+// It also notices a VOICE (a steady hum, like all voices have; not a bump, a clap or a rustle).
+// Sometimes Chrome sends no words for a very short answer like "Owl!". Then the voice still
+// counts as a guess or a try ("voiceCounts" in content.json), but never as "in" or "on".
+const voice = { ms: 0, last: 0, floor: null, at: 0 }; // how long the child talked this turn, and when it ended
+function voiceHeard() {
+  return content.settings.voiceCounts !== false && voice.ms >= 120;
+}
+// Is this bit of sound a voice? Voices repeat the same little wave 90 to 500 times a second.
+function soundsLikeAVoice(samples, sampleRate) {
+  const step = Math.max(1, Math.round(sampleRate / 12000)); // fewer samples: quicker, and plenty for this
+  const x = [];
+  for (let i = 0; i + step <= samples.length; i += step) {
+    let sum = 0;
+    for (let k = 0; k < step; k++) sum += samples[i + k];
+    x.push(sum / step);
+  }
+  const rate = sampleRate / step;
+  const half = Math.floor(x.length / 2);
+  let dipped = false; // a rumble never dips between its waves; a voice does
+  for (let lag = Math.floor(rate / 1000); lag <= Math.min(half, rate / 90); lag++) {
+    let same = 0, a = 0, b = 0;
+    for (let i = 0; i < half; i++) { same += x[i] * x[i + lag]; a += x[i] * x[i]; b += x[i + lag] * x[i + lag]; }
+    const match = same / (Math.sqrt(a * b) + 1e-12);
+    if (match < 0.5) dipped = true;
+    if (dipped && match > 0.8 && lag >= rate / 500) return true;
+  }
+  return false;
+}
+function noticeVoice(samples, sampleRate, loudness) {
+  const now = performance.now();
+  const passed = Math.min(50, now - voice.at);
+  voice.at = now;
+  // How loud the room is when nobody talks: drops fast, climbs slowly.
+  if (voice.floor === null) voice.floor = Math.min(loudness, -55);
+  voice.floor = loudness < voice.floor ? loudness : voice.floor + passed * 0.001;
+  if (loudness < Math.max(voice.floor + 10, content.settings.micQuietLevel ?? -50)) return;
+  if (soundsLikeAVoice(samples, sampleRate)) { voice.ms += passed; voice.last = now; }
+}
+
 // ---------- BOOST FOR QUIET VOICES (a test, off unless it's turned on) ----------
 // Makes the child's voice louder before Chrome tries to understand it. It makes room noise
 // louder too, so try it first: add ?boost to the web address, or set
@@ -1341,7 +1398,19 @@ function boostedVoice() {
   const track = !boostFailed && micMeter && micMeter.boosted;
   return track && track.readyState === "live" ? track : null;
 }
+// The boosted voice waits about half a second before it goes to Chrome. Chrome needs a moment
+// to start listening, and a quick "In!" could be over before it's ready.
+function boostHold() {
+  return 1000 * (content.settings.boostHoldSeconds ?? 0.6);
+}
+function openBoost(open) {
+  if (micMeter && micMeter.gate) micMeter.gate.gain.value = open ? 1 : 0;
+}
 function makeBoost(meter) {
+  meter.gate = audio.createGain(); // closed while Pip talks
+  meter.gate.gain.value = isSpeaking ? 0 : 1;
+  const hold = audio.createDelay(2);
+  hold.delayTime.value = boostHold() / 1000;
   const louder = audio.createGain();
   louder.gain.value = content.settings.boostAmount ?? 4;
   const limiter = audio.createDynamicsCompressor(); // keeps loud voices from getting fuzzy
@@ -1349,13 +1418,13 @@ function makeBoost(meter) {
   limiter.ratio.value = 20;
   limiter.attack.value = 0.003;
   const out = audio.createMediaStreamDestination();
-  meter.source.connect(louder).connect(limiter).connect(out);
+  meter.source.connect(meter.gate).connect(louder).connect(limiter).connect(hold).connect(out);
   meter.boosted = out.stream.getAudioTracks()[0];
 }
 
 async function openMicMeter() {
   const computer = /Chrome\//.test(navigator.userAgent) && !/Mobi|Android/.test(navigator.userAgent);
-  if (micMeter || !audio || !computer || !micReady() || (content.settings.growingMicrophone === false && !boostWanted())) return;
+  if (micMeter || !audio || !computer || !micReady() || (content.settings.growingMicrophone === false && content.settings.voiceCounts === false && !boostWanted())) return;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
   const meter = (micMeter = { stream: null, frame: 0, size: 0 });
   try {
@@ -1365,11 +1434,12 @@ async function openMicMeter() {
     if (micMeter !== meter) { stream.getTracks().forEach((t) => t.stop()); return; } // the story already ended
     meter.stream = stream;
     const ears = audio.createAnalyser();
-    ears.fftSize = 1024;
+    ears.fftSize = 2048;
     meter.source = audio.createMediaStreamSource(stream);
     meter.source.connect(ears); // not connected to the speakers, so nobody hears it
     if (boostWanted()) makeBoost(meter);
-    if (content.settings.growingMicrophone === false) return;
+    const growing = content.settings.growingMicrophone !== false;
+    if (!growing && content.settings.voiceCounts === false) return;
     const samples = new Float32Array(ears.fftSize);
     const draw = () => {
       meter.frame = requestAnimationFrame(draw);
@@ -1383,10 +1453,11 @@ async function openMicMeter() {
         const loudness = 20 * Math.log10(Math.sqrt(sum / samples.length) + 1e-6);
         const quiet = content.settings.micQuietLevel ?? -50;
         const loud = content.settings.micLoudLevel ?? -20;
+        noticeVoice(samples, audio.sampleRate, loudness);
         target = Math.min(1, Math.max(0, (loudness - quiet) / (loud - quiet)));
       }
       meter.size += (target - meter.size) * (target > meter.size ? 0.5 : 0.08); // grows fast, shrinks slowly
-      el.mic.classList.toggle("growing", listening);
+      el.mic.classList.toggle("growing", growing && listening);
       el.mic.style.setProperty("--voice", meter.size.toFixed(3));
     };
     draw();
@@ -1417,6 +1488,13 @@ function heardAny(guesses, keyWords) {
     const words = " " + wordsIn(guess).join(" ") + " ";
     return keyWords.some((key) => words.includes(" " + wordsIn(key.toLowerCase()).join(" ") + " "));
   });
+}
+
+// Did Chrome hear ONLY a sound-alike of "in" or "on", like "end" or "own"? (settings.soundAlikes)
+// It has to be the whole answer: inside a longer sentence those words mean something else.
+function soundsLikeInOrOn(guess, option) {
+  const alikes = (content.settings.soundAlikes || {})[option.goes || option.picture] || [];
+  return alikes.includes(wordsIn(guess).join(" "));
 }
 
 // Decide what the child's words mean for this step.
@@ -1453,6 +1531,12 @@ function matchSpeech(step, options, guesses) {
       named = options.find((o) => o.listenFor && heardAny([guess], o.listenFor));
       if (named) break;
     }
+    if (!named && step.needsAChoice) {
+      for (const guess of guesses) {
+        named = options.find((o) => soundsLikeInOrOn(guess, o));
+        if (named) break;
+      }
+    }
     if (named) return { ok: true, option: named, named: true };
     // "In or on?" needs one of the words.
     if (step.needsAChoice) return {};
@@ -1466,6 +1550,7 @@ function matchSpeech(step, options, guesses) {
     if (step.alsoListenFor && !heardAny([guesses[0]], step.alsoListenFor)) return { partial: true, option: right };
     return { ok: true, option: right };
   }
+  if (guesses.some((guess) => soundsLikeInOrOn(guess, right))) return { ok: true, option: right };
   // A close word, like "porcupine" for Hedgehog, gets a warm correction.
   for (const [word, reply] of Object.entries(step.closeWords || {})) {
     if (heardAny(guesses, [word])) return { close: reply, option: right };
@@ -1493,9 +1578,9 @@ async function answerBeforeCue(step, tapped) {
   if (micReady()) {
     let talking = false;
     const listening = listenOnce(() => (talking = true));
-    const heard = listening.then((guesses) => (guesses.length ? { heard: true, ...matchSpeech(step, [toChoice(step.answer, true)], guesses) } : null));
+    const heard = listening.then((guesses) => (guesses.length || voiceHeard() ? { heard: true, ...matchSpeech(step, [toChoice(step.answer, true)], guesses) } : null));
     first = await Promise.race([tap, heard, micOpened.then(() => wait(pause)).then(() => "quiet")]);
-    if (first === "quiet" && talking) first = await Promise.race([tap, heard, wait(3000).then(() => "quiet")]); // let the child finish
+    if (first === "quiet" && (talking || voiceHeard())) first = await Promise.race([tap, heard, wait(3000).then(() => "quiet")]); // let the child finish
     if (!first || first === "quiet") { stopListening(); await Promise.race([listening, wait(500)]); } // so the microphone doesn't hear Pip
   } else {
     first = await Promise.race([tap, wait(pause).then(() => "quiet")]);
@@ -1650,7 +1735,8 @@ async function talkOrTap(step, tapped) {
   // Tapping the microphone starts the child's turn over, with the whole time to talk.
   mic.addEventListener("click", () => { if (currentListener) currentListener.moreTime(); });
 
-  const tries = step.tries || content.settings.micTries || 2;
+  let tries = step.tries || content.settings.micTries || 2;
+  let extraTry = false;
   let heardSomething = false; // did the child say anything at all? (for praising a try)
   for (let attempt = 1; attempt <= tries; attempt++) {
     const result = await Promise.race([
@@ -1659,7 +1745,14 @@ async function talkOrTap(step, tapped) {
     ]);
     if (result.tap) return result;
     if (!micAllowed) return { tap: await tapped }; // the microphone can't be used: wait for a tap
-    if (result.guesses.some((g) => g.trim())) heardSomething = true;
+    const words = result.guesses.some((g) => g.trim());
+    if (words || voiceHeard()) heardSomething = true;
+    if (!words && voiceHeard()) {
+      // The child talked, but Chrome sent no words. "Who is it?": any guess counts, so this one does too.
+      if (step.choices && !step.needsAChoice && currentAnimal) return { gaveUp: true, heard: true, option: options[0] };
+      // "In or on?": the game can't know which one, so Pip asks again, with one more try than usual.
+      if (step.needsAChoice && !extraTry) { extraTry = true; tries++; }
+    }
     const match = matchSpeech(step, options, result.guesses);
     if (match.ok || match.close) return match;
     if (match.partial) {

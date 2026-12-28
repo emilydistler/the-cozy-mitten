@@ -88,6 +88,15 @@
     "boostQuietVoices": false,
     "boostQuietVoices_note": "A test: true = make quiet voices louder before Chrome tries to understand them (Chrome on a computer only). It makes room noise louder too. boostAmount: how many times louder.",
     "boostAmount": 4,
+    "boostHoldSeconds": 0.6,
+    "boostHoldSeconds_note": "Part of the boost test: how long the voice waits before it goes to Chrome, so the start of a quick word isn't lost.",
+    "voiceCounts": true,
+    "voiceCounts_note": "true = if the microphone hears a voice but Chrome sends no words, it counts as a guess for \"Who is it?\" and as a try for \"Say it with me\". For in / on, Pip asks again. (Chrome on a computer only.)",
+    "soundAlikes": {
+      "in": ["inn", "end", "en", "n", "yin"],
+      "on": ["own", "awn", "ahn", "onn", "hon", "one", "won"]
+    },
+    "soundAlikes_note": "What Chrome may write when a child says just \"in\" or \"on\". They count only when they are the whole answer.",
     "micTipMac": "Can't hear you? System Settings → Sound → mic up",
     "micTipOther": "Can't hear you? Move closer and use a big voice.",
     "micTip_note": "The tip for grown-ups on the start screen. The first one shows on a Mac, the other one everywhere else. \"\" = no tip.",
@@ -343,7 +352,7 @@
         {
           "lines": [{ "who": "pip", "text": "Who is it?" }],
           "choices": [
-            { "text": "Bear!", "picture": "bear", "listenFor": ["bear"] },
+            { "text": "Bear!", "picture": "bear", "listenFor": ["bear", "bears", "beer", "beers", "bare", "bair", "pear", "barry"] },
             { "text": "Rabbit!", "picture": "rabbit", "listenFor": ["rabbit", "bunny"] },
             { "text": "Owl!", "picture": "owl", "listenFor": ["owl"] }
           ],
@@ -352,7 +361,7 @@
         {
           "jumpOut": true,
           "lines": [{ "who": "pip", "text": "It's Bear!" }],
-          "ifWrongGuess": { "sayWithMe": "Say it with me: It's Bear!", "answer": "It's Bear!", "listenFor": ["bear"] }
+          "ifWrongGuess": { "sayWithMe": "Say it with me: It's Bear!", "answer": "It's Bear!", "listenFor": ["bear", "bears", "beer", "beers", "bare", "bair", "pear", "barry"] }
         },
         {
           "lines": [
