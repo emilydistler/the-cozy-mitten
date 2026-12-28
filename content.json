@@ -77,7 +77,22 @@
     "showWhatMicHeard": false,
     "showWhatMicHeard_note": "For testing: true = a white box at the top shows what the microphone heard. Set to false before sharing the game.",
     "micTries": 2,
-    "listenSeconds": 7,
+    "listenSeconds": 10,
+    "musicWhileListening": 0.1,
+    "musicWhileListening_note": "How loud the music is while the game listens. 0 = silent, 1 = no change.",
+    "growingMicrophone": true,
+    "growingMicrophone_note": "true = the microphone picture grows as the child gets louder (Chrome on a computer only). false = it just glows.",
+    "micQuietLevel": -50,
+    "micLoudLevel": -20,
+    "micLevel_note": "Loudness where the microphone picture starts to grow, and where it is biggest. If it hardly grows, make both numbers lower (like -60 and -30).",
+    "boostQuietVoices": false,
+    "boostQuietVoices_note": "A test: true = make quiet voices louder before Chrome tries to understand them (Chrome on a computer only). It makes room noise louder too. boostAmount: how many times louder.",
+    "boostAmount": 4,
+    "micTipMac": "Can't hear you? System Settings → Sound → mic up",
+    "micTipOther": "Can't hear you? Move closer and use a big voice.",
+    "micTip_note": "The tip for grown-ups on the start screen. The first one shows on a Mac, the other one everywhere else. \"\" = no tip.",
+    "bigButtonPictures": true,
+    "bigButtonPictures_note": "true = big pictures on the answer buttons. false = the smaller ones from before.",
     "sayTogether": "Let's say it together!",
     "praiseAfterSayItWithMe": ["Nice!", "Great job!", "Nice! Great job!"],
     "praiseAfterRightName": ["Great job!", "Nice!"],
@@ -440,6 +455,24 @@
       "otherNames": [{ "listenFor": ["rat"], "pipSays": "She looks like a rat! It's Mouse!", "sayItWithMe": true}]
     }
   ],
+  "whereRound": {
+    "_note": "Where is everybody? After the last animal, Pip asks where some of them are. The right answer is wherever the child put that animal. {name} becomes the animal's name. play: false skips the round. lightUpWhenAsking: true makes the animal glow as soon as Pip asks. false = it only glows when Pip helps.",
+    "play": true,
+    "howMany": 3,
+    "lightUpWhenAsking": true,
+    "intro": "Where is everybody?",
+    "question": "Where's {name}?",
+    "askAgain": "IN the mitten, or ON the mitten?",
+    "right": "Yes!",
+    "here": "Here's {name},",
+    "in": { "sayWithMe": "IN the mitten. Say it with me: IN the mitten!", "answer": "In the mitten!", "listenFor": ["in", "inside", "into", "mitten"] },
+    "on": { "sayWithMe": "ON the mitten. Say it with me: ON the mitten!", "answer": "On the mitten!", "listenFor": ["on", "on top", "mitten"] },
+    "choices": [
+      { "text": "In", "says": "In the mitten!", "picture": "in", "goes": "in", "listenFor": ["in", "inside", "into"] },
+      { "text": "On", "says": "On the mitten!", "picture": "on", "goes": "on", "listenFor": ["on", "on top"] }
+    ],
+    "done": "You found everybody!"
+  },
   "ending": {
     "_notes": [
       "beforeNight: Pip's lines after the last animal gets in. Then the sky turns to night.",

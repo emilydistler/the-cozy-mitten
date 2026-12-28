@@ -1217,57 +1217,191 @@ let currentListener = null;
 let micOpened = Promise.resolve(); // finishes when the microphone is really on (or after 1.5 seconds)
 function listenOnce(onTalking = () => {}) {
   return new Promise((resolve) => {
-    const rec = new Recognizer();
-    micOpened = new Promise((open) => { rec.onaudiostart = open; setTimeout(open, 1500); });
-    rec.onspeechstart = onTalking; // the child has started to talk
-    rec.lang = "en-US";
-    rec.maxAlternatives = 5;      // Chrome's top 5 guesses
-    rec.interimResults = false;
-    rec.continuous = false;
-    let heard = [];
+    let rec = null;
+    let heard = [];        // Chrome's finished guesses
+    let maybeHeard = [];   // its unfinished guesses, used only if there are no finished ones
+    let talking = false;   // is somebody talking right now?
     let done = false;
+    let stopping = false;  // time is up (or a button was tapped): don't start listening again
+    let timer = null;
+    let startedAt = 0;
+    let boosted = false;   // is this turn using the boosted voice?
+    const listenMs = (content.settings.listenSeconds || 7) * 1000;
+    let endsAt = performance.now() + listenMs;
+
     const finish = () => {
       if (done) return;
       done = true;
       clearTimeout(timer);
       currentListener = null;
+      if (!heard.length) heard = maybeHeard;
       showHeard(heard);           // only with ?heard in the web address
       el.mic && el.mic.classList.remove("listening");
       el.pip.classList.remove("ear");
+      quietMusic(false);          // the music comes back up
       resolve(heard);
     };
-    rec.onresult = (event) => {
-      // Chrome on a Mac can send several results while the child talks ("con", "cone",
-      // "conejo"). The newest result goes FIRST in the list (it is Chrome's best idea),
-      // and the earlier ones stay after it as extra chances to match.
-      const newest = event.results[event.results.length - 1];
-      const now = [];
-      for (let i = 0; i < newest.length; i++) now.push(newest[i].transcript.toLowerCase().trim());
-      heard = [...new Set([...now, ...heard])].filter(Boolean);
+
+    // Time is up: stop, but give Chrome a moment to send a late answer.
+    const timeIsUp = () => {
+      const now = performance.now();
+      if (now < endsAt) { timer = setTimeout(timeIsUp, endsAt - now); return; }
+      if (talking && now < endsAt + 3000) { timer = setTimeout(timeIsUp, 250); return; } // let the child finish
+      stopping = true;
+      try { rec.stop(); } catch (e) {}
+      timer = setTimeout(finish, 2500);
     };
-    rec.onerror = (event) => {
-      // "not-allowed" means the microphone was blocked: use the tap buttons from now on.
-      // "network" or "audio-capture" means it can't listen right now (no internet or no microphone).
-      if (["not-allowed", "service-not-allowed", "network", "audio-capture"].includes(event.error)) {
+
+    let micIsOpen = () => {};
+    micOpened = new Promise((open) => { micIsOpen = open; setTimeout(open, 1500); });
+
+    const start = () => {
+      rec = new Recognizer();
+      rec.onaudiostart = micIsOpen;
+      rec.lang = "en-US";
+      rec.maxAlternatives = 5;      // Chrome's top 5 guesses
+      rec.interimResults = true;    // also send unfinished guesses (helps with soft voices)
+      rec.continuous = false;
+      rec.onspeechstart = () => { talking = true; onTalking(); };
+      rec.onspeechend = () => { talking = false; };
+      rec.onresult = (event) => {
+        // Chrome on a Mac can send several results while the child talks ("con", "cone",
+        // "conejo"). The newest result goes FIRST in the list (it is Chrome's best idea),
+        // and the earlier ones stay after it as extra chances to match.
+        const newest = event.results[event.results.length - 1];
+        const now = [];
+        for (let i = 0; i < newest.length; i++) now.push(newest[i].transcript.toLowerCase().trim());
+        const add = (list) => [...new Set([...now, ...list])].filter(Boolean);
+        if (newest.isFinal === false) maybeHeard = add(maybeHeard);
+        else heard = add(heard);
+      };
+      rec.onerror = (event) => {
+        if (boosted && !["no-speech", "aborted"].includes(event.error)) { boostFailed = true; return; } // try again without the boost
+        // "not-allowed" means the microphone was blocked: use the tap buttons from now on.
+        // "network" or "audio-capture" means it can't listen right now (no internet or no microphone).
+        if (["not-allowed", "service-not-allowed", "network", "audio-capture"].includes(event.error)) {
+          micAllowed = false;
+          el.mic && el.mic.classList.add("hidden");
+        }
+      };
+      rec.onend = () => {
+        talking = false;
+        // Chrome gives up early when it hears nothing. If there is still time left,
+        // start listening again, so a child who needs a moment gets the whole turn.
+        const timeLeft = endsAt - performance.now();
+        if (stopping || !micAllowed || heard.length || maybeHeard.length || timeLeft < 1000) { finish(); return; }
+        const pause = performance.now() - startedAt < 400 ? 400 : 0; // never restart in a mad rush
+        setTimeout(() => { if (!done && !stopping) start(); else finish(); }, pause);
+      };
+      startedAt = performance.now();
+      boosted = Boolean(boostedVoice());
+      try {
+        if (boosted) rec.start(boostedVoice()); else rec.start();
+      } catch (e) {
+        if (boosted) { boostFailed = true; start(); return; } // go back to the plain microphone
         micAllowed = false;
-        el.mic && el.mic.classList.add("hidden");
+        finish();
       }
     };
-    rec.onend = finish;
-    // Stop listening after a few seconds of nothing.
-    const timer = setTimeout(() => { try { rec.stop(); } catch (e) {} setTimeout(finish, 500); },
-      (content.settings.listenSeconds || 7) * 1000);
-    currentListener = rec;
+
+    currentListener = {
+      abort() { stopping = true; try { rec.abort(); } catch (e) {} finish(); },
+      moreTime() { endsAt = performance.now() + listenMs; }, // the child tapped the microphone
+    };
     showHeard(null);                             // test box says "Listening..." (if turned on)
     el.mic && el.mic.classList.add("listening"); // the mic button glows while listening
     el.pip.classList.add("ear");                // Pip leans in to listen
-    try { rec.start(); } catch (e) { micAllowed = false; finish(); }
+    quietMusic(true);                            // soft music, so quiet voices are easier to hear
+    timer = setTimeout(timeIsUp, listenMs);
+    start();
   });
 }
 
 // Stop listening right away (for example, when the child taps a button instead).
 function stopListening() {
-  if (currentListener) { try { currentListener.abort(); } catch (e) {} }
+  if (currentListener) currentListener.abort();
+}
+
+// ---------- THE GROWING MICROPHONE ----------
+// While the game listens, the microphone picture grows as the child gets louder, so they can
+// SEE when to use a bigger voice. It only measures loudness: nothing is recorded or sent.
+// On phones and tablets it stays off (and just glows), because many of them can't
+// measure and listen at the same time. Turn it off with "growingMicrophone": false in content.json.
+let micMeter = null;
+
+// ---------- BOOST FOR QUIET VOICES (a test, off unless it's turned on) ----------
+// Makes the child's voice louder before Chrome tries to understand it. It makes room noise
+// louder too, so try it first: add ?boost to the web address, or set
+// "boostQuietVoices": true in content.json. Up-to-date Chrome on a computer only.
+let boostFailed = false;
+function boostWanted() {
+  return content.settings.boostQuietVoices === true || new URLSearchParams(location.search).has("boost");
+}
+function boostedVoice() {
+  const track = !boostFailed && micMeter && micMeter.boosted;
+  return track && track.readyState === "live" ? track : null;
+}
+function makeBoost(meter) {
+  const louder = audio.createGain();
+  louder.gain.value = content.settings.boostAmount ?? 4;
+  const limiter = audio.createDynamicsCompressor(); // keeps loud voices from getting fuzzy
+  limiter.threshold.value = -12;
+  limiter.ratio.value = 20;
+  limiter.attack.value = 0.003;
+  const out = audio.createMediaStreamDestination();
+  meter.source.connect(louder).connect(limiter).connect(out);
+  meter.boosted = out.stream.getAudioTracks()[0];
+}
+
+async function openMicMeter() {
+  const computer = /Chrome\//.test(navigator.userAgent) && !/Mobi|Android/.test(navigator.userAgent);
+  if (micMeter || !audio || !computer || !micReady() || (content.settings.growingMicrophone === false && !boostWanted())) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+  const meter = (micMeter = { stream: null, frame: 0, size: 0 });
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+    });
+    if (micMeter !== meter) { stream.getTracks().forEach((t) => t.stop()); return; } // the story already ended
+    meter.stream = stream;
+    const ears = audio.createAnalyser();
+    ears.fftSize = 1024;
+    meter.source = audio.createMediaStreamSource(stream);
+    meter.source.connect(ears); // not connected to the speakers, so nobody hears it
+    if (boostWanted()) makeBoost(meter);
+    if (content.settings.growingMicrophone === false) return;
+    const samples = new Float32Array(ears.fftSize);
+    const draw = () => {
+      meter.frame = requestAnimationFrame(draw);
+      if (!el.mic || !el.mic.isConnected) return;
+      const listening = el.mic.classList.contains("listening");
+      let target = 0;
+      if (listening) {
+        ears.getFloatTimeDomainData(samples);
+        let sum = 0;
+        for (const s of samples) sum += s * s;
+        const loudness = 20 * Math.log10(Math.sqrt(sum / samples.length) + 1e-6);
+        const quiet = content.settings.micQuietLevel ?? -50;
+        const loud = content.settings.micLoudLevel ?? -20;
+        target = Math.min(1, Math.max(0, (loudness - quiet) / (loud - quiet)));
+      }
+      meter.size += (target - meter.size) * (target > meter.size ? 0.5 : 0.08); // grows fast, shrinks slowly
+      el.mic.classList.toggle("growing", listening);
+      el.mic.style.setProperty("--voice", meter.size.toFixed(3));
+    };
+    draw();
+  } catch (e) {
+    if (micMeter === meter) micMeter = null; // no meter: the microphone button just glows, like before
+  }
+}
+
+function closeMicMeter() {
+  const meter = micMeter;
+  micMeter = null;
+  if (!meter) return;
+  cancelAnimationFrame(meter.frame);
+  if (meter.source) meter.source.disconnect();
+  if (meter.stream) meter.stream.getTracks().forEach((t) => t.stop());
 }
 
 // Split what was heard into single words: "It's a Rabbit!" -> ["its", "a", "rabbit"]
@@ -1513,9 +1647,8 @@ async function talkOrTap(step, tapped) {
     : [toChoice(step.answer, true), ...(step.otherChoices || []).map((c) => toChoice(c, false))];
   await waitUntilUnlocked(); // wait until the buttons are ready
   const mic = showMicButton();
-  // Tapping the mic button while it's not glowing listens again.
-  let listenAgain = null;
-  mic.addEventListener("click", () => { if (listenAgain) listenAgain(); });
+  // Tapping the microphone starts the child's turn over, with the whole time to talk.
+  mic.addEventListener("click", () => { if (currentListener) currentListener.moreTime(); });
 
   const tries = step.tries || content.settings.micTries || 2;
   let heardSomething = false; // did the child say anything at all? (for praising a try)
@@ -2918,7 +3051,8 @@ function startWaveSounds() {
   filter.frequency.value = 700;
   const swell = audio.createGain();
   swell.gain.value = 0;
-  noise.connect(filter).connect(swell).connect(audio.destination);
+  const share = audio.createGain(); // turned down while the game listens
+  noise.connect(filter).connect(swell).connect(share).connect(audio.destination);
   noise.start();
   const loud = content.settings.waveVolume ?? 0.35;
   const oneWave = () => {
@@ -2932,7 +3066,34 @@ function startWaveSounds() {
     filter.frequency.linearRampToValueAtTime(450, t + WAVE_SECONDS);
   };
   oneWave();
-  return { noise, swell, repeat: setInterval(oneWave, WAVE_SECONDS * 1000) };
+  return { noise, swell, share, repeat: setInterval(oneWave, WAVE_SECONDS * 1000) };
+}
+
+// The "Can't hear you?" tip on the start screen, for grown-ups. The steps are for a Mac,
+// so other devices get a simpler tip. (An iPad says it's a Mac, but it has a touch screen.)
+function showMicTip() {
+  const tip = document.getElementById("mic-tip");
+  if (!tip) return;
+  const mac = /Macintosh/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1);
+  tip.textContent = (mac ? content.settings.micTipMac : content.settings.micTipOther) || "";
+}
+
+// The music gets very soft while the game listens, so it doesn't cover a quiet voice.
+// "musicWhileListening" in content.json: 0 = silent, 1 = no change.
+let listeningNow = false;
+function musicShare() { return listeningNow ? content.settings.musicWhileListening ?? 0.1 : 1; }
+function slideKnob(knob, target, seconds) {
+  knob.cancelScheduledValues(audio.currentTime);
+  knob.setValueAtTime(knob.value, audio.currentTime);
+  knob.linearRampToValueAtTime(target, audio.currentTime + seconds);
+}
+function quietMusic(listening) {
+  if (!audio || listening === listeningNow) return;
+  listeningNow = listening;
+  const seconds = listening ? 0.15 : 0.8;
+  if (!beachMusic) return;
+  slideKnob(beachMusic.knob.gain, (content.settings.musicVolume ?? 0.35) * musicShare(), seconds);
+  if (beachMusic.waves) slideKnob(beachMusic.waves.share.gain, musicShare(), seconds);
 }
 
 function stopBeachMusic(seconds = 2) {
@@ -2940,8 +3101,7 @@ function stopBeachMusic(seconds = 2) {
   const { knob, repeat, waves } = beachMusic;
   beachMusic = null;
   clearInterval(repeat);
-  knob.gain.setValueAtTime(knob.gain.value, audio.currentTime);
-  knob.gain.linearRampToValueAtTime(0, audio.currentTime + seconds);
+  slideKnob(knob.gain, 0, seconds);
   setTimeout(() => knob.disconnect(), seconds * 1000 + 500);
   if (waves) {
     clearInterval(waves.repeat);
@@ -3045,6 +3205,7 @@ function resetScene() {
 
 // The whole story, from start to finish.
 async function runStory() {
+  openMicMeter();
   el.choices.classList.add("locked");
   startBackgroundMusic();
   startBeachMusic();
@@ -3053,6 +3214,7 @@ async function runStory() {
     await playRound(animal);
   }
   await playEnding();
+  closeMicMeter();
 }
 
 /* ---------------------------------------------------------
@@ -3105,6 +3267,8 @@ fetch("content.json")
   .then((response) => response.json())
   .then((data) => {
     content = data;
+    showMicTip();
+    document.body.classList.toggle("big-pictures", content.settings.bigButtonPictures !== false);
     el.startButton.textContent = content.settings.startButton || "Start";
     el.startButton.disabled = false;
     downloadRecordingsEarly(); // get the recordings ready while the start screen shows

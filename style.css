@@ -121,7 +121,7 @@ body {
 
 /* Animals ON the mitten sit on top of it */
 #on-top { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
-.sitter { position: absolute; transition: width 0.8s ease; }
+.sitter { position: absolute; transition: width 0.8s ease, left 0.8s ease, bottom 0.8s ease; }
 
 /* The box that hides an animal as it dives into the mitten's opening */
 .dive-box { position: absolute; top: 0; right: 0; bottom: 0; overflow: hidden; z-index: 9; pointer-events: none; }
@@ -705,3 +705,38 @@ body {
   #more-link { margin-top: 0.8rem; font-size: 1rem; }
   #about-link { margin-top: 0.7rem; }
 }
+
+/* ---------- The growing microphone (see "growing microphone" in game.js) ---------- */
+.mic-button.growing {
+  animation: none;
+  position: relative;
+  z-index: 5;
+  transform: scale(calc(1 + var(--voice, 0) * 0.55));
+  box-shadow: 0 0 0 calc(4px + var(--voice, 0) * 8px) rgba(255, 200, 90, 0.75), 0 8px 0 var(--snow-shadow);
+}
+
+/* ---------- Bigger pictures on the answer buttons ----------
+   Turn off with "bigButtonPictures": false in content.json. */
+.big-pictures #choices { height: 30vh; padding-top: 1vh; padding-bottom: 1.2vh; }
+.big-pictures .choice { padding: 0.35rem 0.6rem; gap: 0.15rem; }
+.big-pictures .choice:has(.picture) { font-size: clamp(1.05rem, min(3.4vw, 4.4vh), 2.1rem); line-height: 1.15; }
+.big-pictures .choice .picture,
+.big-pictures .choice .picture.in-on { flex: 1 1 0; min-height: 0; height: auto; max-height: none; width: 100%; }
+.big-pictures .choice .picture svg { width: auto; max-width: 100%; height: 100%; margin: 0 auto; }
+@media (max-width: 480px) { .big-pictures .choice:has(.picture) { font-size: 0.85rem; } } /* long names fit on a phone */
+
+/* The "Can't hear you?" tip on the start screen */
+#mic-tip { margin: 1.4rem 1rem 0; padding: 0.4em 1.1em; border-radius: 1rem; background: #fff3d6; color: #34404f; font-size: 1.15rem; }
+#mic-tip:empty { display: none; }
+@media (max-height: 480px) {   /* phones held sideways: everything fits */
+  #start-screen h1 { font-size: 2rem; }
+  #start-screen .subtitle { font-size: 1.1rem; margin: 0.1em 0 0.5em; }
+  #start-screen .big-button { font-size: 1.8rem; }
+  #mic-tip { margin-top: 0.7rem; font-size: 0.95rem; }
+  #start-screen #more-link { margin-top: 0.6rem; }
+  #start-screen #about-link { margin-top: 0.4rem; }
+}
+
+/* "Where is everybody?": the animal Pip is talking about comes to the front, glows and bobs */
+.peeker.found, .sitter.found { z-index: 200 !important; animation: talk-bob 0.7s ease-in-out infinite; filter: drop-shadow(0 0 6px #fff3c4) drop-shadow(0 0 14px #ffb52e); }
+.choice.say-it:has(.picture) { flex-basis: min(60vw, 460px); }

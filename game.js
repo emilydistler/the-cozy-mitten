@@ -728,9 +728,9 @@ function scheduleMusic() {
 // Turn the music up to the right loudness (or down to 0 when sound is off
 // or the game is hidden), smoothly over "seconds".
 function setMusicLoudness(seconds = 0.5) {
-  if (backgroundMusic) backgroundMusic.volume = soundOn && !document.hidden ? musicVolume() : 0;
+  if (backgroundMusic) backgroundMusic.volume = soundOn && !document.hidden ? musicVolume() * musicShare() : 0;
   if (!synthMusic) return;
-  const target = soundOn && !document.hidden ? musicVolume() : 0;
+  const target = soundOn && !document.hidden ? musicVolume() * musicShare() : 0;
   const knob = synthMusic.knob.gain;
   knob.cancelScheduledValues(audio.currentTime);
   knob.setValueAtTime(knob.value, audio.currentTime);
@@ -828,6 +828,32 @@ function fadeOutBackgroundMusic(seconds = 3) {
     track.volume = Math.max(0, start * (1 - n / steps));
     if (n >= steps) { clearInterval(fader); track.pause(); }
   }, (seconds * 1000) / steps);
+}
+
+// The "Can't hear you?" tip on the start screen, for grown-ups. The steps are for a Mac,
+// so other devices get a simpler tip. (An iPad says it's a Mac, but it has a touch screen.)
+function showMicTip() {
+  const tip = document.getElementById("mic-tip");
+  if (!tip) return;
+  const mac = /Macintosh/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1);
+  tip.textContent = (mac ? content.settings.micTipMac : content.settings.micTipOther) || "";
+}
+
+// The music gets very soft while the game listens, so it doesn't cover a quiet voice.
+// "musicWhileListening" in content.json: 0 = silent, 1 = no change.
+let listeningNow = false;
+function musicShare() { return listeningNow ? content.settings.musicWhileListening ?? 0.1 : 1; }
+function slideKnob(knob, target, seconds) {
+  knob.cancelScheduledValues(audio.currentTime);
+  knob.setValueAtTime(knob.value, audio.currentTime);
+  knob.linearRampToValueAtTime(target, audio.currentTime + seconds);
+}
+function quietMusic(listening) {
+  if (!audio || listening === listeningNow) return;
+  listeningNow = listening;
+  const seconds = listening ? 0.15 : 0.8;
+  setMusicLoudness(seconds);
+  if (music) slideKnob(music.volumeKnob.gain, musicShare(), seconds); // the lullaby
 }
 
 // Quiet the music while the game is hidden (another tab or app), and
@@ -1248,6 +1274,14 @@ function layoutMitten() {
     pile += a.band;
   });
 
+  // Animals ON the mitten sit side by side, so it also stretches until there is room for all of them.
+  const sitters = [...el.onTop.children];
+  // (Tiny Mouse needs no room of its own next to big Bear: she sits right in front of him.)
+  const bearOnTop = sitters.find((box) => box.dataset.art === "bear");
+  const inRow = sitters.filter((box) => !(bearOnTop && box.dataset.art === "mouse"));
+  const row = inRow.reduce((sum, box) => sum + sizeOf(box).size, 0);
+  if (sitters.length > 1) grow = Math.max(grow, (row * SITTER_SQUEEZE) / (SITTER_ROW_WIDTH / 100));
+
   let below = 0; // how much of the pile is underneath this animal
   peekers.forEach((box, i) => {
     const a = sizeOf(box);
@@ -1262,38 +1296,56 @@ function layoutMitten() {
     below += a.band;
   });
 
-  const sitters = [...el.onTop.children];
-  const biggest = Math.max(...sitters.map((box) => sizeOf(box).size));
-  sitters.forEach((box, i) => {
-    let { left, bottom } = ON_SPOTS[i % ON_SPOTS.length];
-    const width = (sizeOf(box).size / grow) * 100; // in % of the mitten
-    // A big animal (Bear) sits in the middle at the back of the mitten.
-    if (width > 50 && sizeOf(box).size === biggest) {
-      left = BIG_SITTER_CENTER - width / 2;
-      bottom = BIG_SITTER_BOTTOM;
-    }
-    // Keep every animal fully on the mitten (nobody hangs off the edge).
-    left = Math.max(0, Math.min(left, 100 - width));
-    box.style.width = width + "%";
-    box.style.left = left + "%";
-    box.style.bottom = bottom + "%";
-    // Bigger animals sit BEHIND smaller ones, so big Bear never hides the others.
-    box.style.zIndex = 100 - Math.round(sizeOf(box).size * 100);
-  });
+  if (sitters.length === 1) {
+    // Just one animal on top: it sits near the middle (big Bear a little higher).
+    const width = (sizeOf(sitters[0]).size / grow) * 100; // in % of the mitten
+    const big = width > 50;
+    const left = big ? BIG_SITTER_CENTER - width / 2 : ONE_SITTER.left;
+    sitters[0].style.width = width + "%";
+    sitters[0].style.left = Math.max(0, Math.min(left, 100 - width)) + "%";
+    sitters[0].style.bottom = (big ? BIG_SITTER_BOTTOM : ONE_SITTER.bottom) + "%";
+    sitters[0].style.zIndex = 50;
+  } else if (sitters.length) {
+    // Two or more: a row from left to right, with big Bear in the middle.
+    const order = inRow.filter((box) => box !== bearOnTop);
+    if (bearOnTop) order.splice(2, 0, bearOnTop);
+    // How much of its own width each animal gets (they may overlap a little at the sides).
+    const squeeze = Math.min(1, ((SITTER_ROW_WIDTH / 100) * grow) / row);
+    let left = SITTER_ROW_CENTER - ((row * squeeze) / grow) * 50;
+    order.forEach((box) => {
+      const width = (sizeOf(box).size / grow) * 100;
+      box.style.width = width + "%";
+      box.style.left = left - (width * (1 - squeeze)) / 2 + "%";
+      // The mitten's top is round at the left end, so an animal there sits a little lower.
+      const middle = left + (width * squeeze) / 2;
+      const lower = 10 * Math.pow(Math.max(0, 37 - middle) / 18, 2);
+      box.style.bottom = SITTER_ROW_BOTTOM - lower + "%";
+      box.style.zIndex = 100 - Math.round(sizeOf(box).size * 100); // bigger animals sit behind smaller ones
+      left += width * squeeze;
+      if (box === bearOnTop) {
+        for (const mouse of sitters.filter((other) => !inRow.includes(other))) {
+          const mouseWidth = (sizeOf(mouse).size / grow) * 100;
+          mouse.style.width = mouseWidth + "%";
+          mouse.style.left = middle - mouseWidth / 2 + "%";
+          mouse.style.bottom = SITTER_ROW_BOTTOM - 3 + "%";
+          mouse.style.zIndex = 99;
+        }
+      }
+    });
+  }
   return grow;
 }
 
 // Where a big animal (Bear) sits ON the mitten: its middle and how high (in % of the mitten box).
 const BIG_SITTER_CENTER = 42;
 const BIG_SITTER_BOTTOM = 66;
-// Spots for animals ON the mitten (in % of the mitten box).
-const ON_SPOTS = [
-  { left: 34, bottom: 59 },
-  { left: 20, bottom: 54 },
-  { left: 48, bottom: 64 },
-  { left: 41, bottom: 59 },
-  { left: 27, bottom: 57 },
-];
+// Where one smaller animal sits when it's alone on top.
+const ONE_SITTER = { left: 34, bottom: 59 };
+// The row when two or more animals sit on top (all in % of the mitten box).
+const SITTER_ROW_CENTER = 46;
+const SITTER_ROW_WIDTH = 68;
+const SITTER_ROW_BOTTOM = 58;
+const SITTER_SQUEEZE = 0.8; // each animal gets at least this much of its width
 
 
 /* ---------------------------------------------------------
@@ -1318,57 +1370,189 @@ function micReady() {
 // Listen once. Gives back a list of what Chrome thinks was said (its top guesses),
 // in small letters. An empty list means nothing was heard.
 let currentListener = null;
-function listenOnce() {
+function listenOnce(onTalking = () => {}) {
   return new Promise((resolve) => {
-    const rec = new Recognizer();
-    rec.lang = "en-US";
-    rec.maxAlternatives = 5;      // Chrome's top 5 guesses
-    rec.interimResults = false;
-    rec.continuous = false;
-    let heard = [];
+    let rec = null;
+    let heard = [];        // Chrome's finished guesses
+    let maybeHeard = [];   // its unfinished guesses, used only if there are no finished ones
+    let talking = false;   // is somebody talking right now?
     let done = false;
+    let stopping = false;  // time is up (or a button was tapped): don't start listening again
+    let timer = null;
+    let startedAt = 0;
+    let boosted = false;   // is this turn using the boosted voice?
+    const listenMs = (content.settings.listenSeconds || 7) * 1000;
+    let endsAt = performance.now() + listenMs;
+
     const finish = () => {
       if (done) return;
       done = true;
       clearTimeout(timer);
       currentListener = null;
+      if (!heard.length) heard = maybeHeard;
       showHeard(heard);           // only with ?heard in the web address
       el.mic && el.mic.classList.remove("listening");
       el.pip.classList.remove("ear");
+      quietMusic(false);          // the music comes back up
       resolve(heard);
     };
-    rec.onresult = (event) => {
-      // Chrome on a Mac can send several results while the child talks ("con", "cone",
-      // "conejo"). The newest result goes FIRST in the list (it is Chrome's best idea),
-      // and the earlier ones stay after it as extra chances to match.
-      const newest = event.results[event.results.length - 1];
-      const now = [];
-      for (let i = 0; i < newest.length; i++) now.push(newest[i].transcript.toLowerCase().trim());
-      heard = [...new Set([...now, ...heard])].filter(Boolean);
+
+    // Time is up: stop, but give Chrome a moment to send a late answer.
+    const timeIsUp = () => {
+      const now = performance.now();
+      if (now < endsAt) { timer = setTimeout(timeIsUp, endsAt - now); return; }
+      if (talking && now < endsAt + 3000) { timer = setTimeout(timeIsUp, 250); return; } // let the child finish
+      stopping = true;
+      try { rec.stop(); } catch (e) {}
+      timer = setTimeout(finish, 2500);
     };
-    rec.onerror = (event) => {
-      // "not-allowed" means the microphone was blocked: use the tap buttons from now on.
-      // "network" or "audio-capture" means it can't listen right now (no internet or no microphone).
-      if (["not-allowed", "service-not-allowed", "network", "audio-capture"].includes(event.error)) {
+
+    const start = () => {
+      rec = new Recognizer();
+      rec.lang = "en-US";
+      rec.maxAlternatives = 5;      // Chrome's top 5 guesses
+      rec.interimResults = true;    // also send unfinished guesses (helps with soft voices)
+      rec.continuous = false;
+      rec.onspeechstart = () => { talking = true; onTalking(); };
+      rec.onspeechend = () => { talking = false; };
+      rec.onresult = (event) => {
+        // Chrome on a Mac can send several results while the child talks ("con", "cone",
+        // "conejo"). The newest result goes FIRST in the list (it is Chrome's best idea),
+        // and the earlier ones stay after it as extra chances to match.
+        const newest = event.results[event.results.length - 1];
+        const now = [];
+        for (let i = 0; i < newest.length; i++) now.push(newest[i].transcript.toLowerCase().trim());
+        const add = (list) => [...new Set([...now, ...list])].filter(Boolean);
+        if (newest.isFinal === false) maybeHeard = add(maybeHeard);
+        else heard = add(heard);
+      };
+      rec.onerror = (event) => {
+        if (boosted && !["no-speech", "aborted"].includes(event.error)) { boostFailed = true; return; } // try again without the boost
+        // "not-allowed" means the microphone was blocked: use the tap buttons from now on.
+        // "network" or "audio-capture" means it can't listen right now (no internet or no microphone).
+        if (["not-allowed", "service-not-allowed", "network", "audio-capture"].includes(event.error)) {
+          micAllowed = false;
+          el.mic && el.mic.classList.add("hidden");
+        }
+      };
+      rec.onend = () => {
+        talking = false;
+        // Chrome gives up early when it hears nothing. If there is still time left,
+        // start listening again, so a child who needs a moment gets the whole turn.
+        const timeLeft = endsAt - performance.now();
+        if (stopping || !micAllowed || heard.length || maybeHeard.length || timeLeft < 1000) { finish(); return; }
+        const pause = performance.now() - startedAt < 400 ? 400 : 0; // never restart in a mad rush
+        setTimeout(() => { if (!done && !stopping) start(); else finish(); }, pause);
+      };
+      startedAt = performance.now();
+      boosted = Boolean(boostedVoice());
+      try {
+        if (boosted) rec.start(boostedVoice()); else rec.start();
+      } catch (e) {
+        if (boosted) { boostFailed = true; start(); return; } // go back to the plain microphone
         micAllowed = false;
-        el.mic && el.mic.classList.add("hidden");
+        finish();
       }
     };
-    rec.onend = finish;
-    // Stop listening after a few seconds of nothing.
-    const timer = setTimeout(() => { try { rec.stop(); } catch (e) {} setTimeout(finish, 500); },
-      (content.settings.listenSeconds || 7) * 1000);
-    currentListener = rec;
+
+    currentListener = {
+      abort() { stopping = true; try { rec.abort(); } catch (e) {} finish(); },
+      moreTime() { endsAt = performance.now() + listenMs; }, // the child tapped the microphone
+    };
     showHeard(null);                             // test box says "Listening..." (if turned on)
     el.mic && el.mic.classList.add("listening"); // the mic button glows while listening
     el.pip.classList.add("ear");                // Pip leans in to listen
-    try { rec.start(); } catch (e) { finish(); }
+    quietMusic(true);                            // soft music, so quiet voices are easier to hear
+    timer = setTimeout(timeIsUp, listenMs);
+    start();
   });
 }
 
 // Stop listening right away (for example, when the child taps a button instead).
 function stopListening() {
-  if (currentListener) { try { currentListener.abort(); } catch (e) {} }
+  if (currentListener) currentListener.abort();
+}
+
+// ---------- THE GROWING MICROPHONE ----------
+// While the game listens, the microphone picture grows as the child gets louder, so they can
+// SEE when to use a bigger voice. It only measures loudness: nothing is recorded or sent.
+// On phones and tablets it stays off (and just glows), because many of them can't
+// measure and listen at the same time. Turn it off with "growingMicrophone": false in content.json.
+let micMeter = null;
+
+// ---------- BOOST FOR QUIET VOICES (a test, off unless it's turned on) ----------
+// Makes the child's voice louder before Chrome tries to understand it. It makes room noise
+// louder too, so try it first: add ?boost to the web address, or set
+// "boostQuietVoices": true in content.json. Up-to-date Chrome on a computer only.
+let boostFailed = false;
+function boostWanted() {
+  return content.settings.boostQuietVoices === true || new URLSearchParams(location.search).has("boost");
+}
+function boostedVoice() {
+  const track = !boostFailed && micMeter && micMeter.boosted;
+  return track && track.readyState === "live" ? track : null;
+}
+function makeBoost(meter) {
+  const louder = audio.createGain();
+  louder.gain.value = content.settings.boostAmount ?? 4;
+  const limiter = audio.createDynamicsCompressor(); // keeps loud voices from getting fuzzy
+  limiter.threshold.value = -12;
+  limiter.ratio.value = 20;
+  limiter.attack.value = 0.003;
+  const out = audio.createMediaStreamDestination();
+  meter.source.connect(louder).connect(limiter).connect(out);
+  meter.boosted = out.stream.getAudioTracks()[0];
+}
+
+async function openMicMeter() {
+  const computer = /Chrome\//.test(navigator.userAgent) && !/Mobi|Android/.test(navigator.userAgent);
+  if (micMeter || !audio || !computer || !micReady() || (content.settings.growingMicrophone === false && !boostWanted())) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+  const meter = (micMeter = { stream: null, frame: 0, size: 0 });
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+    });
+    if (micMeter !== meter) { stream.getTracks().forEach((t) => t.stop()); return; } // the story already ended
+    meter.stream = stream;
+    const ears = audio.createAnalyser();
+    ears.fftSize = 1024;
+    meter.source = audio.createMediaStreamSource(stream);
+    meter.source.connect(ears); // not connected to the speakers, so nobody hears it
+    if (boostWanted()) makeBoost(meter);
+    if (content.settings.growingMicrophone === false) return;
+    const samples = new Float32Array(ears.fftSize);
+    const draw = () => {
+      meter.frame = requestAnimationFrame(draw);
+      if (!el.mic || !el.mic.isConnected) return;
+      const listening = el.mic.classList.contains("listening");
+      let target = 0;
+      if (listening) {
+        ears.getFloatTimeDomainData(samples);
+        let sum = 0;
+        for (const s of samples) sum += s * s;
+        const loudness = 20 * Math.log10(Math.sqrt(sum / samples.length) + 1e-6);
+        const quiet = content.settings.micQuietLevel ?? -50;
+        const loud = content.settings.micLoudLevel ?? -20;
+        target = Math.min(1, Math.max(0, (loudness - quiet) / (loud - quiet)));
+      }
+      meter.size += (target - meter.size) * (target > meter.size ? 0.5 : 0.08); // grows fast, shrinks slowly
+      el.mic.classList.toggle("growing", listening);
+      el.mic.style.setProperty("--voice", meter.size.toFixed(3));
+    };
+    draw();
+  } catch (e) {
+    if (micMeter === meter) micMeter = null; // no meter: the microphone button just glows, like before
+  }
+}
+
+function closeMicMeter() {
+  const meter = micMeter;
+  micMeter = null;
+  if (!meter) return;
+  cancelAnimationFrame(meter.frame);
+  if (meter.source) meter.source.disconnect();
+  if (meter.stream) meter.stream.getTracks().forEach((t) => t.stop());
 }
 
 // Split what was heard into single words: "It's a Rabbit!" -> ["its", "a", "rabbit"]
@@ -1535,6 +1719,7 @@ async function askStep(step) {
   if (answer.named) noteWrongGuess(step, answer.option);
   if (answer.wrongAnimal) guessedWrongAnimal = true;
   if (answer.close) await say("pip", answer.close); // "Close! He looks like a porcupine. It's Hedgehog!"
+  if (answer.gaveUp && step.oneRightAnswer) return undefined; // nothing was heard: don't guess for the child
   if (step.choices) {
     if (answer.option && answer.option.recast) await say("pip", answer.option.recast); // "ON the mitten!"
     if (step.reply) await say("pip", step.reply);
@@ -1588,9 +1773,8 @@ async function talkOrTap(step, tapped) {
     : [toChoice(step.answer, true), ...(step.otherChoices || []).map((c) => toChoice(c, false))];
   await waitUntilUnlocked(); // wait until the buttons are ready
   const mic = showMicButton();
-  // Tapping the mic button while it's not glowing listens again.
-  let listenAgain = null;
-  mic.addEventListener("click", () => { if (listenAgain) listenAgain(); });
+  // Tapping the microphone starts the child's turn over, with the whole time to talk.
+  mic.addEventListener("click", () => { if (currentListener) currentListener.moreTime(); });
 
   const tries = step.tries || content.settings.micTries || 2;
   let heardSomething = false; // did the child say anything at all? (for praising a try)
@@ -1729,12 +1913,19 @@ async function hopTo(fromBox, animal, where) {
     // Hop, hop, hop... and up onto the top of the mitten. (Owl flies instead.)
     const spot = makeSpot(animal, "on");
     spot.style.visibility = "hidden";
-    layoutMitten();
-    const to = spot.getBoundingClientRect();
+    spot.style.transition = "none";
     pipFlyHome(); // if Pip is sitting on the mitten, she flutters back up to her corner now
+    if (el.onTop.children.length > 1) {
+      stretchMitten(); // the mitten stretches and the others scoot over to make room
+      await wait(850);
+    } else {
+      layoutMitten();
+    }
+    const to = spot.getBoundingClientRect();
     const flyer = animal.travel === "fly" ? await fly(art, from, to) : await hop(art, from, to, 3);
     flyer.remove();
     spot.style.visibility = "";
+    spot.style.transition = "";
     return spot;
   }
 
@@ -2132,6 +2323,66 @@ async function pipFlyHome() {
   await flight.finished;
 }
 
+// "WHERE IS EVERYBODY?" (after the last animal, before night falls)
+// Pip asks where a few of the animals are. This time there IS a right answer: the animal is
+// wherever the child put it. If the child misses it (or isn't heard), the animal lights up and
+// Pip says "Here's Rabbit, ON the mitten. Say it with me: ON the mitten!" Any try is praised.
+// The words are in "whereRound" in content.json ("play": false skips the round).
+async function playWhereRound() {
+  const round = content.whereRound;
+  if (!round || round.play === false) return;
+  const spots = pickWhereSpots(round.howMany || 3);
+  if (!spots.length) return;
+  if (round.intro) await say("pip", round.intro);
+  for (const spot of spots) {
+    const animal = content.animals.find((a) => a.name === spot.dataset.name);
+    const where = spot.parentElement === el.onTop ? "on" : "in";
+    const fill = (text) => text.replace("{name}", animal.name);
+    currentAnimal = animal; // the button pictures show this animal
+    if (round.lightUpWhenAsking) spot.classList.add("found");
+    const answer = await askStep({
+      lines: [{ who: "pip", text: fill(round.question) }],
+      choices: round.choices,
+      needsAChoice: true,
+      oneRightAnswer: true,
+      askAgain: round.askAgain,
+    });
+    spot.classList.add("found");
+    if (answer === where) {
+      await say("pip", round.right);
+      await say("pip", where === "on" ? animal.onSentence : animal.inSentence);
+    } else {
+      const help = round[where]; // the lines for "in" or "on"
+      await say("pip", fill(round.here));
+      await askStep({
+        lines: [{ who: "pip", text: help.sayWithMe }],
+        answer: { text: help.answer, picture: where },
+        listenFor: help.listenFor,
+        model: help.answer,
+        tries: 1,
+        praiseAnyTry: content.settings.praiseAfterSayItWithMe,
+      });
+    }
+    spot.classList.remove("found");
+    await wait(500);
+  }
+  if (round.done) await say("pip", round.done);
+}
+
+// Which animals to ask about: some IN and some ON when there are both, in the order they arrived.
+function pickWhereSpots(howMany) {
+  const spots = [...el.inside.children, ...el.onTop.children];
+  const arrived = content.animals.map((a) => spots.find((spot) => spot.dataset.name === a.name)).filter(Boolean);
+  const isOn = (spot) => spot.parentElement === el.onTop;
+  const on = shuffle(arrived.filter(isOn));
+  const inside = shuffle(arrived.filter((spot) => !isOn(spot)));
+  const picked = [];
+  while (picked.length < howMany && (on.length || inside.length)) {
+    for (const list of shuffle([on, inside])) if (list.length && picked.length < howMany) picked.push(list.pop());
+  }
+  return arrived.filter((spot) => picked.includes(spot));
+}
+
 // The ending: night falls, everyone snuggles in and closes their eyes,
 // the child says "Good night!", and stars say good night in other languages.
 async function playEnding() {
@@ -2454,13 +2705,16 @@ function resetScene() {
 
 // The whole story, from start to finish.
 async function runStory() {
+  openMicMeter();
   el.choices.classList.add("locked");
   startBackgroundMusic();
   await playIntro();
   for (const animal of content.animals) {
     await playRound(animal);
   }
+  await playWhereRound();
   await playEnding();
+  closeMicMeter();
 }
 
 
@@ -2501,6 +2755,8 @@ fetch("content.json")
   .then((response) => response.json())
   .then((data) => {
     content = data;
+    showMicTip();
+    document.body.classList.toggle("big-pictures", content.settings.bigButtonPictures !== false);
     el.startButton.textContent = content.settings.startButton || "Start";
     el.startButton.disabled = false;
     downloadRecordingsEarly(); // get the recordings ready while the start screen shows
