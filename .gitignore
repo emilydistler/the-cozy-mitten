@@ -1,2 +1,5 @@
 # Raw recording takes are big. The cut-up mp3 files in audio/pip etc. are what the game uses.
 audio/Takes/
+# Raw recordings stay on the computer too.
+*.aifc
+*.aif

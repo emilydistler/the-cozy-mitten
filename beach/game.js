@@ -966,7 +966,17 @@ function hideBubbles() {
 function hintButtons(text, ms, recorded) {
   const said = text.toLowerCase();
   const times = recorded && (content.settings.buttonHintTimes || {})[fileNameFor(said)];
-  for (const button of el.choices.querySelectorAll(".choice")) {
+  const buttons = [...el.choices.querySelectorAll(".choice")];
+  const wordsOf = (b) => (b.dataset.say || b.textContent).toLowerCase().replace(/[!.?]/g, "").trim();
+  if (!buttons.some((b) => said.includes(wordsOf(b)))) {
+    // Pip doesn't say the buttons' words ("Where's Rabbit?"), so they light up one after the other.
+    buttons.forEach((button, i) => {
+      setTimeout(() => button.classList.add("hint"), i * 700);
+      setTimeout(() => button.classList.remove("hint"), i * 700 + 700);
+    });
+    return;
+  }
+  for (const button of buttons) {
     const label = button.textContent.trim();
     // Light up for the whole phrase Pip says ("IN the bucket"), not just "In".
     const words = (button.dataset.say || label).toLowerCase().replace(/[!.?]/g, "").trim();
@@ -1214,6 +1224,29 @@ function micReady() {
   return Boolean(Recognizer) && micAllowed && content.settings.useMicrophone !== false;
 }
 
+// ---------- THE WORD HELPER (a test, only with ?words in the web address) ----------
+// Newer Chrome can listen on the computer itself and be told which words to expect ("in", "on",
+// "owl"), which may help it catch one-word answers. The first time, Chrome downloads what it
+// needs. If anything goes wrong, the game goes back to listening the usual way.
+let wordHelper = "off"; // "off", "getting ready", "on", or why it isn't working
+let expecting = [];     // the words this turn is about
+async function startWordHelper() {
+  if (!new URLSearchParams(location.search).has("words") || wordHelper === "on" || !micReady()) return;
+  const options = { langs: ["en-US"], processLocally: true };
+  if (!Recognizer.install || !window.SpeechRecognitionPhrase) wordHelper = "this browser doesn't have it";
+  else {
+    wordHelper = "getting ready";
+    try {
+      wordHelper = (await Recognizer.install(options)) ? "on" : "Chrome couldn't download it";
+    } catch (e) { wordHelper = "Chrome said no: " + e.name; }
+  }
+  heardLog.push("Word helper: " + wordHelper); // shows up in the ?heard list
+}
+function useWordHelper(rec) {
+  rec.processLocally = true;
+  rec.phrases = expecting.map((words) => new SpeechRecognitionPhrase(words, 5));
+}
+
 // Listen once. Gives back a list of what Chrome thinks was said (its top guesses),
 // in small letters. An empty list means nothing was heard.
 let currentListener = null;
@@ -1293,7 +1326,13 @@ function listenOnce(onTalking = () => {}) {
         if (newest.isFinal === false) maybeHeard = add(maybeHeard);
         else heard = add(heard);
       };
+      const helped = wordHelper === "on";
       rec.onerror = (event) => {
+        if (helped && !["no-speech", "aborted", "not-allowed"].includes(event.error)) { // go back to the usual way
+          wordHelper = "stopped: " + event.error;
+          heardLog.push("Word helper: " + wordHelper);
+          return;
+        }
         if (boosted && !["no-speech", "aborted"].includes(event.error)) { boostFailed = true; return; } // try again without the boost
         // "not-allowed" means the microphone was blocked: use the tap buttons from now on.
         // "network" or "audio-capture" means it can't listen right now (no internet or no microphone).
@@ -1314,8 +1353,10 @@ function listenOnce(onTalking = () => {}) {
       startedAt = performance.now();
       boosted = Boolean(boostedVoice());
       try {
+        if (helped) useWordHelper(rec);
         if (boosted) rec.start(boostedVoice()); else rec.start();
       } catch (e) {
+        if (helped) { wordHelper = "stopped: " + e.name; heardLog.push("Word helper: " + wordHelper); start(); return; }
         if (boosted) { boostFailed = true; start(); return; } // go back to the plain microphone
         micAllowed = false;
         finish();
@@ -1724,19 +1765,45 @@ function noteWrongGuess(step, option) {
   if (option.picture !== currentAnimal.art) guessedWrongAnimal = true;
 }
 
+// The words the child is likely to say this turn: "in", "in the mitten", "owl", "it's owl"...
+function expectedWords(step, options) {
+  const words = options.flatMap((o) => [o.text, o.says, o.say, o.recast]);
+  if (step.choices && !step.needsAChoice) words.push(...options.map((o) => "it's " + o.text));
+  return [...new Set(words.filter(Boolean).map((w) => w.toLowerCase().replace(/[!.?,]/g, "").trim()))];
+}
+
+// The child said something, but not "in" or "on". Pip picks the place the animal likes
+// ("likes" in content.json) and says so. The words are in settings.letsPut, or in the step's
+// own "ifUnclear". Until that line is recorded, Pip says "IN the mitten!" instead.
+function pipDecides(step, options) {
+  const goes = step.ifUnclear ? step.ifUnclear.goes : (currentAnimal && currentAnimal.likes) || "in";
+  const option = options.find((o) => o.goes === goes) || options[0];
+  let line = step.ifUnclear && step.ifUnclear.pipSays;
+  if (!line && content.settings.letsPut && currentAnimal && option.recast) {
+    line = content.settings.letsPut.replace("{name}", currentAnimal.name).replace("{where}", option.recast.replace("!", ""));
+  }
+  if (line && !hasRecording(line)) line = null;
+  return { option: line ? { ...option, recast: line } : option };
+}
+
+// Is there a recording of Pip saying this? (Yes for every line when the computer voice is used.)
+function hasRecording(line) {
+  return content.settings.useRecordings === false || Boolean(readyRecordings[`audio/pip/${fileNameFor(line.toLowerCase())}.mp3`]);
+}
+
 // Listen for the child's answer, up to 2 tries. Tapping a button works at any time.
 async function talkOrTap(step, tapped) {
   // The same answer list showChoices uses, plus the key words for each choice.
   const options = step.choices
     ? step.choices.map((c) => ({ ...toChoice(c, true), goes: c.goes, recast: c.recast, listenFor: c.listenFor || [c.text] }))
     : [toChoice(step.answer, true), ...(step.otherChoices || []).map((c) => toChoice(c, false))];
+  expecting = expectedWords(step, options);
   await waitUntilUnlocked(); // wait until the buttons are ready
   const mic = showMicButton();
   // Tapping the microphone starts the child's turn over, with the whole time to talk.
   mic.addEventListener("click", () => { if (currentListener) currentListener.moreTime(); });
 
-  let tries = step.tries || content.settings.micTries || 2;
-  let extraTry = false;
+  const tries = step.tries || content.settings.micTries || 2;
   let heardSomething = false; // did the child say anything at all? (for praising a try)
   for (let attempt = 1; attempt <= tries; attempt++) {
     const result = await Promise.race([
@@ -1750,11 +1817,12 @@ async function talkOrTap(step, tapped) {
     if (!words && voiceHeard()) {
       // The child talked, but Chrome sent no words. "Who is it?": any guess counts, so this one does too.
       if (step.choices && !step.needsAChoice && currentAnimal) return { gaveUp: true, heard: true, option: options[0] };
-      // "In or on?": the game can't know which one, so Pip asks again, with one more try than usual.
-      if (step.needsAChoice && !extraTry) { extraTry = true; tries++; }
     }
     const match = matchSpeech(step, options, result.guesses);
     if (match.ok || match.close) return match;
+    // "In or on?": somebody talked, but the game can't tell which one it was. Instead of asking over
+    // and over, Pip decides: "Let's put Hedgehog IN the mitten!" (In "Where is everybody?", Pip helps.)
+    if (step.needsAChoice && heardSomething) return step.oneRightAnswer ? { gaveUp: true } : pipDecides(step, options);
     if (match.partial) {
       // Right word, small word missing: Pip expands it, and the child gets one chance to say it again.
       el.choices.classList.add("locked");
@@ -1772,7 +1840,9 @@ async function talkOrTap(step, tapped) {
         if (!opposite) await say("pip", content.settings.sayTogether || "Let's say it together!");
         await say("pip", step.model || options[0].text);
       } else if (step.askAgain) {
+        if (step.needsAChoice) onLineStart = (ms, recorded) => hintButtons(step.askAgain, ms, recorded);
         await say("pip", step.askAgain); // "In the mitten, or on the mitten?"
+        onLineStart = null;
       }
       el.choices.classList.remove("locked");
     }
@@ -3298,6 +3368,7 @@ function resetScene() {
 
 // The whole story, from start to finish.
 async function runStory() {
+  startWordHelper();
   openMicMeter();
   el.choices.classList.add("locked");
   startBackgroundMusic();

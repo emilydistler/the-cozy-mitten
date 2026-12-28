@@ -91,7 +91,9 @@
     "boostHoldSeconds": 0.6,
     "boostHoldSeconds_note": "Part of the boost test: how long the voice waits before it goes to Chrome, so the start of a quick word isn't lost.",
     "voiceCounts": true,
-    "voiceCounts_note": "true = if the microphone hears a voice but Chrome sends no words, it counts as a guess for \"Who is it?\" and as a try for \"Say it with me\". For in / on, Pip asks again. (Chrome on a computer only.)",
+    "voiceCounts_note": "true = if the microphone hears a voice but Chrome sends no words, it counts as a guess for \"Who is it?\" and as a try for \"Say it with me\". For in / on, Pip decides (see letsPut). (Chrome on a computer only.)",
+    "letsPut": "Let's put {name} {where}!",
+    "letsPut_note": "What Pip says when the child answers in / on but the game can't tell which. The animal goes where it likes to be (its \"likes\"). It is used once it has been recorded (audio/pip/lets-put-hedgehog-in-the-mitten.mp3); until then Pip says \"IN the mitten!\".",
     "soundAlikes": {
       "in": ["inn", "end", "en", "n", "yin"],
       "on": ["own", "awn", "ahn", "onn", "hon", "one", "won"]
