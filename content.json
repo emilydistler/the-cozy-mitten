@@ -94,10 +94,19 @@
     "voiceCounts_note": "true = if the microphone hears a voice but Chrome sends no words, it counts as a guess for \"Who is it?\" and as a try for \"Say it with me\". For in / on, Pip decides (see letsPut). (Chrome on a computer only.)",
     "listenEarly": true,
     "listenEarly_note": "true = on \"Who is it?\", the pictures and the microphone are ready as soon as the animal can be seen. Until Pip finishes asking, only an animal's name counts. (Early listening: Chrome on a computer only. Early pictures to tap: everywhere.)",
-    "shortQuestionAfterFirst": true,
+    "shortQuestionAfterFirst": false,
     "shortQuestionAfterFirst_note": "true = after the first animal, Pip asks in / on the short way (the \"askAgain\" line). false = the long question every time.",
     "quietAfterVoice": 1.2,
     "quietAfterVoice_note": "When the microphone hears a voice but Chrome sends no words: how many seconds of quiet before the story goes on.",
+    "sayItWhenUnsure": true,
+    "sayItWhenUnsure_note": "true = when Pip didn't catch the word, she models it (\"Say it with me: It's ...!\") instead of saying \"Great job!\". false = the way it was before.",
+    "sayInOrOnWithMe": {
+      "in": { "sayWithMe": "Say it with me: IN the mitten!", "answer": { "text": "In the mitten!", "picture": "in" }, "listenFor": ["in", "inside", "into", "mitten"] },
+      "on": { "sayWithMe": "Say it with me: ON the mitten!", "answer": { "text": "On the mitten!", "picture": "on" }, "listenFor": ["on", "on top", "mitten"] }
+    },
+    "showMe": "Show me! Tap a picture!",
+    "showMe_note": "What Pip says when she heard a voice but couldn't tell if it was \"in\" or \"on\". Both pictures glow, and the child can tap or try again for showMeSeconds. Until this line is recorded, Pip asks \"IN ..., or ON ...?\" again.",
+    "showMeSeconds": 12,
     "letsPut": "Let's put {name} {where}!",
     "letsPut_note": "What Pip says when the child answers in / on but the game can't tell which. The animal goes where it likes to be (its \"likes\"). It is used once it has been recorded (audio/pip/lets-put-hedgehog-in-the-mitten.mp3); until then Pip says \"IN the mitten!\".",
     "soundAlikes": {
@@ -125,6 +134,7 @@
     "playAgainButton": "Play again",
     "aboutLink": "About this game",
     "buttonHintTimes": {
+      "should-he-go-on-the-mitten-or-in-the-mitten": { "On the mitten!": [1.2, 2.5], "In the mitten!": [3.1, 4.4] },
       "in-the-mitten-or-on-the-mitten": { "In the mitten!": [0.1, 1.25], "On the mitten!": [2.2, 3.6] },
       "should-he-go-in-the-mitten-or-on-the-mitten": { "In the mitten!": [0.85, 2.3], "On the mitten!": [3.4, 4.95] },
       "should-she-go-in-the-mitten-or-on-the-mitten": { "In the mitten!": [1.05, 2.45], "On the mitten!": [3.7, 5.3] }
@@ -135,6 +145,7 @@
   },
   "intro": [
     "Hi! I'm Pip.",
+    { "action": "sayHi", "text": "Say hi to me!", "heard": "I heard you!", "how": "You can talk to me, or tap a picture!", "seconds": 6 },
     "It's cold in the forest today!",
     { "text": "Oops! Somebody lost a mitten!", "action": "flyToMitten" }
   ],
@@ -211,6 +222,7 @@
     },
     {
       "name": "Hedgehog",
+      "askOnFirst": "Should he go ON the mitten, or IN the mitten?",
       "noise": "snuffle",
       "art": "hedgehog",
       "names": ["hedgehog", "hedge hog", "hedgie", "hedgy"],
@@ -349,6 +361,7 @@
     },
     {
       "name": "Bear",
+      "askOnFirst": "Should he go ON the mitten, or IN the mitten?",
       "shakeLayers": ["bottom", "middle"],
       "noise": "growl",
       "art": "bear",

@@ -966,7 +966,7 @@ function pipLooksDown(on) {
 
 // When Pip opens (1) and closes (0) her beak in each recording, 70 thousandths of a second at a time.
 // A new recording that is not in this list still works: her beak just opens and closes steadily.
-const PIP_BEAK = {"a-sandcastle": "0110001110011000111000", "and-a-bucket": "01110001101101100000", "bird-is-in-the-bucket": "0001110110001100001110100000101001100000", "bird-is-on-the-sandcastle": "0100111011000110000011100010000001101100110011000", "bye-bye": "001011001110000", "can-you-help-where-is-dog": "001110001110100000000001110101100110001101110000", "crab-is-in-the-bucket": "00011101000111000000000001110110001010011000", "crab-is-on-the-sandcastle": "00010111000000000110000011100011000100110110011000", "everybody-help-put-sand-in-the-bucket": "011010111000111000000000001000011001100001110011011100111000", "great-job-see-you-later": "00110011001110000000000001110101110000", "great-job": "0011001100101110000", "he-looks-like-a-lobster-its-crab": "0011011000110110010001110000000000011000001101011000", "he-looks-like-a-tortoise-its-turtle": "0011101011000110110011101110000000000000110000000000001110011100000", "hi-im-pip": "00111011000001110001100000", "hmmmm-dog-is-not-in-the-bucket-hes-on-the-sandcastle": "00110100110000000110110011100111000000001110001101101100000000000011100000000111000001100110011100111000111000", "hmmmmm-i-wonder-whos-at-the-beach-today": "01110001100000000000110100110000011101000010110101100011010000", "in-the-bucket-or-on-the-sandcastle": "0111001100110100111000000000011100001110011000000100110110011000", "in-the-bucket": "011100011010100110000", "in-the-water-okay-lets-try-it": "011101100110100111000000000110111000000011000011101000", "in-the-water-or-on-the-rock": "011100110000111000111000000000001110110000000000111000110010111000", "in-the-water": "01110111001110100111000", "its-bird": "011000000111001101000", "its-crab": "01100001011100000", "its-dog": "011100011001110110101011000", "its-starfish": "01110000000000001110001110000000", "its-turtle": "0110000011101100000", "lets-put-bird-on-the-sandcastle": "0011100011001110100000000011100011000001100111001100111000", "lets-put-crab-in-the-bucket": "00111000110000110111000000001110011000101001100", "lets-put-starfish-in-the-bucket": "01100011000111001100000000001110110001101001000", "lets-put-turtle-in-the-bucket": "0011000110000110011000000111010000101001100", "lets-say-it-together": "011000111001011101000", "lets-try-on-the-rock": "0110001011101000011100001100011101101000", "look-a-new-sandcastle-on-the-rock": "001110000000001110011100111001100111000000001110001100110111000000", "nice-great-job": "001110110000111001101110000", "nice": "00111001110000000", "oh-dear-whos-this": "011101110001101110000000111010000111000000000", "oh-look-whos-in-the-water": "011101001101000000000110111011001110000", "oh-look": "0110111000000", "oh-no-he-jumped-on-the-sandcastle": "011101011001000111011100000000011100111000000000111000011000110011100011100011101000", "oh-no-its-gone": "001110110001110100100001101110111000", "oh-no-where-is-dog-going": "01110110010110110110000000011101011100110011100011101110000", "oh-whos-this": "001110110110011100111000000000", "on-the-rock-good-idea": "011101110011011100000000000111011011100000", "on-the-rock": "01110001100110111000000", "on-the-sandcastle": "0111010111001100110011000", "one-two-three-flip": "001110111000000011011100000011101011000000111000", "say-it-with-me-bye-bye": "000110010011100000000000011011101011101000", "say-it-with-me-its-bird": "000011100110011100000000000111000000000000011001110000", "say-it-with-me-its-crab": "000011100100110000000000111000000000000111011000", "say-it-with-me-its-dog": "000011100110111000000000001100010100001110011100000", "say-it-with-me-its-starfish": "00001100100111000000000000110000000000000001110011000000", "say-it-with-me-its-turtle": "00001110011001110000000000011100000000000000111011000", "say-it-with-me-on-the-sandcastle": "00011101101110000000000011001110000011001100110011000", "see-you-later": "000010111010111000", "she-looks-like-a-duck-its-bird": "0001110100011010011101000000000001100001110111000000", "starfish-is-in-the-bucket": "000011100111000000000110000011001100001011011000", "starfish-is-on-the-sandcastle": "000001110011100000000011101000000000001100101100001001110110001000", "the-bucket-is-getting-full": "0011001100110000110001110110011101000", "the-sun-is-going-down-time-to-go-home": "0110011100001110001011000000000001110010011011000", "turtle-is-in-the-bucket": "0001100110000011100001110110001010010000", "turtle-is-on-the-sandcastle": "0001101011000000001100000110101100001001100110011000", "want-her-to-go-in-the-bucket-or-on-the-sandcastle": "0111000001110110000101100001100110000000011011001100000000001110001110011001101100110011000", "want-him-to-go-in-the-bucket-or-on-the-sandcastle": "011000110101110000001110111000011100011000000000001100001100111000011011100100111000", "where-should-we-build-it-in-the-water-or-on-the-rock": "00110111001101100000000001100111000011100011000000000001110100000001110001000110111000", "who-is-it": "001110100011001100000", "whos-this-behind-the-rock": "0001110011100000011011101110000000", "yes-a-puppy-its-dog": "01100110111010001110000111001110001100000000011100000011001110001101000", "yes-a-sea-star-its-starfish": "01011011100001100111001110110000000000011100000000000001110111000000", "yes-a-seagull-its-bird": "001011101110100000111000111001011100000000000011100000010111001110000", "yes-cangrejo-its-crab": "00001110110000000011100111000111000000000001100001101110000", "yes-dog-is-on-the-sandcastle": "01110111000000000011100110011100000001101000011000001110011101011100011101000", "yes-estrella-its-starfish": "00111011000000001100001110110000000000001110000000001110011000000", "yes-pajaro-its-bird": "01101100000000000011101011100000000000111000000000111010000", "yes-perro-its-dog": "0001110111000000000000111011100000000000011100000000001110101110000", "yes-tortuga-its-turtle": "000111010000000000111000110110000000000011100000000000000000110111000"};
+const PIP_BEAK = {"say-hi-to-me": "0001100110011100000", "i-heard-you": "011011101111000", "you-can-talk-to-me-or-tap-a-picture": "0110101101111101100000011010010101001000", "show-me-tap-a-picture": "001101100000000101010011000", "say-it-with-me-in-the-bucket": "0001110110011100000000011001100010100100", "want-her-to-go-on-the-sandcastle-or-in-the-bucket": "0110011000011000111110000110111010011000000000111000100100001001000", "a-sandcastle": "0110001110011000111000", "and-a-bucket": "01110001101101100000", "bird-is-in-the-bucket": "0001110110001100001110100000101001100000", "bird-is-on-the-sandcastle": "0100111011000110000011100010000001101100110011000", "bye-bye": "001011001110000", "can-you-help-where-is-dog": "001110001110100000000001110101100110001101110000", "crab-is-in-the-bucket": "00011101000111000000000001110110001010011000", "crab-is-on-the-sandcastle": "00010111000000000110000011100011000100110110011000", "everybody-help-put-sand-in-the-bucket": "011010111000111000000000001000011001100001110011011100111000", "great-job-see-you-later": "00110011001110000000000001110101110000", "great-job": "0011001100101110000", "he-looks-like-a-lobster-its-crab": "0011011000110110010001110000000000011000001101011000", "he-looks-like-a-tortoise-its-turtle": "0011101011000110110011101110000000000000110000000000001110011100000", "hi-im-pip": "00111011000001110001100000", "hmmmm-dog-is-not-in-the-bucket-hes-on-the-sandcastle": "00110100110000000110110011100111000000001110001101101100000000000011100000000111000001100110011100111000111000", "hmmmmm-i-wonder-whos-at-the-beach-today": "01110001100000000000110100110000011101000010110101100011010000", "in-the-bucket-or-on-the-sandcastle": "0111001100110100111000000000011100001110011000000100110110011000", "in-the-bucket": "011100011010100110000", "in-the-water-okay-lets-try-it": "011101100110100111000000000110111000000011000011101000", "in-the-water-or-on-the-rock": "011100110000111000111000000000001110110000000000111000110010111000", "in-the-water": "01110111001110100111000", "its-bird": "011000000111001101000", "its-crab": "01100001011100000", "its-dog": "011100011001110110101011000", "its-starfish": "01110000000000001110001110000000", "its-turtle": "0110000011101100000", "lets-put-bird-on-the-sandcastle": "0011100011001110100000000011100011000001100111001100111000", "lets-put-crab-in-the-bucket": "00111000110000110111000000001110011000101001100", "lets-put-starfish-in-the-bucket": "01100011000111001100000000001110110001101001000", "lets-put-turtle-in-the-bucket": "0011000110000110011000000111010000101001100", "lets-say-it-together": "011000111001011101000", "lets-try-on-the-rock": "0110001011101000011100001100011101101000", "look-a-new-sandcastle-on-the-rock": "001110000000001110011100111001100111000000001110001100110111000000", "nice-great-job": "001110110000111001101110000", "nice": "00111001110000000", "oh-dear-whos-this": "011101110001101110000000111010000111000000000", "oh-look-whos-in-the-water": "011101001101000000000110111011001110000", "oh-look": "0110111000000", "oh-no-he-jumped-on-the-sandcastle": "011101011001000111011100000000011100111000000000111000011000110011100011100011101000", "oh-no-its-gone": "001110110001110100100001101110111000", "oh-no-where-is-dog-going": "01110110010110110110000000011101011100110011100011101110000", "oh-whos-this": "001110110110011100111000000000", "on-the-rock-good-idea": "011101110011011100000000000111011011100000", "on-the-rock": "01110001100110111000000", "on-the-sandcastle": "0111010111001100110011000", "one-two-three-flip": "001110111000000011011100000011101011000000111000", "say-it-with-me-bye-bye": "000110010011100000000000011011101011101000", "say-it-with-me-its-bird": "000011100110011100000000000111000000000000011001110000", "say-it-with-me-its-crab": "000011100100110000000000111000000000000111011000", "say-it-with-me-its-dog": "000011100110111000000000001100010100001110011100000", "say-it-with-me-its-starfish": "00001100100111000000000000110000000000000001110011000000", "say-it-with-me-its-turtle": "00001110011001110000000000011100000000000000111011000", "say-it-with-me-on-the-sandcastle": "00011101101110000000000011001110000011001100110011000", "see-you-later": "000010111010111000", "she-looks-like-a-duck-its-bird": "0001110100011010011101000000000001100001110111000000", "starfish-is-in-the-bucket": "000011100111000000000110000011001100001011011000", "starfish-is-on-the-sandcastle": "000001110011100000000011101000000000001100101100001001110110001000", "the-bucket-is-getting-full": "0011001100110000110001110110011101000", "the-sun-is-going-down-time-to-go-home": "0110011100001110001011000000000001110010011011000", "turtle-is-in-the-bucket": "0001100110000011100001110110001010010000", "turtle-is-on-the-sandcastle": "0001101011000000001100000110101100001001100110011000", "want-her-to-go-in-the-bucket-or-on-the-sandcastle": "0111000001110110000101100001100110000000011011001100000000001110001110011001101100110011000", "want-him-to-go-in-the-bucket-or-on-the-sandcastle": "011000110101110000001110111000011100011000000000001100001100111000011011100100111000", "where-should-we-build-it-in-the-water-or-on-the-rock": "00110111001101100000000001100111000011100011000000000001110100000001110001000110111000", "who-is-it": "001110100011001100000", "whos-this-behind-the-rock": "0001110011100000011011101110000000", "yes-a-puppy-its-dog": "01100110111010001110000111001110001100000000011100000011001110001101000", "yes-a-sea-star-its-starfish": "01011011100001100111001110110000000000011100000000000001110111000000", "yes-a-seagull-its-bird": "001011101110100000111000111001011100000000000011100000010111001110000", "yes-cangrejo-its-crab": "00001110110000000011100111000111000000000001100001101110000", "yes-dog-is-on-the-sandcastle": "01110111000000000011100110011100000001101000011000001110011101011100011101000", "yes-estrella-its-starfish": "00111011000000001100001110110000000000001110000000001110011000000", "yes-pajaro-its-bird": "01101100000000000011101011100000000000111000000000111010000", "yes-perro-its-dog": "0001110111000000000000111011100000000000011100000000001110101110000", "yes-tortuga-its-turtle": "000111010000000000111000110110000000000011100000000000000000110111000"};
 let pipBeak = null;
 function startBeak(text) {
   stopBeak();
@@ -1318,7 +1318,7 @@ function useWordHelper(rec) {
 // in small letters. An empty list means nothing was heard.
 let currentListener = null;
 let micOpened = Promise.resolve(); // finishes when the microphone is really on (or after 1.5 seconds)
-function listenOnce(onTalking = () => {}) {
+function listenOnce(onTalking = () => {}, seconds = content.settings.listenSeconds || 7) {
   return new Promise((resolve) => {
     let rec = null;
     let heard = [];        // Chrome's finished guesses
@@ -1329,7 +1329,7 @@ function listenOnce(onTalking = () => {}) {
     let timer = null;
     let startedAt = 0;
     let boosted = false;   // is this turn using the boosted voice?
-    const listenMs = (content.settings.listenSeconds || 7) * 1000;
+    const listenMs = seconds * 1000;
     let endsAt = performance.now() + listenMs;
 
     const finish = () => {
@@ -1995,9 +1995,17 @@ async function askStep(step, early = null) {
   if (answer.otherName) saidOtherName = answer.otherName; // "Yes, a bunny! It's Rabbit!"
   if (answer.named) noteWrongGuess(step, answer.option);
   if (answer.wrongAnimal) guessedWrongAnimal = true;
+  // Pip didn't catch the animal's name: "It's Crab! Say it with me: It's Crab!" (no "Great job!" for
+  // something she didn't hear). settings.sayItWhenUnsure turns this on or off.
+  if (answer.gaveUp && !step.needsAChoice && step.choices && currentAnimal && content.settings.sayItWhenUnsure !== false) guessedWrongAnimal = true;
   if (answer.close) await say("pip", answer.close); // "Close! He looks like a porcupine. It's Hedgehog!"
   if (step.choices) {
     if (answer.option && answer.option.recast) await say("pip", answer.option.recast); // "ON the mitten!"
+    // Pip didn't catch "in" or "on", so she chose. Now the child gets to say it with her.
+    if (answer.unsure && answer.option) {
+      const practice = (content.settings.sayInOrOnWithMe || {})[answer.option.goes];
+      if (practice && content.settings.sayItWhenUnsure !== false && hasRecording(practice.sayWithMe)) await sayItWithMe(practice);
+    }
     if (step.reply) await say("pip", step.reply);
     return answer.option ? answer.option.goes : undefined;
   }
@@ -2049,7 +2057,36 @@ function expectedWords(step, options) {
   return [...new Set(words.filter(Boolean).map((w) => w.toLowerCase().replace(/[!.?,]/g, "").trim()))];
 }
 
-// The child said something, but not "in" or "on". Pip picks the place the animal likes
+// The child said something, but the game couldn't tell if it was "in" or "on". Both pictures glow, and
+// Pip says "Show me! Tap a picture!" (settings.showMe; until it is recorded: "IN the mitten, or ON
+// the mitten?"). The child can tap or say it again, as often as they like, for showMeSeconds.
+// Only if nothing clear comes by then, Pip chooses, so the story can go on.
+async function showMe(step, options, tapped) {
+  let tap = null;
+  tapped.then((t) => { tap = t; hushVoice(); });
+  for (const button of el.choices.querySelectorAll(".choice")) button.classList.add("tap-me");
+  const line = content.settings.showMe && hasRecording(content.settings.showMe) ? content.settings.showMe : step.askAgain;
+  if (line) {
+    if (line === step.askAgain) onLineStart = (ms, recorded) => hintButtons(line, ms, recorded);
+    await say("pip", line);
+    onLineStart = null;
+  }
+  const until = performance.now() + (content.settings.showMeSeconds || 12) * 1000;
+  while (!tap && micAllowed && performance.now() < until) {
+    const result = await Promise.race([
+      tapped.then((t) => ({ tap: t })),
+      listenOnce(undefined, Math.max(1.5, (until - performance.now()) / 1000)).then((guesses) => ({ guesses })),
+    ]);
+    if (result.tap) break;
+    const match = matchSpeech(step, options, result.guesses);
+    if (match.ok) return match;
+  }
+  if (!tap && !micAllowed) await tapped;
+  if (tap) return { tap };
+  return { ...pipDecides(step, options), unsure: false }; // no "Say it with me: IN": they may have said "on"
+}
+
+// Nothing clear was said. Pip picks the place the animal likes
 // ("likes" in content.json) and says so. The words are in settings.letsPut, or in the step's
 // own "ifUnclear". Until that line is recorded, Pip says "IN the mitten!" instead.
 function pipDecides(step, options) {
@@ -2060,7 +2097,7 @@ function pipDecides(step, options) {
     line = content.settings.letsPut.replace("{name}", currentAnimal.name).replace("{where}", option.recast.replace("!", ""));
   }
   if (line && !hasRecording(line)) line = null;
-  return { option: line ? { ...option, recast: line } : option };
+  return { unsure: !step.ifUnclear, option: line ? { ...option, recast: line } : option };
 }
 
 // Is there a recording of Pip saying this? (Yes for every line when the computer voice is used.)
@@ -2098,9 +2135,9 @@ async function talkOrTap(step, tapped, triesUsed = 0) {
     }
     const match = matchSpeech(step, options, result.guesses);
     if (match.ok || match.close) return match;
-    // "In or on?": somebody talked, but the game can't tell which one it was. Instead of asking over
-    // and over, Pip decides: "Let's put Hedgehog IN the mitten!" (In "Where is everybody?", Pip helps.)
-    if (step.needsAChoice && heardSomething) return step.oneRightAnswer ? { gaveUp: true } : pipDecides(step, options);
+    // "In or on?": somebody talked, but the game can't tell which one it was. Pip never picks for
+    // them here (they may have said "on"!). In "Where is everybody?", Pip helps with the right words.
+    if (step.needsAChoice && heardSomething) return step.oneRightAnswer ? { gaveUp: true } : showMe(step, options, tapped);
     if (match.partial) {
       // Right word, small word missing: Pip expands it, and the child gets one chance to say it again.
       el.choices.classList.add("locked");
@@ -2125,6 +2162,8 @@ async function talkOrTap(step, tapped, triesUsed = 0) {
       el.choices.classList.remove("locked");
     }
   }
+  // The child stayed quiet on "in or on?": Pip chooses, and then they say it together.
+  if (step.needsAChoice && currentAnimal && !step.oneRightAnswer && !step.ifUnclear && content.settings.sayItWhenUnsure !== false) return pipDecides(step, options);
   // After 2 tries, the story just keeps going, happily.
   return { gaveUp: true, heard: heardSomething, option: step.choices ? options[0] : null };
 }
@@ -2792,10 +2831,15 @@ async function playRound(animal) {
       for (const line of step.lines) await say(line.who, line.text);
       continue;
     }
-    // After the first animal, the child knows the question. Pip asks the short way
-    // ("IN the mitten, or ON the mitten?"), so the child can answer sooner.
-    const short = step.needsAChoice && step.askAgain && content.settings.shortQuestionAfterFirst !== false && content.animals.indexOf(animal) > 0;
-    const asked = short ? { ...step, lines: [...step.lines.slice(0, -1), { who: "pip", text: step.askAgain }] } : step;
+    // Pip can ask the short way ("IN the mitten, or ON the mitten?") after the first animal, but it is
+    // off: "Should he go..." is part of the story (shortQuestionAfterFirst in content.json).
+    let question = null;
+    if (step.needsAChoice && content.animals.indexOf(animal) > 0) {
+      if (step.askAgain && content.settings.shortQuestionAfterFirst === true) question = step.askAgain;
+      // An animal with an "askOnFirst" line hears ON first, so repeating Pip's last word isn't always "on".
+      if (animal.askOnFirst && hasRecording(animal.askOnFirst)) question = animal.askOnFirst;
+    }
+    const asked = question ? { ...step, lines: [...step.lines.slice(0, -1), { who: "pip", text: question }] } : step;
     const answer = await askStep(asked, step === animal.steps[0] ? early : null);
     if (answer === "in" || answer === "on") chosen = answer;
   }
@@ -2866,10 +2910,31 @@ async function playRound(animal) {
 }
 
 // The beginning: Pip says hello. The mitten is already on the sand.
+// "Say hi to me!" A tiny first turn, so the child finds out that Pip can hear them.
+// Skipped when there is no microphone, or until Emily has recorded the lines.
+async function sayHiTurn(line) {
+  if (!micReady() || !hasRecording(line.text)) return;
+  await say("pip", line.text);
+  if (!micReady()) return;
+  expecting = ["hi", "hi pip", "hello", "hello pip"];
+  clearChoices();
+  el.choices.classList.remove("locked");
+  showMicButton();
+  const guesses = await listenOnce(undefined, line.seconds || 6);
+  const heard = guesses.some((g) => g.trim()) || voiceHeard();
+  if (heard) await wait(500); // a moment to see the hop and the green microphone
+  clearChoices();
+  el.choices.classList.add("locked");
+  if (!micAllowed) return; // the microphone is blocked: don't promise that Pip can hear
+  if (heard && line.heard) await say("pip", line.heard);
+  if (line.how) await say("pip", line.how);
+}
+
 async function playIntro() {
   for (const item of content.intro) {
     // A line can be plain words, or { "text": ..., "action": "flyToMitten" }.
     const line = typeof item === "string" ? { text: item } : item;
+    if (line.action === "sayHi") { await sayHiTurn(line); continue; }
     if (line.action === "flyToCastle" || line.action === "flyToBucket") {
       // "Oh look! A sandcastle!" Pip flies down and sits on it. "And a bucket!" Pip hops over to the bucket.
       pipLooksDown(true); // she looks at it the whole time she talks about it

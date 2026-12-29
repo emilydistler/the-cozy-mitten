@@ -93,10 +93,19 @@
     "voiceCounts_note": "true = if the microphone hears a voice but Chrome sends no words, it counts as a guess for \"Who is it?\" and as a try for \"Say it with me\". For in / on, Pip decides (see letsPut). (Chrome on a computer only.)",
     "listenEarly": true,
     "listenEarly_note": "true = on \"Who is it?\", the pictures and the microphone are ready as soon as the animal can be seen. Until Pip finishes asking, only an animal's name counts. (Early listening: Chrome on a computer only. Early pictures to tap: everywhere.)",
-    "shortQuestionAfterFirst": true,
+    "shortQuestionAfterFirst": false,
     "shortQuestionAfterFirst_note": "true = after the first animal, Pip asks in / on the short way (the \"askAgain\" line). false = the long question every time.",
     "quietAfterVoice": 1.2,
     "quietAfterVoice_note": "When the microphone hears a voice but Chrome sends no words: how many seconds of quiet before the story goes on.",
+    "sayItWhenUnsure": true,
+    "sayItWhenUnsure_note": "true = when Pip didn't catch the word, she models it (\"Say it with me: It's ...!\") instead of saying \"Great job!\". false = the way it was before.",
+    "sayInOrOnWithMe": {
+      "in": { "sayWithMe": "Say it with me: IN the bucket!", "answer": { "text": "In the bucket!", "picture": "in" }, "listenFor": ["in", "inside", "into", "bucket"] },
+      "on": { "sayWithMe": "Say it with me: ON the sandcastle!", "answer": { "text": "On the sandcastle!", "picture": "on" }, "listenFor": ["on", "on top", "sandcastle"] }
+    },
+    "showMe": "Show me! Tap a picture!",
+    "showMe_note": "What Pip says when she heard a voice but couldn't tell if it was \"in\" or \"on\". Both pictures glow, and the child can tap or try again for showMeSeconds. Until this line is recorded, Pip asks \"IN ..., or ON ...?\" again.",
+    "showMeSeconds": 12,
     "letsPut": "Let's put {name} {where}!",
     "letsPut_note": "What Pip says when the child answers in / on but the game can't tell which. The animal goes where it likes to be (its \"likes\"). It is used once it has been recorded (audio/pip/lets-put-hedgehog-in-the-mitten.mp3); until then Pip says \"IN the mitten!\".",
     "soundAlikes": {
@@ -139,7 +148,8 @@
     "whenChildPicksTheOtherPlace": "stay",
     "whenChildPicksTheOtherPlace_note": "goThenMove = the animal goes where the child picked, then moves to where it likes. stay = it stays where the child picked. sayNoFirst = it says its changeMind line, then goes where it likes.",
     "useRecordings_note": "true = the game plays Emily's recordings in the audio folder. Any line without a recording uses the computer voice.",
-    "buttonHintTimes": {"want-him-to-go-in-the-bucket-or-on-the-sandcastle": {"In": [1.41, 2.81], "On": [3.86, 5.71]}, "want-her-to-go-in-the-bucket-or-on-the-sandcastle": {"In": [1.82, 3.65], "On": [4.57, 6.22]}, "in-the-bucket-or-on-the-sandcastle": {"In": [0.06, 1.4], "On": [2.47, 4.32]}, "where-should-we-build-it-in-the-water-or-on-the-rock": {"In": [1.73, 3.18], "On": [4.64, 5.89]}, "in-the-water-or-on-the-rock": {"In": [0.06, 1.51], "On": [2.77, 4.47]}},
+    "buttonHintTimes": {      "want-her-to-go-on-the-sandcastle-or-in-the-bucket": { "On": [1.1, 2.75], "In": [3.5, 4.6] },
+"want-him-to-go-in-the-bucket-or-on-the-sandcastle": {"In": [1.41, 2.81], "On": [3.86, 5.71]}, "want-her-to-go-in-the-bucket-or-on-the-sandcastle": {"In": [1.82, 3.65], "On": [4.57, 6.22]}, "in-the-bucket-or-on-the-sandcastle": {"In": [0.06, 1.4], "On": [2.47, 4.32]}, "where-should-we-build-it-in-the-water-or-on-the-rock": {"In": [1.73, 3.18], "On": [4.64, 5.89]}, "in-the-water-or-on-the-rock": {"In": [0.06, 1.51], "On": [2.77, 4.47]}},
     "buttonHintTimes_note": "When Pip asks IN or ON, each button glows while she says its words. These are the start and end times (in seconds) in the recording of that line.",
     "season": "summer",
     "shakeAmount": 5,
@@ -153,6 +163,7 @@
   },
   "intro": [
     "Hi! I'm Pip.",
+    { "action": "sayHi", "text": "Say hi to me!", "heard": "I heard you!", "how": "You can talk to me, or tap a picture!", "seconds": 6 },
     {
       "before": "Oh look!",
       "text": "A sandcastle!",
@@ -323,6 +334,7 @@
     },
     {
       "name": "Starfish",
+      "askOnFirst": "Want her to go ON the sandcastle, or IN the bucket?",
       "art": "starfish",
       "noise": "bloop",
       "likes": "in",
@@ -626,6 +638,7 @@
     },
     {
       "name": "Bird",
+      "askOnFirst": "Want her to go ON the sandcastle, or IN the bucket?",
       "art": "bird",
       "noise": "squawk",
       "likes": "on",
