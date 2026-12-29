@@ -369,6 +369,24 @@ body {
 .end-buttons { display: flex; flex-direction: column; align-items: center; gap: 1.2vh; height: 100%; justify-content: center; }
 .end-buttons .choice { height: auto; flex: 0 0 auto; padding: 2vh 4vw; }
 .end-about { color: #5b6b78; font-size: 1.1rem; }
+/* The "More games" button and the "About this game" link, under "Play again" */
+.end-links { display: flex; flex-direction: column; align-items: center; gap: 1.2vh; margin-top: 8px; }
+.end-more {
+  padding: 0.4em 1.4em;
+  border-radius: 2rem;
+  border: 3px solid var(--button-edge);
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.3rem;
+  font-weight: bold;
+  text-decoration: none;
+}
+@media (max-height: 480px) { /* phones held sideways */
+  .end-links { flex-direction: row; gap: 1.4rem; }
+  .end-buttons .choice { padding: 1.2vh 4vw; font-size: 1.3rem; }
+  .end-more, .end-about { font-size: 0.95rem; }
+  .end-more { padding: 0.2em 1em; }
+}
 
 .choice {
   display: flex;

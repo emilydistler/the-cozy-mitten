@@ -3062,14 +3062,22 @@ function showPlayAgain() {
   button.className = "choice say-it";
   button.textContent = content.settings.playAgainButton || "Play again";
   button.addEventListener("click", () => { resetScene(); runStory(); });
-  // A small "About this game" link under the button (opens about.html).
+  // A "More games" button under it (opens games.html).
+  const more = document.createElement("a");
+  more.className = "end-more";
+  more.href = "games.html";
+  more.textContent = content.settings.moreGamesButton || "More games";
+  // A small "About this game" link at the bottom (opens about.html).
   const about = document.createElement("a");
   about.className = "end-about";
   about.href = "about.html";
   about.textContent = content.settings.aboutLink || "About this game";
   const box = document.createElement("div");
   box.className = "end-buttons";
-  box.append(button, about);
+  const links = document.createElement("div");
+  links.className = "end-links";
+  links.append(more, about);
+  box.append(button, links);
   el.choices.appendChild(box);
   el.choices.classList.remove("locked");
 }
