@@ -100,6 +100,9 @@
     "quietAfterVoice_note": "When the microphone hears a voice but Chrome sends no words: how many seconds of quiet before the story goes on.",
     "sayItWhenUnsure": true,
     "sayItWhenUnsure_note": "true = when Pip didn't catch the word, she models it (\"Say it with me: It's ...!\") instead of saying \"Great job!\". false = the way it was before.",
+    "sayItTogether": true,
+    "sayItTogether_note": "true = for \"Say it with me\", the child talks along with Pip: no microphone, no praise, and the story goes on after sayItTogetherPause seconds. false = the child takes a turn after Pip.",
+    "sayItTogetherPause": 1.5,
     "sayInOrOnWithMe": {
       "in": { "sayWithMe": "Say it with me: IN the mitten!", "answer": { "text": "In the mitten!", "picture": "in" }, "listenFor": ["in", "inside", "into", "mitten"] },
       "on": { "sayWithMe": "Say it with me: ON the mitten!", "answer": { "text": "On the mitten!", "picture": "on" }, "listenFor": ["on", "on top", "mitten"] }
@@ -145,7 +148,13 @@
   },
   "intro": [
     "Hi! I'm Pip.",
-    { "action": "sayHi", "text": "Say hi to me!", "heard": "I heard you!", "how": "You can talk to me, or tap a picture!", "seconds": 6 },
+    { "action": "sayHi", "text": "Say hi to me!", "heard": ["Great job!", "I heard you!"], "notHeard": "Hi, friend!", "seconds": 6,
+      "how": "You can talk to me when you see this microphone, or tap a picture!",
+      "howUntilRecorded": "You can talk to me, or tap a picture!",
+      "samplePictures": ["Rabbit", "Owl"],
+      "picturesAtSeconds": 3.3,
+      "picturesAtSecondsUntilRecorded": 1.5,
+      "pauseAfterSeconds": 1 },
     "It's cold in the forest today!",
     { "text": "Oops! Somebody lost a mitten!", "action": "flyToMitten" }
   ],

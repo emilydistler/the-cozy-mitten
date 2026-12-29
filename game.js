@@ -760,7 +760,7 @@ async function animalNoise(animal) {
   if (played || !audio) return;
   const make = ANIMAL_NOISES[animal.noise];
   if (make) make();
-  await wait(1300);
+  await wait({ thump: 1050, snuffle: 800, hoot: 1500, squeak: 600 }[animal.noise] || 1300); // how long each one lasts
 }
 
 // The closing lullaby: a short, slow, original tune.
@@ -1215,7 +1215,7 @@ function speakPart(spoken, pitch, stressed, folder = "pip") {
 // ---------- Pip's face ----------
 // When she opens (1) and closes (0) her beak in each recording, 70 thousandths of a second at a time.
 // A new recording that is not in this list still works: her beak just opens and closes steadily.
-const PIP_BEAK = {"say-hi-to-me": "0001100110011100000", "i-heard-you": "011011101111000", "you-can-talk-to-me-or-tap-a-picture": "0110101101111101100000011010010101001000", "show-me-tap-a-picture": "001101100000000101010011000", "should-he-go-on-the-mitten-or-in-the-mitten": "0011101001111000001101110011110110000000000100001100000000000000", "say-it-with-me-in-the-mitten": "000001110100100000000011101100000111001101000", "say-it-with-me-on-the-mitten": "00000111011001110000001110011000111000110000", "bear-is-cold-brrrr": "0110111010011100000111011100000110110011011100000", "bear-is-in-the-mitten": "00111010011000111011000011001110000", "bear-is-on-the-mitten": "00011101001110000110111000000111000110000", "good-night-animals-can-you-say-good-night": "001101110001110000000000000000001101001110000011010110000", "good-night": "011010011000000", "great-job": "0011100110000000", "he-looks-like-a-porcupine-its-hedgehog": "001101100011010110101100110000000001100110011100000", "hedgehog-is-cold-brrrr": "00110011000011100100000111011011010000", "hedgehog-is-in-the-mitten": "001001110000111000000111011000011100110000", "hedgehog-is-on-the-mitten": "011001110011100000000111010000011100110000", "heres-bear": "001110001110100000", "heres-hedgehog": "011100110011100000", "heres-mouse": "0111001100110000000", "heres-owl": "0011100110111000", "heres-rabbit": "001110001100111000", "hi-im-pip": "0011011100111001100000", "i-hear-something": "01100000110001100100111000", "in-the-mitten-or-on-the-mitten": "001100110111001100000000011100011100010000011100110000", "in-the-mitten-say-it-with-me-in-the-mitten": "01110011000111001110000000001110110110100000011101100000111000101000", "in-the-mitten": "0011101011001110001110000", "its-bear": "01100001000111000000", "its-cold-in-the-forest-today": "01100100011010010011100011100000", "its-hedgehog": "011100000110011101000", "its-mouse": "0011001100001100000000", "its-owl": "0111000001100111010000", "its-rabbit": "011001110101100000", "lets-put-bear-in-the-mitten": "01100011000001110011100000001110110000101001101000", "lets-put-hedgehog-in-the-mitten": "0110001100001100111000000001110010000011100111000", "lets-put-mouse-in-the-mitten": "000110001100110110000000001110010000110100110100", "lets-put-owl-on-the-mitten": "0110001100000111001100000000110100110000111000111000", "lets-put-rabbit-in-the-mitten": "011001101110110000011001100011100011000", "lets-say-it-together": "00110011001110110000", "mouse-is-cold-brrrr": "001110100110000111011000000110100111011100000", "mouse-is-in-the-mitten": "00111010001100011010011100111010000", "mouse-is-on-the-mitten": "001110001100000110011000000111001110000", "nice-great-job": "001011100001110110011010000", "nice": "001110001110000000", "on-the-mitten-say-it-with-me-on-the-mitten": "0110110100111000111000000000111011001110000001110001000111000111000", "on-the-mitten": "001110001100000111001110000", "oops-somebody-lost-a-mitten": "0011000000000000100110011001010011101110000", "owl-is-in-the-mitten": "0011100011000101110000011000110000", "owl-is-on-the-mitten": "0011100011100000000111011100000011101110000", "owl-likes-to-sit-up-high": "0011100100010011000111000011100000", "rabbit-is-cold-brrrr": "0011101100001110100000011011101110101110000", "rabbit-is-in-the-mitten": "0011101011001110011001110000", "rabbit-is-on-the-mitten": "00111010011000111011000111001110000", "say-it-with-me-its-bear": "000011101101110000000000011100000000000001011100110000", "say-it-with-me-its-hedgehog": "0000111011001110000000001100000000000011000110000", "say-it-with-me-its-mouse": "00001110100110011100000000000011100000000000111011100000000", "say-it-with-me-its-owl": "00011101001100000000001100000000000001110010000", "say-it-with-me-its-rabbit": "0001110110111000000000011000000011100110000000", "she-looks-like-a-rat-its-mouse": "00001101100110010100110000000000110111011100000000", "should-he-go-in-the-mitten-or-on-the-mitten": "0001010011000100110000011100110000000000001100000111001100000111001110", "should-she-go-in-the-mitten-or-on-the-mitten": "00011001101110001101100001110011100000000111001000000011000110000111000110000", "where-is-everybody": "00110011011001010010011000", "wheres-bear": "0011100110011000", "wheres-hedgehog": "0011010011001110000", "wheres-mouse": "00111010000110111000000", "wheres-owl": "011100011001100100", "wheres-rabbit": "011100011001100000", "who-is-it": "001110011011000000", "yes-a-bird-its-owl": "011101110000001101011100000000000000110001011100011000", "yes-a-bunny-its-rabbit": "01110100000110011101100000000000110000110111011000000", "yes-buho-its-owl": "000001110100000000001100110100000000000000001100001100011100000", "yes-conejo-its-rabbit": "00111011000000001110110110000000001100110011000000", "yes-erizo-its-hedgehog": "00111011000000111010111000000001100110011010000", "yes-like-a-teddy-bear-its-bear": "00110111000001101100111010110000000001100100110000000", "yes-oso-its-bear": "00111011100000011100111000000000000111000000001110111010000", "yes-raton-its-mouse": "0011101110000011001110111000000000000111001110111000000000", "yes": "01001101110000000000", "you-found-everybody": "011011001110110000110111001110000"};
+const PIP_BEAK = {"you-can-talk-to-me-when-you-see-this-microphone-or-tap-a-picture": "01011010001111111000110100011010011110000000000001111000000111010100110000", "hi-friend": "0000110010110000", "say-hi-to-me": "0001100110011100000", "i-heard-you": "011011101111000", "you-can-talk-to-me-or-tap-a-picture": "0110101101111101100000011010010101001000", "show-me-tap-a-picture": "001101100000000101010011000", "should-he-go-on-the-mitten-or-in-the-mitten": "0011101001111000001101110011110110000000000100001100000000000000", "say-it-with-me-in-the-mitten": "000001110100100000000011101100000111001101000", "say-it-with-me-on-the-mitten": "00000111011001110000001110011000111000110000", "bear-is-cold-brrrr": "0110111010011100000111011100000110110011011100000", "bear-is-in-the-mitten": "00111010011000111011000011001110000", "bear-is-on-the-mitten": "00011101001110000110111000000111000110000", "good-night-animals-can-you-say-good-night": "001101110001110000000000000000001101001110000011010110000", "good-night": "011010011000000", "great-job": "0011100110000000", "he-looks-like-a-porcupine-its-hedgehog": "001101100011010110101100110000000001100110011100000", "hedgehog-is-cold-brrrr": "00110011000011100100000111011011010000", "hedgehog-is-in-the-mitten": "001001110000111000000111011000011100110000", "hedgehog-is-on-the-mitten": "011001110011100000000111010000011100110000", "heres-bear": "001110001110100000", "heres-hedgehog": "011100110011100000", "heres-mouse": "0111001100110000000", "heres-owl": "0011100110111000", "heres-rabbit": "001110001100111000", "hi-im-pip": "0011011100111001100000", "i-hear-something": "01100000110001100100111000", "in-the-mitten-or-on-the-mitten": "001100110111001100000000011100011100010000011100110000", "in-the-mitten-say-it-with-me-in-the-mitten": "01110011000111001110000000001110110110100000011101100000111000101000", "in-the-mitten": "0011101011001110001110000", "its-bear": "01100001000111000000", "its-cold-in-the-forest-today": "01100100011010010011100011100000", "its-hedgehog": "011100000110011101000", "its-mouse": "0011001100001100000000", "its-owl": "0111000001100111010000", "its-rabbit": "011001110101100000", "lets-put-bear-in-the-mitten": "01100011000001110011100000001110110000101001101000", "lets-put-hedgehog-in-the-mitten": "0110001100001100111000000001110010000011100111000", "lets-put-mouse-in-the-mitten": "000110001100110110000000001110010000110100110100", "lets-put-owl-on-the-mitten": "0110001100000111001100000000110100110000111000111000", "lets-put-rabbit-in-the-mitten": "011001101110110000011001100011100011000", "lets-say-it-together": "00110011001110110000", "mouse-is-cold-brrrr": "001110100110000111011000000110100111011100000", "mouse-is-in-the-mitten": "00111010001100011010011100111010000", "mouse-is-on-the-mitten": "001110001100000110011000000111001110000", "nice-great-job": "001011100001110110011010000", "nice": "001110001110000000", "on-the-mitten-say-it-with-me-on-the-mitten": "0110110100111000111000000000111011001110000001110001000111000111000", "on-the-mitten": "001110001100000111001110000", "oops-somebody-lost-a-mitten": "0011000000000000100110011001010011101110000", "owl-is-in-the-mitten": "0011100011000101110000011000110000", "owl-is-on-the-mitten": "0011100011100000000111011100000011101110000", "owl-likes-to-sit-up-high": "0011100100010011000111000011100000", "rabbit-is-cold-brrrr": "0011101100001110100000011011101110101110000", "rabbit-is-in-the-mitten": "0011101011001110011001110000", "rabbit-is-on-the-mitten": "00111010011000111011000111001110000", "say-it-with-me-its-bear": "000011101101110000000000011100000000000001011100110000", "say-it-with-me-its-hedgehog": "0000111011001110000000001100000000000011000110000", "say-it-with-me-its-mouse": "00001110100110011100000000000011100000000000111011100000000", "say-it-with-me-its-owl": "00011101001100000000001100000000000001110010000", "say-it-with-me-its-rabbit": "0001110110111000000000011000000011100110000000", "she-looks-like-a-rat-its-mouse": "00001101100110010100110000000000110111011100000000", "should-he-go-in-the-mitten-or-on-the-mitten": "0001010011000100110000011100110000000000001100000111001100000111001110", "should-she-go-in-the-mitten-or-on-the-mitten": "00011001101110001101100001110011100000000111001000000011000110000111000110000", "where-is-everybody": "00110011011001010010011000", "wheres-bear": "0011100110011000", "wheres-hedgehog": "0011010011001110000", "wheres-mouse": "00111010000110111000000", "wheres-owl": "011100011001100100", "wheres-rabbit": "011100011001100000", "who-is-it": "001110011011000000", "yes-a-bird-its-owl": "011101110000001101011100000000000000110001011100011000", "yes-a-bunny-its-rabbit": "01110100000110011101100000000000110000110111011000000", "yes-buho-its-owl": "000001110100000000001100110100000000000000001100001100011100000", "yes-conejo-its-rabbit": "00111011000000001110110110000000001100110011000000", "yes-erizo-its-hedgehog": "00111011000000111010111000000001100110011010000", "yes-like-a-teddy-bear-its-bear": "00110111000001101100111010110000000001100100110000000", "yes-oso-its-bear": "00111011100000011100111000000000000111000000001110111010000", "yes-raton-its-mouse": "0011101110000011001110111000000000000111001110111000000000", "yes": "01001101110000000000", "you-found-everybody": "011011001110110000110111001110000"};
 let pipWatchesMitten = false; // true while she tells us about the lost mitten
 let pipFace = "side", pipTurn = null, pipTurnBack = null, pipBeak = null;
 // Turn her head: "front" = to the child, "side" = to the snow, "mitten" = down at the mitten.
@@ -2269,7 +2269,32 @@ let saidSpanishName = false;
 // The "otherNames" entry the child said on "Who is it?" this round ("bunny", "porcupine"), or null.
 let saidOtherName = null;
 
-// "Say it with me: It's Hedgehog!" One turn for the child to say (or tap) it,
+// "Say it with me" is said TOGETHER: Pip says it, the child joins in, and the story goes on. The
+// microphone stays off and there is no praise, because the game can't know whether the child spoke.
+// (settings.sayItTogether: false = the old way, where the child takes a turn after Pip.)
+const sayTogether = () => content.settings.sayItTogether !== false;
+async function sayItTogether(w) {
+  stopListening();
+  clearChoices();
+  el.choices.classList.add("locked");
+  const answer = toChoice(w.answer, true);
+  const picture = answer.picture || (currentAnimal && currentAnimal.art);
+  const card = document.createElement("div"); // a glowing picture to look at (not a button)
+  card.className = "choice say-it glow";
+  if (picture) card.innerHTML = `<div class="picture${picture === "in" || picture === "on" ? " in-on" : ""}">${buttonPicture(picture)}</div>`;
+  const words = document.createElement("span");
+  words.textContent = answer.text;
+  card.appendChild(words);
+  el.choices.appendChild(card);
+  lastLines = [{ who: "pip", text: w.sayWithMe }];
+  await say("pip", w.sayWithMe);
+  await timeToFinish();
+  clearChoices();
+}
+// A quiet moment, so slower talkers can finish the words.
+const timeToFinish = () => wait((content.settings.sayItTogetherPause ?? 1.5) * 1000);
+
+// The old way: "Say it with me: It's Hedgehog!" One turn for the child to say (or tap) it,
 // then praise for ANY try ("Nice!", "Great job!"), and the story goes on.
 // A little praise when the child names the right animal (settings.praiseAfterRightName).
 async function praiseRightName() {
@@ -2278,6 +2303,7 @@ async function praiseRightName() {
 }
 
 async function sayItWithMe(w) {
+  if (sayTogether()) return sayItTogether(w);
   await askStep({
     lines: [{ who: "pip", text: w.sayWithMe }],
     answer: w.answer,
@@ -2400,6 +2426,7 @@ async function talkOrTap(step, tapped, triesUsed = 0) {
       if (!step.choices) {
         if (!opposite) await say("pip", content.settings.sayTogether || "Let's say it together!");
         await say("pip", step.model || options[0].says || options[0].text);
+        if (!opposite && sayTogether() && !(step.otherChoices || []).length) { await timeToFinish(); return { gaveUp: true }; } // said together: no second turn
       } else if (step.askAgain) {
         if (step.needsAChoice) onLineStart = (ms, recorded) => hintButtons(step.askAgain, ms, recorded);
         await say("pip", step.askAgain); // "In the mitten, or on the mitten?"
@@ -2653,6 +2680,7 @@ const PEEK_AMOUNT = 0.45;
 
 // The animal comes up behind the tree (we hear it but can't see it),
 // then peeks its head around the trunk.
+let peekNoise = Promise.resolve(); // finishes when the peeking animal's noise is over
 async function peekAroundTree(animal) {
   const visitor = el.visitor;
   const width = animalWidth(animal);
@@ -2669,7 +2697,8 @@ async function peekAroundTree(animal) {
   await shakeTree();
   await wait(400);
 
-  // Peek!
+  // Peek! The noise starts while the animal comes out, so Pip can ask soon after.
+  peekNoise = animalNoise(animal);
   await visitor.animate(
     [
       { transform: `translateX(${width * PEEK_AMOUNT}px)` },
@@ -2832,7 +2861,8 @@ async function playRound(animal) {
   const early = startEarlyTurn(animal.steps[0]); // the pictures and the microphone are ready now (LISTEN SOONER)
   const breathing = setInterval(coldBreath, 1600 * SPEED);
   coldBreath();
-  const noise = animalNoise(animal).then(() => wait(500)); // a clue: hoot, growl, squeak...
+  // A clue: hoot, growl, squeak... It began while the animal was coming out. Then Pip asks right away.
+  const noise = Promise.all([wait(400), peekNoise]);
   await (early ? early.unlessAnswered(noise) : noise); // (if the child already answered, the story goes on)
 
   // (2)-(3) The questions from content.json, in order.
@@ -2852,7 +2882,8 @@ async function playRound(animal) {
     if (step.jumpOut && saidOtherName) {
       await say("pip", saidOtherName.pipSays);
       if (saidOtherName.sayItWithMe && step.ifWrongGuess) await sayItWithMe(step.ifWrongGuess);
-      else await praiseRightName(); // "bunny" is right too: "Yes, a bunny! It's Rabbit! Nice!"
+      // "bunny" is right too. "Yes, a bunny!" is already praise, so no "Great job!" after it.
+      else if (!/^yes\b/i.test(saidOtherName.pipSays)) await praiseRightName();
       continue;
     }
     // Spanish counts as correct. Then "Say it with me: It's Rabbit!" so the child tries the English too.
@@ -2939,8 +2970,69 @@ async function sayHiTurn(line) {
   clearChoices();
   el.choices.classList.add("locked");
   if (!micAllowed) return; // the microphone is blocked: don't promise that Pip can hear
-  if (heard && line.heard) await say("pip", line.heard);
-  if (line.how) await say("pip", line.how);
+  if (heard && line.heard) for (const text of [].concat(line.heard)) await say("pip", text); // "Great job!" "I heard you!"
+  // Nobody heard (quiet, shy, or not talking): Pip says hi back anyway, so no child feels ignored.
+  if (!heard && line.notHeard && hasRecording(line.notHeard)) await say("pip", line.notHeard);
+  if (line.how) await showHowToAnswer(line);
+}
+
+// "You can talk to me when you see this microphone, or tap a picture!" Pip flies down to a sample
+// microphone while she talks about it, then hops over to two sample pictures. Nothing is listening,
+// and any tap just makes a soft pop. Then a quiet moment before the story starts.
+async function showHowToAnswer(line) {
+  // Until the new line is recorded, Pip says the older one.
+  const text = hasRecording(line.how) || !line.howUntilRecorded ? line.how : line.howUntilRecorded;
+  const hopAt = (text === line.how ? line.picturesAtSeconds : line.picturesAtSecondsUntilRecorded) ?? 2;
+  clearChoices();
+  const pictures = (line.samplePictures || []).map((name) => content.animals.find((a) => a.name === name)).filter(Boolean).map((animal) => {
+    const button = document.createElement("button");
+    button.className = "choice sample";
+    button.innerHTML = `<div class="picture">${buttonPicture(animal.art)}</div><span></span>`;
+    button.lastChild.textContent = animal.name;
+    el.choices.appendChild(button);
+    return button;
+  });
+  const mic = showMicButton(); // on the right, like in the real turns
+  el.mic = null; // only a sample: the game must not think it is the real microphone
+  mic.classList.add("sample");
+  [mic, ...pictures].forEach((b) => b.addEventListener("click", popSoftSound));
+  el.choices.classList.remove("locked");
+  await wait(300); // the buttons pop in first
+  await pipFlyToButton(mic, 1300);
+  mic.classList.add("tap-me");
+  const talking = say("pip", text);
+  if (pictures.length) {
+    await Promise.race([talking, wait(hopAt * 1000)]);
+    mic.classList.remove("tap-me");
+    pictures.forEach((b) => b.classList.add("tap-me"));
+    await pipFlyToButton(pictures[pictures.length - 1], 600);
+  }
+  await talking;
+  await wait(700); // a moment to look at the pictures
+  el.choices.classList.add("locked");
+  clearChoices();
+  await pipFlyHome();
+  await wait((line.pauseAfterSeconds ?? 1) * 1000);
+}
+
+// Pip flies to the edge of the scene, right above a button, and sits there.
+async function pipFlyToButton(button, ms) {
+  const pip = el.pip, scene = el.scene.getBoundingClientRect(), box = button.getBoundingClientRect(), size = 0.7;
+  const from = pipPerch || { dx: 0, dy: 0, size: 1 };
+  const dx = box.left + box.width / 2 - scene.left - (pip.offsetLeft + pip.offsetWidth / 2);
+  const dy = scene.height - pip.offsetHeight * size * 0.47 - (pip.offsetTop + pip.offsetHeight / 2);
+  pipPerch = { dx, dy, size };
+  await pip.animate(
+    [
+      { translate: `${from.dx}px ${from.dy}px`, scale: `${from.size}`, rotate: "0deg" },
+      { translate: `${(from.dx + dx) / 2}px ${(from.dy + dy) / 2 - 40}px`, scale: `${(from.size + size) / 2}`, rotate: "8deg", offset: 0.5 },
+      { translate: `${dx}px ${dy}px`, scale: `${size}`, rotate: "0deg" },
+    ],
+    { duration: ms * SPEED, easing: "ease-in-out" }
+  ).finished;
+  pip.style.translate = `${dx}px ${dy}px`; // stay there
+  pip.style.scale = `${size}`;
+  popSoftSound();
 }
 
 async function playIntro() {
@@ -3039,7 +3131,8 @@ async function playWhereRound() {
     } else {
       const help = round[where]; // the lines for "in" or "on"
       await say("pip", fill(round.here));
-      await askStep({
+      if (sayTogether()) await sayItTogether({ sayWithMe: help.sayWithMe, answer: { text: help.answer, picture: where } });
+      else await askStep({
         lines: [{ who: "pip", text: help.sayWithMe }],
         answer: { text: help.answer, picture: where },
         listenFor: help.listenFor,
