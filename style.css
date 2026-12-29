@@ -740,3 +740,84 @@ body {
 /* "Where is everybody?": the animal Pip is talking about comes to the front, glows and bobs */
 .peeker.found, .sitter.found { z-index: 200 !important; animation: talk-bob 0.7s ease-in-out infinite; filter: drop-shadow(0 0 6px #fff3c4) drop-shadow(0 0 14px #ffb52e); }
 .choice.say-it:has(.picture) { flex-basis: min(60vw, 460px); }
+
+/* ---------- THE NEW LOOK: painted 3D pictures (see "THE NEW LOOK" in game.js) ---------- */
+svg.painted { overflow: visible; }
+.woods { position: absolute; inset: 0; background: url(art/bg.webp) 50% 100% / cover; }
+.woods-night { background-image: url(art/bg-night.webp); opacity: 0; transition: opacity 4s ease; }
+.night .woods-night { opacity: 1; }
+#night { background: none; }
+#moon, #night .star { display: none; }                 /* the moon and stars are painted behind the trees */
+#mitten-area, .drift, #pip { transition: transform 0.8s ease, filter 4s ease; }
+.night #mitten-area, .night #pip { filter: brightness(0.62) saturate(0.85); }
+.night.firelight #mitten-area { filter: brightness(0.88) saturate(1); }
+#perch img { position: absolute; left: 0; top: 0; width: 100%; display: block; }
+.by-night { opacity: 0; transition: opacity 4s ease; }
+.night .by-night { opacity: 1; }
+.drift { filter: brightness(1) sepia(0) hue-rotate(0deg) saturate(1); }
+.night .drift { filter: brightness(0.5) sepia(0.5) hue-rotate(185deg) saturate(1.5); }
+.night #mitten-area .drift { filter: brightness(0.72) sepia(0.5) hue-rotate(185deg) saturate(1.3); }
+
+/* Eyes: the closed-eye picture is underneath, so a blink just hides the open eyes for a moment. */
+.eye { animation: blink-painted 4.5s infinite; }
+@keyframes blink-painted { 0%, 95% { opacity: 1; } 95.5%, 98.5% { opacity: 0; } 99%, 100% { opacity: 1; } }
+.sleeping .eye { animation: none; transform: none; opacity: 0; }
+.nose { transform-box: view-box; }
+.nose { animation: sniff-painted 3s infinite; }
+@keyframes sniff-painted { 0%, 80%, 90%, 100% { transform: translateY(0); } 85%, 95% { transform: translateY(-2px); } }
+.sleeping .nose { animation: none; }
+
+/* Soft shadows and little snow banks, so everything sits IN the snow */
+.drift { position: absolute; pointer-events: none; }
+#mitten-area .drift { left: 2%; width: 128%; bottom: -1%; z-index: 6; }
+#mitten-area::before { content: ""; position: absolute; left: 6%; right: -14%; bottom: 5%; height: 20%; background: radial-gradient(closest-side, rgba(60, 78, 125, 0.75), rgba(60, 78, 125, 0)); }
+#inside-animals { overflow: visible; }                  /* game.js cuts it to the shape of the opening */
+#inside-bodies { position: absolute; left: 80.6%; top: 26.25%; width: 50%; height: 57.5%; z-index: 2; pointer-events: none; }
+.body-inside { position: absolute; transition: left 0.8s ease, top 0.8s ease, width 0.8s ease; }
+.body-inside svg { display: block; width: 100%; }
+.body-inside.hedgehog svg { transform: scaleX(-1); }
+
+/* Walking: a little waddle, and the feet take turns */
+.walking svg { animation: waddle 0.76s ease-in-out infinite; transform-origin: 50% 97%; }
+@keyframes waddle { 0%, 100% { transform: rotate(-3.5deg); } 25%, 75% { transform: translateY(-2%) rotate(0deg); } 50% { transform: rotate(3.5deg); } }
+#visitor.out::before, .walking::before { content: ""; position: absolute; left: 2%; right: -12%; bottom: -3%; height: 16%; background: radial-gradient(closest-side, rgba(60, 78, 125, 0.6), rgba(60, 78, 125, 0)); }
+.walking svg { position: relative; display: block; }
+.walking .foot-a { animation: step-a 0.76s ease-in-out infinite; }
+.walking .foot-b { animation: step-a 0.76s ease-in-out -0.38s infinite; }
+@keyframes step-a { 0%, 50%, 100% { transform: translate(0, 0); } 25% { transform: translate(-7px, -13px); } }
+.flyer.hopping .foot-a, .flyer.hopping .foot-b { transform-box: view-box; animation: none; }
+
+/* Flying: Owl's wings go up and down from his shoulders */
+.wing-a { transform-origin: 50px 90px; }
+.wing-b { transform-origin: 150px 90px; }
+.flying .wing-a { animation: flap-a 0.3s ease-in-out infinite alternate; }
+.flying .wing-b { animation: flap-b 0.3s ease-in-out infinite alternate; }
+@keyframes flap-a { from { transform: rotate(25deg); } to { transform: rotate(125deg); } }
+@keyframes flap-b { from { transform: rotate(-25deg); } to { transform: rotate(-125deg); } }
+.dive-box { overflow: visible; }
+.sitter::before { content: ""; position: absolute; left: 8%; right: 8%; bottom: -3%; height: 15%; background: radial-gradient(closest-side, rgba(70, 10, 14, 0.6), rgba(70, 10, 14, 0)); }
+#visitor.out::before { content: ""; position: absolute; left: 2%; right: -12%; bottom: -3%; height: 16%; background: radial-gradient(closest-side, rgba(60, 78, 125, 0.6), rgba(60, 78, 125, 0)); }
+#visitor svg, .sitter svg { position: relative; display: block; }
+#big-tree::before { content: ""; position: absolute; left: -12%; right: -45%; bottom: -3%; height: 9%; background: radial-gradient(closest-side, rgba(74, 96, 145, 0.55), rgba(74, 96, 145, 0)); }
+#big-tree svg { position: relative; }
+#tree-drift { right: calc(13% - min(26vw, 36vh) * 0.10); width: calc(min(26vw, 36vh) * 1.18); bottom: calc(4% - min(26vw, 36vh) * 0.085); z-index: 7; }
+#big-tree .tier { transform-box: view-box; }
+#big-tree .tier-bottom { transform-origin: 100px 215px; }
+#big-tree .tier-middle { transform-origin: 100px 115px; }
+#big-tree .tier-top { transform-origin: 100px 40px; }
+
+/* Pip's snowy branch */
+#perch { position: absolute; aspect-ratio: 2; left: calc(3% - min(15vw, 20vh) * 0.42); top: calc(4% + min(15vw, 20vh) * 0.565); width: calc(min(15vw, 20vh) * 1.75); z-index: 4; }
+#pip .look-mid, #pip .look-front, #pip.face-mid .look-side, #pip.face-front .look-side { display: none; }
+#pip.face-mid .look-mid, #pip.face-front .look-front { display: inline; }
+.painted .beak { opacity: 0; }
+#pip.beak-open .beak { opacity: 1; }
+#pip .pip-head { transition: transform 0.3s ease; }
+#pip.pip-looking-down .pip-head, #pip.pip-looking-down.pip-talking .pip-head { animation: none; transform: rotate(24deg); }
+#pip { animation: none; }                               /* she sits on her branch instead of floating */
+#pip svg { animation: breathe 3s ease-in-out infinite; transform-origin: 50% 97%; display: block; }
+@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(0.99, 1.02); } }
+#campfire::before { content: ""; position: absolute; left: -10%; right: -10%; bottom: -2%; height: 30%; background: radial-gradient(closest-side, rgba(20, 24, 50, 0.6), rgba(20, 24, 50, 0)); }
+#campfire svg { position: relative; }
+
+@media (prefers-reduced-motion: reduce) { .eye, .nose, #pip svg { animation: none !important; } }

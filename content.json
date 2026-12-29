@@ -474,7 +474,7 @@
     "intro": "Where is everybody?",
     "question": "Where's {name}?",
     "askAgain": "IN the mitten, or ON the mitten?",
-    "right": "Yes!",
+    "right": ["Yes!", "Great job!", "Nice!", "Nice! Great job!"],
     "here": "Here's {name},",
     "in": { "sayWithMe": "IN the mitten. Say it with me: IN the mitten!", "answer": "In the mitten!", "listenFor": ["in", "inside", "into", "mitten"] },
     "on": { "sayWithMe": "ON the mitten. Say it with me: ON the mitten!", "answer": "On the mitten!", "listenFor": ["on", "on top", "mitten"] },

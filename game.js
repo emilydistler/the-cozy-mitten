@@ -347,6 +347,130 @@ const ART = {
     </svg>`,
 };
 
+
+/* ---------- THE NEW LOOK: painted 3D pictures (in the art folder) replace the drawings above ---------- */
+ART.bear = () => `<svg viewBox="0 0 200 200" class="painted" data-gap="0.097" aria-label="bear"><image href="art/bear.webp" x="-12" y="-12" width="224" height="224"/><image class="foot-a" href="art/bear-foot-a.webp" x="-12" y="-12" width="224" height="224"/><image class="foot-b" href="art/bear-foot-b.webp" x="-12" y="-12" width="224" height="224"/><image class="eye" href="art/bear-eyes.webp" x="-12" y="-12" width="224" height="224"/><image class="nose" href="art/bear-nose.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+ART.rabbit = () => `<svg viewBox="0 0 200 200" class="painted" data-gap="0.199" aria-label="rabbit"><image class="front-ear" href="art/rabbit-ear.webp" x="-12" y="-12" width="224" height="224"/><image href="art/rabbit.webp" x="-12" y="-12" width="224" height="224"/><image class="foot-a" href="art/rabbit-foot-a.webp" x="-12" y="-12" width="224" height="224"/><image class="foot-b" href="art/rabbit-foot-b.webp" x="-12" y="-12" width="224" height="224"/><image class="eye" href="art/rabbit-eyes.webp" x="-12" y="-12" width="224" height="224"/><image class="nose" href="art/rabbit-nose.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+ART.hedgehog = () => `<svg viewBox="0 0 200 200" class="painted" data-gap="0.058" aria-label="hedgehog"><image href="art/hedgehog.webp" x="-12" y="-12" width="224" height="224"/><image class="foot-a" href="art/hedgehog-foot-a.webp" x="-12" y="-12" width="224" height="224"/><image class="foot-b" href="art/hedgehog-foot-b.webp" x="-12" y="-12" width="224" height="224"/><image class="eye" href="art/hedgehog-eyes.webp" x="-12" y="-12" width="224" height="224"/><image class="nose" href="art/hedgehog-nose.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+ART.owl = () => `<svg viewBox="0 0 200 200" class="painted" data-gap="0.167" aria-label="owl"><image href="art/owl.webp" x="-12" y="-12" width="224" height="224"/><image class="wing-a" href="art/owl-wing-a.webp" x="-12" y="-12" width="224" height="224"/><image class="wing-b" href="art/owl-wing-b.webp" x="-12" y="-12" width="224" height="224"/><image class="eye" href="art/owl-eyes.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+ART.mouse = () => `<svg viewBox="0 0 200 200" class="painted" data-gap="0.129" aria-label="mouse"><image href="art/mouse.webp" x="-12" y="-12" width="224" height="224"/><image class="foot-a" href="art/mouse-foot-a.webp" x="-12" y="-12" width="224" height="224"/><image class="foot-b" href="art/mouse-foot-b.webp" x="-12" y="-12" width="224" height="224"/><image class="eye" href="art/mouse-eyes.webp" x="-12" y="-12" width="224" height="224"/><image class="nose" href="art/mouse-nose.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+ART.pip = () => `<svg viewBox="0 0 200 200" class="painted" data-gap="0.361" aria-label="Pip the sparrow"><image href="art/pip-body.webp" x="-12" y="-12" width="224" height="224"/><g class="pip-head"><g class="look look-side"><image href="art/pip.webp" x="-12" y="-12" width="224" height="224"/><image class="eye" href="art/pip-eyes.webp" x="-12" y="-12" width="224" height="224"/><image class="beak" href="art/pip-beak.webp" x="-12" y="-12" width="224" height="224"/></g><g class="look look-mid" transform="translate(3 -5)"><image href="art/pip-mid.webp" x="-12" y="-12" width="224" height="224"/></g><g class="look look-front" transform="translate(3 -5)"><image href="art/pip-front.webp" x="-12" y="-12" width="224" height="224"/><image class="eye" href="art/pip-front-eyes.webp" x="-12" y="-12" width="224" height="224"/><image class="beak" href="art/pip-front-beak.webp" x="-12" y="-12" width="224" height="224"/></g></g><image class="pip-wing" href="art/pip-wing.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+ART.mitten = () => `<svg viewBox="0 0 340 240" class="painted" aria-label="red mitten"><image href="art/mitten.webp" x="0" y="0" width="340" height="240"/></svg>`;
+ART.bigTree = () => `<svg viewBox="0 0 200 400" class="painted" preserveAspectRatio="xMidYMax meet"><rect class="trunk" x="82" y="318" width="36" height="82" fill="none"/><image class="by-day" href="art/tree-trunk.webp" x="0" y="0" width="200" height="400"/><image class="by-night" href="art/tree-trunk-night.webp" x="0" y="0" width="200" height="400"/><g class="tier tier-bottom"><image class="by-day" href="art/tree-bottom.webp" x="0" y="0" width="200" height="400"/><image class="by-night" href="art/tree-bottom-night.webp" x="0" y="0" width="200" height="400"/></g><g class="tier tier-middle"><image class="by-day" href="art/tree-middle.webp" x="0" y="0" width="200" height="400"/><image class="by-night" href="art/tree-middle-night.webp" x="0" y="0" width="200" height="400"/></g><g class="tier tier-top"><image class="by-day" href="art/tree-top.webp" x="0" y="0" width="200" height="400"/><image class="by-night" href="art/tree-top-night.webp" x="0" y="0" width="200" height="400"/></g></svg>`;
+ART.backdrop = () => `<div class="woods"></div><div class="woods woods-night"></div>`;
+ART.campfire = () => `<svg viewBox="0 0 200 200" class="painted" aria-label="campfire"><defs><radialGradient id="fl1" cx=".5" cy=".85" r=".85"><stop offset="0" stop-color="#ffd35a"/><stop offset=".45" stop-color="#ff9a2e"/><stop offset="1" stop-color="#e8481c"/></radialGradient><radialGradient id="fl2" cx=".5" cy=".85" r=".8"><stop offset="0" stop-color="#fff6c8"/><stop offset=".6" stop-color="#ffd257"/><stop offset="1" stop-color="#ffab33"/></radialGradient><filter id="fsoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter></defs><image href="art/campfire.webp" x="0" y="0" width="200" height="200"/><g filter="url(#fsoft)"><path class="flame flame-1" d="M98 34 C104 62 138 82 134 122 C131 150 114 160 100 160 C84 160 68 148 67 122 C66 100 82 96 82 72 C90 78 96 60 98 34 Z" fill="url(#fl1)"/><path class="flame flame-2" d="M103 76 C106 98 124 106 121 132 C119 150 110 157 100 157 C88 157 79 148 80 130 C81 114 92 112 92 96 C98 100 102 90 103 76 Z" fill="url(#fl2)"/><path class="flame flame-3" d="M100 112 C104 124 111 130 109 142 C107 151 104 154 100 154 C95 154 91 150 91 142 C91 132 98 126 100 112 Z" fill="#fffbe6"/></g></svg>`;
+
+// Animals IN the mitten: the head peeks out, and the rest is dim, deep inside.
+const HEAD_ART = {};
+const INSIDE_ART = {};
+HEAD_ART.bear = () => `<svg viewBox="0 0 200 200" class="painted" data-gap="0.097" aria-label="bear"><image href="art/bear-head.webp" x="-12" y="-12" width="224" height="224"/><image class="eye" href="art/bear-eyes.webp" x="-12" y="-12" width="224" height="224"/><image class="nose" href="art/bear-nose.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+INSIDE_ART.bear = () => `<svg viewBox="0 0 200 200" class="painted" data-gap="0.097" aria-label="bear"><image href="art/bear-in.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+HEAD_ART.rabbit = () => `<svg viewBox="0 0 200 200" class="painted" data-gap="0.199" aria-label="rabbit"><image class="front-ear" href="art/rabbit-ear.webp" x="-12" y="-12" width="224" height="224"/><image href="art/rabbit-head.webp" x="-12" y="-12" width="224" height="224"/><image class="eye" href="art/rabbit-eyes.webp" x="-12" y="-12" width="224" height="224"/><image class="nose" href="art/rabbit-nose.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+INSIDE_ART.rabbit = () => `<svg viewBox="0 0 200 200" class="painted" data-gap="0.199" aria-label="rabbit"><image href="art/rabbit-in.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+HEAD_ART.hedgehog = () => `<svg viewBox="0 0 200 200" class="painted" data-gap="0.058" aria-label="hedgehog"><image href="art/hedgehog-head.webp" x="-12" y="-12" width="224" height="224"/><image class="eye" href="art/hedgehog-eyes.webp" x="-12" y="-12" width="224" height="224"/><image class="nose" href="art/hedgehog-nose.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+INSIDE_ART.hedgehog = () => `<svg viewBox="0 0 200 200" class="painted" data-gap="0.058" aria-label="hedgehog"><image href="art/hedgehog-in.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+HEAD_ART.owl = () => `<svg viewBox="0 0 200 200" class="painted" data-gap="0.167" aria-label="owl"><image href="art/owl-head.webp" x="-12" y="-12" width="224" height="224"/><image class="eye" href="art/owl-eyes.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+INSIDE_ART.owl = () => `<svg viewBox="0 0 200 200" class="painted" data-gap="0.167" aria-label="owl"><image href="art/owl-in.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+HEAD_ART.mouse = () => `<svg viewBox="0 0 200 200" class="painted" data-gap="0.129" aria-label="mouse"><image href="art/mouse-head.webp" x="-12" y="-12" width="224" height="224"/><image class="eye" href="art/mouse-eyes.webp" x="-12" y="-12" width="224" height="224"/><image class="nose" href="art/mouse-nose.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+INSIDE_ART.mouse = () => `<svg viewBox="0 0 200 200" class="painted" data-gap="0.129" aria-label="mouse"><image href="art/mouse-in.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+
+// Get every picture ready while the start screen shows, so nobody appears late.
+const PICTURES = ["bear", "bear-eyes", "bear-foot-a", "bear-foot-b", "bear-head", "bear-in", "bear-nose", "bg", "bg-night", "campfire", "drift", "hedgehog", "hedgehog-eyes", "hedgehog-foot-a", "hedgehog-foot-b", "hedgehog-head", "hedgehog-in", "hedgehog-nose", "mitten", "mouse", "mouse-eyes", "mouse-foot-a", "mouse-foot-b", "mouse-head", "mouse-in", "mouse-nose", "owl", "owl-eyes", "owl-head", "owl-in", "owl-wing-a", "owl-wing-b", "perch", "perch-night", "pip", "pip-beak", "pip-body", "pip-eyes", "pip-front", "pip-front-beak", "pip-front-eyes", "pip-mid", "pip-wing", "rabbit", "rabbit-ear", "rabbit-eyes", "rabbit-foot-a", "rabbit-foot-b", "rabbit-head", "rabbit-in", "rabbit-nose", "tree-bottom", "tree-bottom-night", "tree-middle", "tree-middle-night", "tree-top", "tree-top-night", "tree-trunk", "tree-trunk-night"];
+const picturesReady = Promise.all(PICTURES.map((name) => new Promise((done) => {
+  const picture = new Image();
+  picture.onload = picture.onerror = done;
+  picture.src = `art/${name}.webp`;
+  (window.keepPictures ||= []).push(picture);
+})));
+
+// How the heads fit in the mitten's opening. Units: 1 = the mitten box's width when --grow is 1.
+const HEADS = {
+  rabbit:   { x: 0.50, y: 0.51, r: 0.215, wide: 0.55 },
+  hedgehog: { x: 0.66, y: 0.69, r: 0.25,  wide: 0.92 },
+  owl:      { x: 0.50, y: 0.45, r: 0.27,  wide: 0.84 },
+  bear:     { x: 0.50, y: 0.47, r: 0.27,  wide: 0.84 },
+  mouse:    { x: 0.50, y: 0.50, r: 0.33,  wide: 0.75 },
+  other:    { x: 0.50, y: 0.50, r: 0.25,  wide: 0.70 },
+};
+const OPENING = { x: 257, y: 132, rx: 35, ry: 59 }; // in the mitten drawing's units (340 across)
+
+function packHeads(names, smallest) {
+  const heads = names.map((name) => { const s = ANIMAL_SIZES[name] || ANIMAL_SIZES.other, h = HEADS[name] || HEADS.other; return { name, r: h.r * s.size }; });
+  // Big ones go at the back and higher up, little ones in front and lower down.
+  // Rabbit goes near the top so her ears cover nobody, except with Bear: then she sits low, in front of him.
+  const rank = (h) => (h.name === "rabbit" ? (names.includes("bear") ? 0.05 : 1) : h.r);
+  const order = heads.slice().sort((a, b) => rank(b) - rank(a));
+  const ear = 0.108; // how far Rabbit's ears are above her face
+  let best = null;
+  for (let grow = smallest; grow < 3; grow += 0.04) {
+    const rx = (OPENING.rx / 340) * grow, ry = (OPENING.ry / 340) * grow;
+    order.forEach((h, i) => { const t = order.length === 1 ? 0.5 : i / (order.length - 1); h.y = (t - 0.5) * 1.3 * ry; h.x = (i % 2 ? 1 : -1) * 0.3 * rx * (order.length > 1) + 0.2 * h.r; });
+    const keepIn = (h) => {
+      const low = -ry + 0.75 * h.r, high = ry - 0.9 * h.r;
+      let bad = Math.max(0, low - high); h.y = low > high ? (low + high) / 2 : Math.min(high, Math.max(low, h.y));
+      const half = rx * Math.sqrt(Math.max(0, 1 - Math.pow(Math.min(1, Math.abs(h.y) / ry), 2)));
+      const left = -half + 0.8 * h.r, right = half - 0.45 * h.r;
+      bad += Math.max(0, left - right); h.x = left > right ? (left + right) / 2 : Math.min(right, Math.max(left, h.x));
+      return bad;
+    };
+    let bad = 0;
+    for (let turn = 0; turn < 160; turn++) {
+      bad = 0;
+      for (let i = 0; i < order.length; i++) for (let j = i + 1; j < order.length; j++) {
+        const a = order[i], b = order[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.001, need = 0.88 * (a.r + b.r) - d;
+        if (need > 0) { bad += need; const share = b.r / (a.r + b.r); a.x -= (dx / d) * need * share * 0.6; a.y -= (dy / d) * need * share * 0.6; b.x += (dx / d) * need * (1 - share) * 0.6; b.y += (dy / d) * need * (1 - share) * 0.6; }
+      }
+      const rabbit = order.find((h) => h.name === "rabbit");
+      if (rabbit) for (const h of order) {
+        if (h === rabbit || h.name === "bear") continue;
+        const dx = h.x - rabbit.x, dy = h.y - (rabbit.y - ear), d = Math.hypot(dx, dy) || 0.001, need = 0.85 * h.r + 0.045 - d;
+        if (need > 0) { bad += need; h.x += (dx / d) * need * 0.4; h.y += (dy / d) * need * 0.4; rabbit.x -= (dx / d) * need * 0.4; rabbit.y -= (dy / d) * need * 0.4; }
+      }
+      for (const h of order) bad += keepIn(h);
+    }
+    best = { grow, heads };
+    if (bad < 0.012) break;
+  }
+  return best;
+}
+
+// The shape of the opening, for cutting pictures. (Mitten-drawing units; the peeking box starts at 274, 63.)
+//   "heads": the front edge of the cuff hides what is behind it; heads may stick out to the right and the top
+//   "dive": the same, but nothing shows above the cuff on the left (for an animal on its way in)
+//   "inside": only what is inside the opening shows (used for the bodies)
+function openingPoints(kind) {
+  const at = (deg, more = 0) => [OPENING.x + (OPENING.rx + more) * Math.cos((deg * Math.PI) / 180), OPENING.y - (OPENING.ry + more) * Math.sin((deg * Math.PI) / 180)];
+  const points = [];
+  if (kind === "inside") { for (let d = 0; d < 360; d += 12) points.push(at(d)); return points; }
+  if (kind === "dive") points.push([at(125)[0], -900]);
+  else points.push([-900, -900], [-900, 93], [190, 93], [204, 84], [213, 74], [222, 68], [230, 67], [235, 72], [237, 79]); // ears may show above the cuff
+  for (let d = 125; d <= 275; d += 10) points.push(at(d));
+  points.push([272, 198], [288, 207], [302, 213], [2500, 213], [2500, -900]);
+  return points;
+}
+function openingShape(kind, unitX, unitY = unitX, moveY = 0, px = "px") {
+  return `polygon(${openingPoints(kind).map(([x, y]) => `${((x - 274) * unitX).toFixed(2)}${px} ${((y - 63) * unitY + moveY).toFixed(2)}${px}`).join(", ")})`;
+}
+
+// Bodies live in their own box behind the heads. This keeps them matched up.
+let insideBodies = null;
+function matchBodies() {
+  if (!insideBodies) return;
+  const heads = [...el.inside.children];
+  for (const body of [...insideBodies.children]) if (!heads.includes(body.head)) body.remove();
+  for (const head of heads) {
+    let body = [...insideBodies.children].find((one) => one.head === head);
+    if (!body) {
+      body = document.createElement("div");
+      body.head = head;
+      body.className = "body-inside " + head.dataset.art;
+      body.innerHTML = (INSIDE_ART[head.dataset.art] || (() => ""))();
+      insideBodies.appendChild(body);
+    }
+    for (const what of ["width", "left", "top", "zIndex", "visibility"]) body.style[what] = head.style[what];
+  }
+}
+
 // The bear's eyes and mouth: normal, winding up to sneeze, or the big puckered CHOO!
 function bearFace(face) {
   if (face === "windup") {
@@ -394,12 +518,22 @@ function inOnPicture(kind) {
   const animalAt = (x, y, size) =>
     name ? ART[name]().replace("<svg ", `<svg x="${x}" y="${y}" width="${size}" height="${size}" `)
          : `<circle cx="${x + size / 2}" cy="${y + size / 2}" r="${size / 4}" fill="#f2c14e"/>`;
+  // The head fills the opening nicely, whoever it is.
+  const peekAt = (arts) => {
+    if (!name || !arts[name]) return animalAt(222, 72, 120);
+    const h = HEADS[name], size = Math.min(34 / h.r, 170);
+    const turned = name === "hedgehog"; // he turns around to look out
+    const x = 264 - h.x * size, y = 134 - h.y * size;
+    const drawing = arts[name]().replace("<svg ", `<svg x="${turned ? -x - size : x}" y="${y}" width="${size}" height="${size}" `);
+    return turned ? `<g transform="scale(-1 1)">${drawing}</g>` : drawing;
+  };
   if (kind === "in") {
     // Only the part of the animal to the right of the opening shows, so it looks like it's inside.
     const id = "peek-clip-" + pictureCount++;
     return `<svg viewBox="50 20 320 220" aria-label="in the mitten">${mitten}
-      <clipPath id="${id}"><rect x="270" y="0" width="200" height="300"/></clipPath>
-      <g clip-path="url(#${id})">${animalAt(222, 72, 120)}</g></svg>`;
+      <clipPath id="${id}"><polygon points="${openingPoints("heads").join(" ")}"/></clipPath>
+      <clipPath id="${id}-in"><polygon points="${openingPoints("inside").join(" ")}"/></clipPath>
+      <g clip-path="url(#${id}-in)">${peekAt(INSIDE_ART)}</g><g clip-path="url(#${id})">${peekAt(HEAD_ART)}</g></svg>`;
   }
   return `<svg viewBox="40 -45 300 265" aria-label="on the mitten">${mitten}${animalAt(92, -42, 150)}</svg>`;
 }
@@ -1069,6 +1203,48 @@ function speakPart(spoken, pitch, stressed, folder = "pip") {
    4. SHOWING THINGS ON SCREEN
    --------------------------------------------------------- */
 
+// ---------- Pip's face ----------
+// When she opens (1) and closes (0) her beak in each recording, 70 thousandths of a second at a time.
+// A new recording that is not in this list still works: her beak just opens and closes steadily.
+const PIP_BEAK = {"bear-is-cold-brrrr": "0110111010011100000111011100000110110011011100000", "bear-is-in-the-mitten": "00111010011000111011000011001110000", "bear-is-on-the-mitten": "00011101001110000110111000000111000110000", "good-night-animals-can-you-say-good-night": "001101110001110000000000000000001101001110000011010110000", "good-night": "011010011000000", "great-job": "0011100110000000", "he-looks-like-a-porcupine-its-hedgehog": "001101100011010110101100110000000001100110011100000", "hedgehog-is-cold-brrrr": "00110011000011100100000111011011010000", "hedgehog-is-in-the-mitten": "001001110000111000000111011000011100110000", "hedgehog-is-on-the-mitten": "011001110011100000000111010000011100110000", "heres-bear": "001110001110100000", "heres-hedgehog": "011100110011100000", "heres-mouse": "0111001100110000000", "heres-owl": "0011100110111000", "heres-rabbit": "001110001100111000", "hi-im-pip": "0011011100111001100000", "i-hear-something": "01100000110001100100111000", "in-the-mitten-or-on-the-mitten": "001100110111001100000000011100011100010000011100110000", "in-the-mitten-say-it-with-me-in-the-mitten": "01110011000111001110000000001110110110100000011101100000111000101000", "in-the-mitten": "0011101011001110001110000", "its-bear": "01100001000111000000", "its-cold-in-the-forest-today": "01100100011010010011100011100000", "its-hedgehog": "011100000110011101000", "its-mouse": "0011001100001100000000", "its-owl": "0111000001100111010000", "its-rabbit": "011001110101100000", "lets-put-bear-in-the-mitten": "01100011000001110011100000001110110000101001101000", "lets-put-hedgehog-in-the-mitten": "0110001100001100111000000001110010000011100111000", "lets-put-mouse-in-the-mitten": "000110001100110110000000001110010000110100110100", "lets-put-owl-on-the-mitten": "0110001100000111001100000000110100110000111000111000", "lets-put-rabbit-in-the-mitten": "011001101110110000011001100011100011000", "lets-say-it-together": "00110011001110110000", "mouse-is-cold-brrrr": "001110100110000111011000000110100111011100000", "mouse-is-in-the-mitten": "00111010001100011010011100111010000", "mouse-is-on-the-mitten": "001110001100000110011000000111001110000", "nice-great-job": "001011100001110110011010000", "nice": "001110001110000000", "on-the-mitten-say-it-with-me-on-the-mitten": "0110110100111000111000000000111011001110000001110001000111000111000", "on-the-mitten": "001110001100000111001110000", "oops-somebody-lost-a-mitten": "0011000000000000100110011001010011101110000", "owl-is-in-the-mitten": "0011100011000101110000011000110000", "owl-is-on-the-mitten": "0011100011100000000111011100000011101110000", "owl-likes-to-sit-up-high": "0011100100010011000111000011100000", "rabbit-is-cold-brrrr": "0011101100001110100000011011101110101110000", "rabbit-is-in-the-mitten": "0011101011001110011001110000", "rabbit-is-on-the-mitten": "00111010011000111011000111001110000", "say-it-with-me-its-bear": "000011101101110000000000011100000000000001011100110000", "say-it-with-me-its-hedgehog": "0000111011001110000000001100000000000011000110000", "say-it-with-me-its-mouse": "00001110100110011100000000000011100000000000111011100000000", "say-it-with-me-its-owl": "00011101001100000000001100000000000001110010000", "say-it-with-me-its-rabbit": "0001110110111000000000011000000011100110000000", "she-looks-like-a-rat-its-mouse": "00001101100110010100110000000000110111011100000000", "should-he-go-in-the-mitten-or-on-the-mitten": "0001010011000100110000011100110000000000001100000111001100000111001110", "should-she-go-in-the-mitten-or-on-the-mitten": "00011001101110001101100001110011100000000111001000000011000110000111000110000", "where-is-everybody": "00110011011001010010011000", "wheres-bear": "0011100110011000", "wheres-hedgehog": "0011010011001110000", "wheres-mouse": "00111010000110111000000", "wheres-owl": "011100011001100100", "wheres-rabbit": "011100011001100000", "who-is-it": "001110011011000000", "yes-a-bird-its-owl": "011101110000001101011100000000000000110001011100011000", "yes-a-bunny-its-rabbit": "01110100000110011101100000000000110000110111011000000", "yes-buho-its-owl": "000001110100000000001100110100000000000000001100001100011100000", "yes-conejo-its-rabbit": "00111011000000001110110110000000001100110011000000", "yes-erizo-its-hedgehog": "00111011000000111010111000000001100110011010000", "yes-like-a-teddy-bear-its-bear": "00110111000001101100111010110000000001100100110000000", "yes-oso-its-bear": "00111011100000011100111000000000000111000000001110111010000", "yes-raton-its-mouse": "0011101110000011001110111000000000000111001110111000000000", "yes": "01001101110000000000", "you-found-everybody": "011011001110110000110111001110000"};
+let pipWatchesMitten = false; // true while she tells us about the lost mitten
+let pipFace = "side", pipTurn = null, pipTurnBack = null, pipBeak = null;
+// Turn her head: "front" = to the child, "side" = to the snow, "mitten" = down at the mitten.
+function pipLook(where) {
+  clearTimeout(pipTurnBack);
+  el.pip.classList.toggle("pip-looking-down", where === "mitten");
+  const face = where === "front" ? "front" : "side";
+  if (face === pipFace) return;
+  pipFace = face;
+  clearTimeout(pipTurn);
+  el.pip.classList.remove("face-front");
+  el.pip.classList.add("face-mid"); // halfway, for a moment
+  pipTurn = setTimeout(() => {
+    el.pip.classList.remove("face-mid");
+    el.pip.classList.toggle("face-front", face === "front");
+  }, 110);
+}
+// She keeps looking at the child between lines and while she listens, then looks back at the snow.
+function pipLookAwaySoon() {
+  clearTimeout(pipTurnBack);
+  pipTurnBack = setTimeout(() => (el.pip.classList.contains("ear") ? pipLookAwaySoon() : pipLook("side")), 1500);
+}
+function startBeak(text) {
+  stopBeak();
+  const name = fileNameFor(text), beats = PIP_BEAK[name], began = performance.now();
+  pipBeak = setInterval(() => {
+    const recorded = beats && soundOn && SPEED >= 1 && content.settings.useRecordings !== false && !missingFiles.has(`audio/pip/${name}.mp3`);
+    const open = recorded
+      ? !voicePlayer.paused && beats[Math.floor(voicePlayer.currentTime / 0.07)] === "1"
+      : Math.floor((performance.now() - began) / 130) % 2 === 1;
+    el.pip.classList.toggle("beak-open", open);
+  }, 35);
+}
+function stopBeak() {
+  clearInterval(pipBeak);
+  el.pip.classList.remove("beak-open");
+}
+
 // Show a speech bubble and say the line out loud.
 // who is "pip" or "animal".
 async function say(who, text, animal = currentAnimal) {
@@ -1090,12 +1266,16 @@ async function say(who, text, animal = currentAnimal) {
     el.pip.classList.remove("pip-talking");
     void el.pip.offsetWidth; // restart the flaps for each new line
     el.pip.classList.add("pip-talking");
-  }
+    pipLook(pipWatchesMitten ? "mitten" : "front");
+    startBeak(text);
+  } else pipLook("side"); // she looks over at the animal who talks
   const isAnimal = who === "animal" && animal;
   const pitch = isAnimal ? animal.voicePitch || 1 : content.settings.pipVoicePitch || 1.1;
   const folder = isAnimal ? animal.name.toLowerCase() : "pip";
   await speak(text, pitch, folder);
   el.pip.classList.remove("pip-talking");
+  stopBeak();
+  if (who === "pip" && !pipWatchesMitten) pipLookAwaySoon();
   isSpeaking = false;
   openBoost(true);
 }
@@ -1276,38 +1456,35 @@ const PEEK_BOX_HEIGHT = 0.406;
 // animal sits. Animals IN the mitten pile up from the bottom. Gives back the size.
 function layoutMitten() {
   const peekers = [...el.inside.children];
-  // The mitten must be tall enough that the top of every animal's head fits in the opening.
-  // It also stretches a little more for each animal inside, so you can always see it grow.
+  // It stretches a little for each animal inside, and enough that every face fits in the opening.
   let grow = MITTEN_START_SIZE * Math.pow(STRETCH_PER_ANIMAL, peekers.length);
-  let pile = 0;
-  peekers.forEach((box) => {
-    const a = sizeOf(box);
-    const headTop = pile + a.band / 2 + a.face * a.size - 0.03 * a.size;
-    grow = Math.max(grow, headTop / PEEK_BOX_HEIGHT);
-    pile += a.band;
-  });
+  const names = peekers.map((box) => box.dataset.art);
+  if (peekers.length) grow = packHeads(names, grow).grow;
 
   // Animals ON the mitten sit side by side, so it also stretches until there is room for all of them.
   const sitters = [...el.onTop.children];
   // (Tiny Mouse needs no room of its own next to big Bear: she sits right in front of him.)
   const bearOnTop = sitters.find((box) => box.dataset.art === "bear");
   const inRow = sitters.filter((box) => !(bearOnTop && box.dataset.art === "mouse"));
-  const row = inRow.reduce((sum, box) => sum + sizeOf(box).size, 0);
+  const room = (box) => sizeOf(box).size * (HEADS[box.dataset.art] || HEADS.other).wide; // how wide the animal really is
+  const row = inRow.reduce((sum, box) => sum + room(box), 0);
   if (sitters.length > 1) grow = Math.max(grow, (row * SITTER_SQUEEZE) / (SITTER_ROW_WIDTH / 100));
 
-  let below = 0; // how much of the pile is underneath this animal
-  peekers.forEach((box, i) => {
-    const a = sizeOf(box);
-    const faceFromBottom = below + a.band / 2;
-    const top = PEEK_BOX_HEIGHT * grow - faceFromBottom - a.face * a.size;
-    const left = -(0.40 + (i % 2) * 0.06) * a.size; // about half the animal stays hidden inside
-    // The mitten box gets scaled up by "grow", so divide by it to keep the animals the same size.
-    box.style.width = (a.size / grow / PEEK_BOX_WIDTH) * 100 + "%";
-    box.style.top = (top / grow / PEEK_BOX_HEIGHT) * 100 + "%";
-    box.style.left = (left / grow / PEEK_BOX_WIDTH) * 100 + "%";
-    box.style.zIndex = 10 - i; // the ones at the bottom are in front
-    below += a.band;
-  });
+  if (peekers.length) {
+    const packed = packHeads(names, grow).heads;
+    peekers.forEach((box, i) => {
+      const { size } = sizeOf(box), h = HEADS[box.dataset.art] || HEADS.other, spot = packed[i];
+      // Where the picture's corner goes, so that the face lands on its spot. (274 and 63 are where the peeking box starts.)
+      const left = ((OPENING.x - 274) / 340) * grow + spot.x - h.x * size;
+      const top = ((OPENING.y - 63) / 340) * grow + spot.y - h.y * size;
+      // The mitten box gets scaled up by "grow", so divide by it to keep the animals the same size.
+      box.style.width = (size / grow / PEEK_BOX_WIDTH) * 100 + "%";
+      box.style.top = (top / grow / PEEK_BOX_HEIGHT) * 100 + "%";
+      box.style.left = (left / grow / PEEK_BOX_WIDTH) * 100 + "%";
+      box.style.zIndex = box.dataset.art === "mouse" ? 90 : 40 + Math.round(spot.y * 100); // lower ones are in front, and tiny Mouse is always in front
+    });
+  }
+  matchBodies();
 
   if (sitters.length === 1) {
     // Just one animal on top: it sits near the middle (big Bear a little higher).
@@ -1327,14 +1504,15 @@ function layoutMitten() {
     let left = SITTER_ROW_CENTER - ((row * squeeze) / grow) * 50;
     order.forEach((box) => {
       const width = (sizeOf(box).size / grow) * 100;
+      const space = (room(box) / grow) * 100 * squeeze;
       box.style.width = width + "%";
-      box.style.left = left - (width * (1 - squeeze)) / 2 + "%";
+      box.style.left = left + space / 2 - width / 2 + "%";
       // The mitten's top is round at the left end, so an animal there sits a little lower.
-      const middle = left + (width * squeeze) / 2;
+      const middle = left + space / 2;
       const lower = 10 * Math.pow(Math.max(0, 37 - middle) / 18, 2);
       box.style.bottom = SITTER_ROW_BOTTOM - lower + "%";
       box.style.zIndex = 100 - Math.round(sizeOf(box).size * 100); // bigger animals sit behind smaller ones
-      left += width * squeeze;
+      left += space;
       if (box === bearOnTop) {
         for (const mouse of sitters.filter((other) => !inRow.includes(other))) {
           const mouseWidth = (sizeOf(mouse).size / grow) * 100;
@@ -1355,8 +1533,8 @@ const BIG_SITTER_BOTTOM = 66;
 // Where one smaller animal sits when it's alone on top.
 const ONE_SITTER = { left: 34, bottom: 59 };
 // The row when two or more animals sit on top (all in % of the mitten box).
-const SITTER_ROW_CENTER = 46;
-const SITTER_ROW_WIDTH = 68;
+const SITTER_ROW_CENTER = 43;
+const SITTER_ROW_WIDTH = 54;
 const SITTER_ROW_BOTTOM = 58;
 const SITTER_SQUEEZE = 0.8; // each animal gets at least this much of its width
 
@@ -1988,7 +2166,7 @@ function makeSpot(animal, where) {
   spot.dataset.name = animal.name;
   spot.dataset.art = ANIMAL_SIZES[animal.art] ? animal.art : "other";
   spot.className = (where === "on" ? "sitter " : "peeker ") + (animal.art || "");
-  spot.innerHTML = animalArt(animal);
+  spot.innerHTML = where === "in" && HEAD_ART[animal.art] ? HEAD_ART[animal.art]() : animalArt(animal);
   addLife(spot);
   (where === "on" ? el.onTop : el.inside).appendChild(spot);
   return spot;
@@ -2026,11 +2204,36 @@ async function hop(art, from, to, groundHops) {
   return flyer;
 }
 
+// Walk across the snow: the feet step one after the other, and the animal waddles a little.
+async function walk(art, from, to) {
+  const sceneBox = el.scene.getBoundingClientRect();
+  const flyer = document.createElement("div");
+  flyer.className = "flyer walking";
+  flyer.innerHTML = art;
+  flyer.style.left = from.left - sceneBox.left + "px";
+  flyer.style.top = from.top - sceneBox.top + "px";
+  flyer.style.width = from.width + "px";
+  el.scene.appendChild(flyer);
+  const dx = to.left - from.left;
+  const dy = to.top - from.top;
+  // Everyone takes about the same time, but a longer way takes a little longer.
+  const duration = Math.min(3400, Math.max(1500, 1200 + (Math.abs(dx) / sceneBox.width) * 3600)) * SPEED;
+  footstepSound();
+  const crunching = setInterval(footstepSound, 1520 * SPEED);
+  await flyer.animate(
+    [{ transform: "translate(0px, 0px)" }, { transform: `translate(${dx}px, ${dy}px) scale(${to.width / from.width})` }],
+    { duration, easing: "cubic-bezier(0.3, 0.1, 0.7, 0.9)", fill: "forwards" }
+  ).finished;
+  clearInterval(crunching);
+  flyer.classList.remove("walking");
+  return flyer;
+}
+
 // Fly from one place to another in a high, swooping arc (for Owl), with gentle wing-beat bobs.
 async function fly(art, from, to) {
   const sceneBox = el.scene.getBoundingClientRect();
   const flyer = document.createElement("div");
-  flyer.className = "flyer";
+  flyer.className = "flyer flying"; // (the wings flap: see "flying" in style.css)
   flyer.innerHTML = art;
   flyer.style.left = from.left - sceneBox.left + "px";
   flyer.style.top = from.top - sceneBox.top + "px";
@@ -2057,6 +2260,7 @@ async function fly(art, from, to) {
 // How much empty space is on the left of an animal's picture (0.1 = a tenth of its width).
 function emptySpaceOnLeft(box) {
   const svg = box.querySelector("svg");
+  if (svg && svg.dataset.gap) return Number(svg.dataset.gap); // the painted pictures know their own empty space
   try {
     const drawing = svg.getBBox();
     const picture = svg.viewBox.baseVal;
@@ -2066,11 +2270,18 @@ function emptySpaceOnLeft(box) {
   }
 }
 
+// Where a point of the mitten drawing is on the screen.
+function mittenPoint(x, y) {
+  const box = el.inside.getBoundingClientRect();
+  return { x: box.left + ((x - 274) / 170) * box.width, y: box.top + ((y - 63) / 138) * box.height };
+}
+
 async function hopTo(fromBox, animal, where) {
   const from = fromBox.getBoundingClientRect();
   const art = animalArt(animal);
   const realSize = (ANIMAL_SIZES[animal.art] || ANIMAL_SIZES.other).size * el.mittenArea.offsetWidth;
   fromBox.style.visibility = "hidden";
+  matchBodies();
 
   if (where === "on") {
     // Hop, hop, hop... and up onto the top of the mitten. (Owl flies instead.)
@@ -2085,7 +2296,16 @@ async function hopTo(fromBox, animal, where) {
       layoutMitten();
     }
     const to = spot.getBoundingClientRect();
-    const flyer = animal.travel === "fly" ? await fly(art, from, to) : await hop(art, from, to, 3);
+    let flyer;
+    if (animal.travel === "fly") flyer = await fly(art, from, to);
+    else {
+      // Walk up beside the mitten, then one big jump up on top.
+      const beside = { left: mittenPoint(312, 0).x - realSize * emptySpaceOnLeft(fromBox), top: mittenPoint(0, 214).y - realSize * 0.97, width: realSize };
+      const walker = await walk(art, from, beside);
+      const here = walker.getBoundingClientRect();
+      walker.remove();
+      flyer = await hop(art, here, to, 0);
+    }
     flyer.remove();
     spot.style.visibility = "";
     spot.style.transition = "";
@@ -2096,8 +2316,10 @@ async function hopTo(fromBox, animal, where) {
   const opening = el.inside.getBoundingClientRect();
   // The animal's picture has some empty space on its left (tiny Mouse has a lot!),
   // so we find where the animal itself starts and land it right AT the opening.
-  const door = { left: opening.left - realSize * (emptySpaceOnLeft(fromBox) + 0.05), top: opening.bottom - realSize * 0.97, width: realSize };
-  const flyer = await hop(art, from, door, 3);
+  const door = { left: mittenPoint(272, 0).x - realSize * emptySpaceOnLeft(fromBox), top: mittenPoint(0, 214).y - realSize * 0.97, width: realSize };
+  // Owl flies to the opening. Someone who was sitting on top jumps down. Everyone else walks.
+  const onTheGround = fromBox === el.visitor;
+  const flyer = await (animal.travel === "fly" ? fly(art, from, door) : onTheGround ? walk(art, from, door) : hop(art, from, door, 0));
 
   // Dive in head first! A box that starts at the mitten's opening hides
   // anything that goes to the left of it, so the animal disappears inside.
@@ -2107,6 +2329,8 @@ async function hopTo(fromBox, animal, where) {
   const diveBox = document.createElement("div");
   diveBox.className = "dive-box";
   diveBox.style.left = opening.left - sceneBox.left + "px";
+  const unit = opening.width / 170;
+  diveBox.style.clipPath = openingShape("dive", unit, unit, opening.top - sceneBox.top);
   el.scene.appendChild(diveBox);
   const diver = document.createElement("div");
   diver.className = "diver";
@@ -2137,13 +2361,17 @@ async function hopTo(fromBox, animal, where) {
 
   // It turns around inside and peeks out, face first.
   spot.style.visibility = "";
-  await spot.animate(
-    [
-      { transform: "translateX(-110%)" },
-      { transform: "translateX(6%)", offset: 0.7 },
-      { transform: "translateX(0)" },
-    ],
-    { duration: 900 * SPEED, easing: "ease-out" }
+  matchBodies();
+  const comeOut = [
+    { transform: "translate(-28%, 14%) scale(0.45)", opacity: 0 },
+    { transform: "translate(-20%, 10%) scale(0.6)", opacity: 1, offset: 0.2 },
+    { transform: "translate(2%, -1%) scale(1.05)", opacity: 1, offset: 0.75 },
+    { transform: "translate(0, 0) scale(1)", opacity: 1 },
+  ];
+  const timing = { duration: 900 * SPEED, easing: "ease-out" };
+  const itsBody = [...insideBodies.children].find((one) => one.head === spot);
+  if (itsBody) itsBody.animate(comeOut, timing);
+  await spot.animate(comeOut, timing
   ).finished;
   spot.style.transition = "";
   return spot;
@@ -2432,9 +2660,11 @@ async function playIntro() {
     const line = typeof item === "string" ? { text: item } : item;
     if (line.action === "flyToMitten" || line.action === "dropMitten") {
       // Pip spots the mitten, flies down while talking, and sits on it.
+      pipWatchesMitten = true; // she looks at the mitten, not at the child
       const landing = pipFlyToMitten();
       await say("pip", line.text);
       await landing;
+      pipWatchesMitten = false;
     } else {
       await say("pip", line.text);
     }
@@ -2448,7 +2678,7 @@ async function pipFlyToMitten() {
   const mitten = el.mittenArea.getBoundingClientRect();
   const size = 0.55;                                   // Pip gets a little smaller, like he's farther away
   const targetX = mitten.left + mitten.width * 0.42;
-  const targetBottom = mitten.top + mitten.height * 0.12;
+  const targetBottom = mitten.top + mitten.height * 0.33;
   const dx = targetX - (pip.left + pip.width / 2);
   const dy = targetBottom - pip.height * size * 0.42 - (pip.top + pip.height / 2);
   pipPerch = { dx, dy, size };
@@ -2496,6 +2726,7 @@ async function playWhereRound() {
   if (!round || round.play === false) return;
   const spots = pickWhereSpots(round.howMany || 3);
   if (!spots.length) return;
+  let praises = []; // what Pip says for right answers, mixed up; every one is used before any repeats
   if (round.intro) await say("pip", round.intro);
   for (const spot of spots) {
     const animal = content.animals.find((a) => a.name === spot.dataset.name);
@@ -2512,7 +2743,8 @@ async function playWhereRound() {
     });
     spot.classList.add("found");
     if (answer === where) {
-      await say("pip", round.right);
+      if (!praises.length) praises = shuffle([].concat(round.right));
+      await say("pip", praises.pop());
       await say("pip", where === "on" ? animal.onSentence : animal.inSentence);
     } else {
       const help = round[where]; // the lines for "in" or "on"
@@ -2847,12 +3079,14 @@ function resetScene() {
   clearChoices();
   hideBubbles();
   el.inside.innerHTML = "";
+  matchBodies();
   el.onTop.innerHTML = "";
   el.popped.innerHTML = "";
   resetVisitor();
   el.scene.classList.remove("night", "sleeping", "firelight");
   el.gnStars.innerHTML = "";
   pipPerch = null;
+  pipWatchesMitten = false;
   el.pip.style.translate = ""; // Pip back home in the corner
   el.pip.style.scale = "";
   el.gnStars.classList.remove("fading");
@@ -2904,6 +3138,13 @@ window.addEventListener("unhandledrejection", (e) =>
   showError((e.reason && (e.reason.stack || e.reason.message)) || String(e.reason)));
 
 // Draw the scene right away (before the Start button is tapped).
+insideBodies = document.createElement("div");
+insideBodies.id = "inside-bodies";
+el.inside.before(insideBodies);
+insideBodies.style.clipPath = openingShape("inside", 100 / 170, 100 / 138, 0, "%");
+el.inside.style.clipPath = openingShape("heads", 100 / 170, 100 / 138, 0, "%");
+el.mittenArea.insertAdjacentHTML("beforeend", '<img class="drift" src="art/drift.webp" alt="">');   // a little snow bank in front
+el.scene.insertAdjacentHTML("beforeend", '<div id="perch"><img class="by-day" src="art/perch.webp" alt=""><img class="by-night" src="art/perch-night.webp" alt=""></div><img id="tree-drift" class="drift" src="art/drift.webp" alt="">');
 place(el.backdrop, ART.backdrop());
 place(el.bigTree, ART.bigTree());
 place(el.campfire, ART.campfire());
@@ -2921,8 +3162,12 @@ fetch("content.json")
     content = data;
     showMicTip();
     document.body.classList.toggle("big-pictures", content.settings.bigButtonPictures !== false);
-    el.startButton.textContent = content.settings.startButton || "Start";
-    el.startButton.disabled = false;
+    el.startButton.textContent = "Getting ready...";
+    // Wait for the pictures (but never more than 12 seconds).
+    Promise.race([picturesReady, new Promise((done) => setTimeout(done, 12000))]).then(() => {
+      el.startButton.textContent = content.settings.startButton || "Start";
+      el.startButton.disabled = false;
+    });
     downloadRecordingsEarly(); // get the recordings ready while the start screen shows
   })
   .catch((error) => {
