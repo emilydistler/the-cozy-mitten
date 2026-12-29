@@ -936,3 +936,96 @@ body {
   #start-screen #more-link { margin-top: 0.6rem; }
   #start-screen #about-link { margin-top: 0.4rem; }
 }
+
+/* ---------- THE NEW LOOK: painted 3D pictures (see "THE NEW LOOK" in game.js) ---------- */
+svg.painted { overflow: visible; }
+#backdrop svg.painted { overflow: hidden; }
+#scene { background: url(art/sky.webp) 50% 100% / cover; }
+#sunset-sky { background: url(art/sky-sunset.webp) 50% 100% / cover; }
+.evening { opacity: 0; transition: opacity 4s ease; }
+.sunset .evening { opacity: 1; }
+#scene.sunset #night { opacity: 0; }
+#mitten-area, #big-tree, #pip, #perch, .owner svg, .owner-shadow { transition: filter 4s ease, transform 0.8s ease; }
+.sunset #mitten-area, .sunset #big-tree, .sunset #pip, .sunset #perch, .sunset .owner svg { filter: sepia(0.22) saturate(1.15) brightness(0.93) hue-rotate(-8deg); }
+#sun { background: radial-gradient(circle at 38% 34%, #fff6c4, #ffe06a 45%, #ffc53a 100%); box-shadow: 0 0 0 0.9vh rgba(255, 236, 150, 0.35), 0 0 9vh rgba(255, 226, 130, 0.85); }
+#scene.sunset #sun { background: radial-gradient(circle at 45% 40%, #fff0b8, #ffc766 50%, #ff9a4a 100%); box-shadow: 0 0 0 1.2vh rgba(255, 190, 110, 0.35), 0 0 12vh rgba(255, 170, 90, 0.9); }
+
+/* Eyes: the closed-eye picture is underneath, so a blink just hides the open eyes for a moment. */
+.eye { animation: blink-painted 4.5s infinite; }
+@keyframes blink-painted { 0%, 95% { opacity: 1; } 95.5%, 98.5% { opacity: 0; } 99%, 100% { opacity: 1; } }
+
+/* Soft shadows, so everything sits ON the sand */
+#mitten-area::before, #visitor.out:not(.far):not(.flying)::before, .walking::before, .owner:not(.kid-bucket):not(.new-castle)::before, .sitter::before, #big-tree::before { content: ""; position: absolute; background: radial-gradient(closest-side, rgba(120, 74, 30, 0.6), rgba(120, 74, 30, 0)); }
+#mitten-area::before { left: 0; right: -8%; bottom: 1%; height: 16%; }
+#visitor.out:not(.far):not(.flying)::before, .walking::before, .owner:not(.kid-bucket):not(.new-castle)::before { left: 2%; right: -12%; bottom: -3%; height: 15%; }
+.sitter::before { left: 12%; right: 12%; bottom: -3%; height: 12%; }
+#big-tree::before { left: -8%; right: -10%; bottom: -1.5%; height: 9%; }
+#visitor svg, .walking svg, .owner svg, .sitter svg, #big-tree svg, #mitten-area > * > svg { position: relative; display: block; }
+#big-tree .tier-bottom { transform-box: view-box; transform-origin: 100px 398px; }
+
+#front-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+#front-layer svg { width: 100%; height: 100%; display: block; overflow: hidden; }
+/* Dog's run: eight pictures, one after the other */
+.run-frame { opacity: 0; animation: run-frame 0.52s step-end infinite; }
+@keyframes run-frame { 0% { opacity: 1; } 12.5%, 100% { opacity: 0; } }
+/* Turtle carries the bucket on his back */
+.raft { position: absolute; z-index: 9; transform-origin: 50% 100%; }
+.raft.at-sea { z-index: 2; }
+.raft > svg { width: 100%; display: block; position: relative; }
+.raft .cargo { position: absolute; width: 58%; left: 27%; bottom: 40%; z-index: -1; }
+.raft .cargo svg { display: block; width: 100%; }
+.raft .bob { display: block; }
+.raft.at-sea .bob { animation: swim-bob 1.6s ease-in-out infinite; clip-path: inset(-200% -50% 9% -50%); }
+@keyframes swim-bob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-3%) rotate(1.5deg); } }
+.raft .ripple { position: absolute; left: -12%; right: -12%; bottom: 1%; height: 13%; opacity: 0; background: url(art/foam.webp) 30% 100% / 420% 150%; border-radius: 50%; transition: opacity 0.4s; }
+.raft.at-sea .ripple { opacity: 0.95; }
+.raft.at-sea .foot-a, .raft.at-sea .foot-b, .raft.crawling .foot-a, .raft.crawling .foot-b { animation: paddle 0.9s ease-in-out infinite; }
+.raft.crawling .foot-b, .raft.at-sea .foot-b { animation-delay: -0.45s; }
+@keyframes paddle { 0%, 100% { transform: translateX(-5px); } 50% { transform: translate(5px, -4px); } }
+.big-wave, .owner.new-castle.at-sea { z-index: 2; }
+
+/* Walking: a little waddle, and the feet take turns */
+.walking svg { animation: waddle 0.76s ease-in-out infinite; transform-origin: 50% 97%; }
+@keyframes waddle { 0%, 100% { transform: rotate(-3.5deg); } 25%, 75% { transform: translateY(-2%) rotate(0deg); } 50% { transform: rotate(3.5deg); } }
+.walking .foot-a { animation: step-a 0.76s ease-in-out infinite; }
+.walking .foot-b { animation: step-a 0.76s ease-in-out -0.38s infinite; }
+@keyframes step-a { 0%, 50%, 100% { transform: translate(0, 0); } 25% { transform: translate(-5px, -9px); } }
+.flyer.hopping .foot-a, .flyer.hopping .foot-b { transform-box: view-box; animation: none; }
+
+/* Bird's wings go up and down from her shoulders */
+.wing-a { transform-origin: 62px 114px; transform-box: view-box; }
+.wing-b { transform-origin: 138px 114px; transform-box: view-box; }
+.flying .wing-a, .hovering .wing-a { animation: flap-a 0.26s ease-in-out infinite alternate; }
+.flying .wing-b, .hovering .wing-b { animation: flap-b 0.26s ease-in-out infinite alternate; }
+@keyframes flap-a { from { transform: rotate(25deg); } to { transform: rotate(125deg); } }
+@keyframes flap-b { from { transform: rotate(-25deg); } to { transform: rotate(-125deg); } }
+
+/* Beaks: an open-beak picture that shows and hides */
+.painted .beak { opacity: 0; }
+#pip.beak-open .beak { opacity: 1; }
+.talking > .painted .beak { animation: beak-talk 2.2s linear infinite; }
+#pip.talking .beak { animation: none; }
+@keyframes beak-talk { 0%, 7%, 17%, 28%, 40%, 48%, 60%, 68%, 78%, 87%, 97%, 100% { opacity: 0; } 8%, 16%, 29%, 39%, 49%, 59%, 69%, 77%, 88%, 96% { opacity: 1; } }
+
+/* Pip's head: from the side, halfway, and turned to the child */
+#pip .look-front, #pip .look-mid { opacity: 0; transition: opacity 0s 0.11s; }
+#pip .look-side { transition: opacity 0s 0.11s; }
+#pip.facing .look-side { opacity: 0; transition: opacity 0s; }
+#pip.facing .look-front { opacity: 1; }
+#pip:not(.facing) .look-front { transition: opacity 0s; }
+#pip.facing .look-mid { animation: pass-a 0.12s; }
+#pip:not(.facing) .look-mid { animation: pass-b 0.12s; }
+@keyframes pass-a { 0%, 99% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes pass-b { 0%, 99% { opacity: 1; } 100% { opacity: 0; } }
+#pip.looking .pip-head, #pip.looking.talking .pip-head { animation: none; transform: rotate(24deg); }
+#pip .pip-head { transition: transform 0.3s ease; }
+#pip { animation: none; }                               /* she sits on her branch instead of floating */
+#pip svg { animation: breathe 3s ease-in-out infinite; transform-origin: 50% 97%; display: block; }
+@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(0.99, 1.02); } }
+#perch { position: absolute; aspect-ratio: 2; left: calc(3% - min(15vw, 20vh) * 0.42); top: calc(4% + min(15vw, 20vh) * 0.565); width: calc(min(15vw, 20vh) * 1.75); z-index: 4; }
+
+/* Sand and waves */
+.sand-mound { background: url(art/sand.webp) 50% 0 / 220% 300%; box-shadow: inset 0 0.5vh 0.6vh rgba(255, 240, 205, 0.6), inset 0 -0.4vh 0.6vh rgba(140, 90, 40, 0.3); }
+.wash { background: url(art/foam.webp) 30% 100% / 240% 150% no-repeat, linear-gradient(rgba(120, 214, 222, 0.75), rgba(200, 245, 240, 0.85)); }
+
+@media (prefers-reduced-motion: reduce) { .eye, #pip svg { animation: none !important; } .run-frame:first-of-type { opacity: 1; } }

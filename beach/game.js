@@ -482,6 +482,42 @@ const ART = {
     </svg>`,
 };
 
+
+/* ---------- THE NEW LOOK: painted 3D pictures (in the art folder) replace the drawings above ---------- */
+ART.crab = () => `<svg viewBox="0 0 200 200" class="painted" data-gap="0.037" aria-label="crab"><image class="foot-a" href="art/crab-foot-a.webp" x="-12" y="-12" width="224" height="224"/><image class="foot-b" href="art/crab-foot-b.webp" x="-12" y="-12" width="224" height="224"/><image href="art/crab.webp" x="-12" y="-12" width="224" height="224"/><image class="eye" href="art/crab-eyes.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+ART.starfish = () => `<svg viewBox="0 0 200 200" class="painted" data-gap="0.055" aria-label="starfish"><image href="art/starfish.webp" x="-12" y="-12" width="224" height="224"/><image class="eye" href="art/starfish-eyes.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+ART.turtle = () => `<svg viewBox="0 0 200 200" class="painted" data-gap="0.06" aria-label="turtle"><image href="art/turtle.webp" x="-12" y="-12" width="224" height="224"/><image class="foot-a" href="art/turtle-foot-a.webp" x="-12" y="-12" width="224" height="224"/><image class="foot-b" href="art/turtle-foot-b.webp" x="-12" y="-12" width="224" height="224"/><image class="eye" href="art/turtle-eyes.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+ART.turtleSide = () => `<svg viewBox="0 0 200 200" class="painted" data-gap="0" aria-label="turtleSide"><image href="art/turtleSide.webp" x="-12" y="-12" width="224" height="224"/><image class="foot-a" href="art/turtleSide-foot-a.webp" x="-12" y="-12" width="224" height="224"/><image class="foot-b" href="art/turtleSide-foot-b.webp" x="-12" y="-12" width="224" height="224"/><image class="eye" href="art/turtleSide-eyes.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+ART.bird = () => `<svg viewBox="0 0 200 200" class="painted" data-gap="0.149" aria-label="bird"><image href="art/bird.webp" x="-12" y="-12" width="224" height="224"/><image class="wing-a" href="art/bird-wing-a.webp" x="-12" y="-12" width="224" height="224"/><image class="wing-b" href="art/bird-wing-b.webp" x="-12" y="-12" width="224" height="224"/><image class="eye" href="art/bird-eyes.webp" x="-12" y="-12" width="224" height="224"/><image class="beak" href="art/bird-beak.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+ART.dog = () => `<svg viewBox="0 0 200 200" class="painted" data-gap="0.123" aria-label="dog"><image href="art/dog.webp" x="-12" y="-12" width="224" height="224"/><image class="foot-a" href="art/dog-foot-a.webp" x="-12" y="-12" width="224" height="224"/><image class="foot-b" href="art/dog-foot-b.webp" x="-12" y="-12" width="224" height="224"/><image class="eye" href="art/dog-eyes.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+ART.dogSplat = () => `<svg viewBox="0 0 200 200" class="painted" data-gap="0" aria-label="dogSplat"><image href="art/dogSplat.webp" x="-12" y="-12" width="224" height="224"/><image class="eye" href="art/dogSplat-eyes.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+ART.kid = (mood) => mood === "oops" ? `<svg viewBox="0 0 200 200" class="painted" data-gap="0.21" aria-label="kid"><image href="art/kid-oops.webp" x="-12" y="-12" width="224" height="224"/><image class="foot-a" href="art/kid-foot-a.webp" x="-12" y="-12" width="224" height="224"/><image class="foot-b" href="art/kid-foot-b.webp" x="-12" y="-12" width="224" height="224"/><image class="eye" href="art/kid-eyes.webp" x="-12" y="-12" width="224" height="224"/></svg>` : mood ? `<svg viewBox="0 0 200 200" class="painted" data-gap="0.21" aria-label="kid"><image href="art/kid-worried.webp" x="-12" y="-12" width="224" height="224"/><image class="foot-a" href="art/kid-foot-a.webp" x="-12" y="-12" width="224" height="224"/><image class="foot-b" href="art/kid-foot-b.webp" x="-12" y="-12" width="224" height="224"/><image class="eye" href="art/kid-eyes.webp" x="-12" y="-12" width="224" height="224"/></svg>` : `<svg viewBox="0 0 200 200" class="painted" data-gap="0.21" aria-label="kid"><image href="art/kid.webp" x="-12" y="-12" width="224" height="224"/><image class="foot-a" href="art/kid-foot-a.webp" x="-12" y="-12" width="224" height="224"/><image class="foot-b" href="art/kid-foot-b.webp" x="-12" y="-12" width="224" height="224"/><image class="eye" href="art/kid-eyes.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+ART.pip = () => `<svg viewBox="0 0 200 200" class="painted" aria-label="Pip the sparrow"><image href="art/pip-body.webp" x="-12" y="-12" width="224" height="224"/><g class="pip-head"><g class="look look-side"><image href="art/pip.webp" x="-12" y="-12" width="224" height="224"/><image class="eye" href="art/pip-eyes.webp" x="-12" y="-12" width="224" height="224"/><image class="beak" href="art/pip-beak.webp" x="-12" y="-12" width="224" height="224"/></g><g class="look look-mid" transform="translate(3 -5)"><image href="art/pip-mid.webp" x="-12" y="-12" width="224" height="224"/></g><g class="look look-front" transform="translate(3 -5)"><image href="art/pip-front.webp" x="-12" y="-12" width="224" height="224"/><image class="eye" href="art/pip-front-eyes.webp" x="-12" y="-12" width="224" height="224"/><image class="beak" href="art/pip-front-beak.webp" x="-12" y="-12" width="224" height="224"/></g></g><image class="pip-wing" href="art/pip-wing.webp" x="-12" y="-12" width="224" height="224"/></svg>`;
+ART.castleAndBucket = (flat) => flat ? `<svg viewBox="0 0 340 240" class="painted" aria-label="sandcastle and bucket"><image href="art/flat.webp" x="0" y="0" width="340" height="240"/><image href="art/bucket.webp" x="0" y="0" width="340" height="240"/></svg>` : `<svg viewBox="0 0 340 240" class="painted" aria-label="sandcastle and bucket"><image href="art/castle.webp" x="0" y="0" width="340" height="240"/><image href="art/bucket.webp" x="0" y="0" width="340" height="240"/></svg>`;
+ART.windowBars = () => `<svg viewBox="0 0 340 240" class="painted" aria-label=""><image href="art/bucket-front.webp" x="0" y="0" width="340" height="240"/></svg>`;
+ART.kidBucket = () => `<svg viewBox="0 0 100 110" class="painted" aria-label="yellow bucket"><image href="art/pail.webp" x="-5" y="0" width="110" height="110"/><image class="sand-fill" href="art/pail-full.webp" x="-5" y="0" width="110" height="110" opacity="0"/></svg>`;
+ART.newCastle = () => `<svg viewBox="0 0 100 120" class="painted" aria-label="new sandcastle"><image href="art/newcastle.webp" x="-10" y="0" width="120" height="120"/></svg>`;
+ART.bigTree = () => `<svg viewBox="0 0 200 400" class="painted" preserveAspectRatio="xMidYMax meet">
+      <rect class="trunk" x="14" y="300" width="20" height="100" fill="none"/>
+      <g class="tier tier-bottom"><path d="M2 396 V326 H198 V396 Z" fill="none"/><image href="art/rock.webp" x="-12" y="294" width="224" height="112"/></g>
+    </svg>`;
+ART.onRock = () => `<svg viewBox="0 -4 120 104" class="painted" aria-label="on the rock"><image href="art/rock.webp" x="-7" y="33" width="134" height="67"/><image href="art/newcastle.webp" x="32" y="-1" width="58" height="58"/></svg>`;
+ART.inWater = () => `<svg viewBox="0 0 120 100" aria-label="in the water"><defs><linearGradient id="iw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f94d6"/><stop offset="1" stop-color="#6fdcd8"/></linearGradient><linearGradient id="iw2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fcadc" stop-opacity=".82"/><stop offset="1" stop-color="#8fe8dc" stop-opacity=".95"/></linearGradient><clipPath id="iwc"><rect y="34" width="120" height="66" rx="9"/></clipPath></defs>
+      <rect y="34" width="120" height="66" rx="9" fill="url(#iw)"/><image href="art/newcastle.webp" x="27" y="4" width="70" height="70"/><g clip-path="url(#iwc)"><path d="M0 62 q15 -9 30 0 q15 9 30 0 q15 -9 30 0 q15 9 30 0 V100 H0 Z" fill="url(#iw2)"/><path d="M0 62 q15 -9 30 0 q15 9 30 0 q15 -9 30 0 q15 9 30 0" stroke="#fff" stroke-width="4" fill="none"/><image href="art/foam.webp" x="-20" y="72" width="240" height="18" opacity=".9"/></g></svg>`;
+ART.backdrop = () => `<svg viewBox="0 0 1000 600" class="painted" preserveAspectRatio="xMidYMax slice"><image href="art/land.webp" x="0" y="0" width="1000" height="600"/><image class="evening" href="art/land-sunset.webp" x="0" y="0" width="1000" height="600"/><image class="foam" href="art/foam.webp" x="-10" y="434" width="1020" height="76.5"/></svg>`;
+ART.frontLayer = () => `<svg viewBox="0 0 1000 600" class="painted" preserveAspectRatio="xMidYMax slice"><image href="art/front.webp" x="0" y="0" width="1000" height="600"/><image class="evening" href="art/front-sunset.webp" x="0" y="0" width="1000" height="600"/></svg>`;
+ART.dogRun = () => `<svg viewBox="0 0 200 200" class="painted" aria-label="dog running"><image class="run-frame" href="art/dogrun-0.webp" x="-72" y="-12" width="300" height="224" style="animation-delay: -0.520s"/><image class="run-frame" href="art/dogrun-1.webp" x="-72" y="-12" width="300" height="224" style="animation-delay: -0.455s"/><image class="run-frame" href="art/dogrun-2.webp" x="-72" y="-12" width="300" height="224" style="animation-delay: -0.390s"/><image class="run-frame" href="art/dogrun-3.webp" x="-72" y="-12" width="300" height="224" style="animation-delay: -0.325s"/><image class="run-frame" href="art/dogrun-4.webp" x="-72" y="-12" width="300" height="224" style="animation-delay: -0.260s"/><image class="run-frame" href="art/dogrun-5.webp" x="-72" y="-12" width="300" height="224" style="animation-delay: -0.195s"/><image class="run-frame" href="art/dogrun-6.webp" x="-72" y="-12" width="300" height="224" style="animation-delay: -0.130s"/><image class="run-frame" href="art/dogrun-7.webp" x="-72" y="-12" width="300" height="224" style="animation-delay: -0.065s"/></svg>`;
+ART.dogLeap = () => `<svg viewBox="0 0 200 200" class="painted" aria-label="dog leaping"><image href="art/dogrun-leap.webp" x="-72" y="-12" width="300" height="224"/></svg>`;
+
+// Get every picture ready while the start screen shows, so nobody appears late.
+const PICTURES = ["bird", "bird-beak", "bird-eyes", "bird-wing-a", "bird-wing-b", "bucket", "bucket-front", "castle", "crab", "crab-eyes", "crab-foot-a", "crab-foot-b", "dog", "dog-eyes", "dog-foot-a", "dog-foot-b", "dogSplat", "dogSplat-eyes", "dogrun-0", "dogrun-1", "dogrun-2", "dogrun-3", "dogrun-4", "dogrun-5", "dogrun-6", "dogrun-7", "dogrun-leap", "flat", "foam", "front", "front-sunset", "kid", "kid-eyes", "kid-foot-a", "kid-foot-b", "kid-oops", "kid-worried", "land", "land-sunset", "newcastle", "pail", "pail-full", "perch", "pip", "pip-beak", "pip-body", "pip-eyes", "pip-front", "pip-front-beak", "pip-front-eyes", "pip-mid", "pip-wing", "rock", "sand", "sky", "sky-sunset", "starfish", "starfish-eyes", "turtle", "turtle-eyes", "turtle-foot-a", "turtle-foot-b", "turtleSide", "turtleSide-eyes", "turtleSide-foot-a", "turtleSide-foot-b"];
+const picturesReady = Promise.all(PICTURES.map((name) => new Promise((done) => {
+  const picture = new Image();
+  picture.onload = picture.onerror = done;
+  picture.src = `art/${name}.webp`;
+  (window.keepPictures ||= []).push(picture);
+})));
+
 function animalArt(animal) {
   const draw = ART[animal.art];
   if (draw && ["crab", "starfish", "turtle", "bird", "dog"].includes(animal.art)) return draw();
@@ -510,7 +546,7 @@ function inOnPicture(kind) {
     const eyesAt = name && ANIMAL_SIZES[name] ? ANIMAL_SIZES[name].face : 0.4;
     return `<svg viewBox="208 40 136 186" aria-label="in the bucket">${mitten}${animalAt(232, 135 - eyesAt * 80, 80)}${bucketFront}</svg>`;
   }
-  return `<svg viewBox="16 -40 196 262" aria-label="on the sandcastle">${mitten}${animalAt(70, -34, 88)}</svg>`;
+  return `<svg viewBox="2 -40 210 266" aria-label="on the sandcastle">${mitten}${animalAt(70, -34, 88)}</svg>`;
 }
 
 /* ---------------------------------------------------------
@@ -919,6 +955,26 @@ function pipLooksDown(on) {
   if (on) el.pip.classList.remove("facing");
 }
 
+// When Pip opens (1) and closes (0) her beak in each recording, 70 thousandths of a second at a time.
+// A new recording that is not in this list still works: her beak just opens and closes steadily.
+const PIP_BEAK = {"a-sandcastle": "0110001110011000111000", "and-a-bucket": "01110001101101100000", "bird-is-in-the-bucket": "0001110110001100001110100000101001100000", "bird-is-on-the-sandcastle": "0100111011000110000011100010000001101100110011000", "bye-bye": "001011001110000", "can-you-help-where-is-dog": "001110001110100000000001110101100110001101110000", "crab-is-in-the-bucket": "00011101000111000000000001110110001010011000", "crab-is-on-the-sandcastle": "00010111000000000110000011100011000100110110011000", "everybody-help-put-sand-in-the-bucket": "011010111000111000000000001000011001100001110011011100111000", "great-job-see-you-later": "00110011001110000000000001110101110000", "great-job": "0011001100101110000", "he-looks-like-a-lobster-its-crab": "0011011000110110010001110000000000011000001101011000", "he-looks-like-a-tortoise-its-turtle": "0011101011000110110011101110000000000000110000000000001110011100000", "hi-im-pip": "00111011000001110001100000", "hmmmm-dog-is-not-in-the-bucket-hes-on-the-sandcastle": "00110100110000000110110011100111000000001110001101101100000000000011100000000111000001100110011100111000111000", "hmmmmm-i-wonder-whos-at-the-beach-today": "01110001100000000000110100110000011101000010110101100011010000", "in-the-bucket-or-on-the-sandcastle": "0111001100110100111000000000011100001110011000000100110110011000", "in-the-bucket": "011100011010100110000", "in-the-water-okay-lets-try-it": "011101100110100111000000000110111000000011000011101000", "in-the-water-or-on-the-rock": "011100110000111000111000000000001110110000000000111000110010111000", "in-the-water": "01110111001110100111000", "its-bird": "011000000111001101000", "its-crab": "01100001011100000", "its-dog": "011100011001110110101011000", "its-starfish": "01110000000000001110001110000000", "its-turtle": "0110000011101100000", "lets-put-bird-on-the-sandcastle": "0011100011001110100000000011100011000001100111001100111000", "lets-put-crab-in-the-bucket": "00111000110000110111000000001110011000101001100", "lets-put-starfish-in-the-bucket": "01100011000111001100000000001110110001101001000", "lets-put-turtle-in-the-bucket": "0011000110000110011000000111010000101001100", "lets-say-it-together": "011000111001011101000", "lets-try-on-the-rock": "0110001011101000011100001100011101101000", "look-a-new-sandcastle-on-the-rock": "001110000000001110011100111001100111000000001110001100110111000000", "nice-great-job": "001110110000111001101110000", "nice": "00111001110000000", "oh-dear-whos-this": "011101110001101110000000111010000111000000000", "oh-look-whos-in-the-water": "011101001101000000000110111011001110000", "oh-look": "0110111000000", "oh-no-he-jumped-on-the-sandcastle": "011101011001000111011100000000011100111000000000111000011000110011100011100011101000", "oh-no-its-gone": "001110110001110100100001101110111000", "oh-no-where-is-dog-going": "01110110010110110110000000011101011100110011100011101110000", "oh-whos-this": "001110110110011100111000000000", "on-the-rock-good-idea": "011101110011011100000000000111011011100000", "on-the-rock": "01110001100110111000000", "on-the-sandcastle": "0111010111001100110011000", "one-two-three-flip": "001110111000000011011100000011101011000000111000", "say-it-with-me-bye-bye": "000110010011100000000000011011101011101000", "say-it-with-me-its-bird": "000011100110011100000000000111000000000000011001110000", "say-it-with-me-its-crab": "000011100100110000000000111000000000000111011000", "say-it-with-me-its-dog": "000011100110111000000000001100010100001110011100000", "say-it-with-me-its-starfish": "00001100100111000000000000110000000000000001110011000000", "say-it-with-me-its-turtle": "00001110011001110000000000011100000000000000111011000", "say-it-with-me-on-the-sandcastle": "00011101101110000000000011001110000011001100110011000", "see-you-later": "000010111010111000", "she-looks-like-a-duck-its-bird": "0001110100011010011101000000000001100001110111000000", "starfish-is-in-the-bucket": "000011100111000000000110000011001100001011011000", "starfish-is-on-the-sandcastle": "000001110011100000000011101000000000001100101100001001110110001000", "the-bucket-is-getting-full": "0011001100110000110001110110011101000", "the-sun-is-going-down-time-to-go-home": "0110011100001110001011000000000001110010011011000", "turtle-is-in-the-bucket": "0001100110000011100001110110001010010000", "turtle-is-on-the-sandcastle": "0001101011000000001100000110101100001001100110011000", "want-her-to-go-in-the-bucket-or-on-the-sandcastle": "0111000001110110000101100001100110000000011011001100000000001110001110011001101100110011000", "want-him-to-go-in-the-bucket-or-on-the-sandcastle": "011000110101110000001110111000011100011000000000001100001100111000011011100100111000", "where-should-we-build-it-in-the-water-or-on-the-rock": "00110111001101100000000001100111000011100011000000000001110100000001110001000110111000", "who-is-it": "001110100011001100000", "whos-this-behind-the-rock": "0001110011100000011011101110000000", "yes-a-puppy-its-dog": "01100110111010001110000111001110001100000000011100000011001110001101000", "yes-a-sea-star-its-starfish": "01011011100001100111001110110000000000011100000000000001110111000000", "yes-a-seagull-its-bird": "001011101110100000111000111001011100000000000011100000010111001110000", "yes-cangrejo-its-crab": "00001110110000000011100111000111000000000001100001101110000", "yes-dog-is-on-the-sandcastle": "01110111000000000011100110011100000001101000011000001110011101011100011101000", "yes-estrella-its-starfish": "00111011000000001100001110110000000000001110000000001110011000000", "yes-pajaro-its-bird": "01101100000000000011101011100000000000111000000000111010000", "yes-perro-its-dog": "0001110111000000000000111011100000000000011100000000001110101110000", "yes-tortuga-its-turtle": "000111010000000000111000110110000000000011100000000000000000110111000"};
+let pipBeak = null;
+function startBeak(text) {
+  stopBeak();
+  const name = fileNameFor(text), beats = PIP_BEAK[name], began = performance.now();
+  pipBeak = setInterval(() => {
+    const recorded = beats && soundOn && SPEED >= 1 && content.settings.useRecordings !== false && !missingFiles.has(`audio/pip/${name}.mp3`);
+    const open = recorded
+      ? !voicePlayer.paused && beats[Math.floor(voicePlayer.currentTime / 0.07)] === "1"
+      : Math.floor((performance.now() - began) / 130) % 2 === 1;
+    el.pip.classList.toggle("beak-open", open);
+  }, 35);
+}
+function stopBeak() {
+  clearInterval(pipBeak);
+  el.pip.classList.remove("beak-open");
+}
+
 async function say(who, text, animal = currentAnimal) {
   isSpeaking = true;
   openBoost(false); // the boosted microphone skips Pip's own words
@@ -940,13 +996,15 @@ async function say(who, text, animal = currentAnimal) {
   if (!isAnimal) {
     el.pip.classList.remove("talking");
     void el.pip.offsetWidth; // restart the flaps for each new line
-    el.pip.classList.add("talking"); // her beak moves...
+    el.pip.classList.add("talking");
+    startBeak(text); // her beak moves...
     if (!el.pip.classList.contains("looking")) el.pip.classList.add("facing"); // ...and she turns to face the child
     clearTimeout(pipTurnsBack);
   }
   await speak(text, pitch, folder);
   if (!isAnimal) {
-    el.pip.classList.remove("talking"); // the beak closes...
+    el.pip.classList.remove("talking");
+    stopBeak(); // the beak closes...
     pipTurnsBack = setTimeout(() => el.pip.classList.remove("facing"), 600); // ...and she turns back, unless she has more to say
   }
   isSpeaking = false;
@@ -1124,7 +1182,7 @@ const ANIMAL_SIZES = {
   kid:      { size: 0.85, band: 0.30, face: 0.35 },
   // (For beach animals, face = the part of the drawing that lines up with the bucket's rim:
   //  everything above it shows when the animal is IN the bucket.)
-  crab:     { size: 0.30, band: 0.12, face: 0.44 },   // (only the eyes peek out of the bucket)
+  crab:     { size: 0.30, band: 0.12, face: 0.53 },   // (only the eyes peek out of the bucket)
   starfish: { size: 0.30, band: 0.13, face: 0.58 },
   turtle:   { size: 0.36, band: 0.16, face: 0.32 },
   bird:     { size: 0.30, band: 0.14, face: 0.40 },
@@ -1136,7 +1194,7 @@ function sizeOf(box) {
 }
 
 // The bucket's opening, in the beach picture's units (the picture is 340 wide and 240 tall).
-const BUCKET = { left: 238, right: 306, rim: 132 };
+const BUCKET = { left: 232, right: 312, rim: 132 };
 const INSIDE_SCALE = 0.8; // animals inside look a little smaller
 let castleFlat = false;   // true after Dog squishes the sandcastle flat
 
@@ -1870,7 +1928,7 @@ function makeSpot(animal, where) {
 
 // Make a "flying" copy of an animal that hops from one place to another.
 // from and to are boxes on the screen. groundHops = little hops along the sand first.
-async function hop(art, from, to, groundHops) {
+async function hop(art, from, to, groundHops, lift = 70) {
   const sceneBox = el.scene.getBoundingClientRect();
   const flyer = document.createElement("div");
   flyer.className = "flyer hopping";
@@ -1890,7 +1948,7 @@ async function hop(art, from, to, groundHops) {
     const x = (dx * i) / hops;
     const y = last ? dy : 0;                          // stay on the ground until the last hop
     const size = 1 + ((scale - 1) * i) / hops;
-    const peak = Math.min(0, y) - (last ? 70 : 50);   // how high this hop goes
+    const peak = Math.min(0, y) - (last ? lift : 50);   // how high this hop goes
     frames.push({ transform: `translate(${x - dx / hops / 2}px, ${peak}px) scale(${size})` });
     frames.push({ transform: `translate(${x}px, ${y}px) scale(${size}, ${last ? size : size * 0.9})` }); // squish on landing
   }
@@ -1898,6 +1956,43 @@ async function hop(art, from, to, groundHops) {
   for (let i = 1; i <= hops; i++) setTimeout(popSoftSound, (duration * i) / hops);
   await flyer.animate(frames, { duration, easing: "ease-in-out", fill: "forwards" }).finished;
   return flyer;
+}
+
+// Walk across the sand: the feet step one after the other, and the animal waddles a little.
+function sandStep() { if (audio && soundOn) noiseBurst(0, 0.12, 1500, 0.07); }
+async function walk(art, from, to) {
+  const sceneBox = el.scene.getBoundingClientRect();
+  const flyer = document.createElement("div");
+  flyer.className = "flyer walking";
+  flyer.innerHTML = art;
+  flyer.style.left = from.left - sceneBox.left + "px";
+  flyer.style.top = from.top - sceneBox.top + "px";
+  flyer.style.width = from.width + "px";
+  el.scene.appendChild(flyer);
+  const dx = to.left - from.left;
+  const dy = to.top - from.top;
+  // Everyone takes about the same time, but a longer way takes a little longer.
+  const duration = Math.min(3000, Math.max(1100, 900 + (Math.abs(dx) / sceneBox.width) * 3600)) * SPEED;
+  const steps = setInterval(sandStep, 380 * SPEED);
+  await flyer.animate(
+    [{ transform: "translate(0px, 0px)" }, { transform: `translate(${dx}px, ${dy}px) scale(${to.width / from.width})` }],
+    { duration, easing: "cubic-bezier(0.3, 0.1, 0.7, 0.9)", fill: "forwards" }
+  ).finished;
+  clearInterval(steps);
+  flyer.classList.remove("walking");
+  return flyer;
+}
+// Walk up beside the bucket, then one big jump to where it's going.
+async function walkThenJump(art, from, to, size) {
+  const home = el.mitten.getBoundingClientRect();
+  const beside = { left: home.left + home.width * (338 / 340) - size * 0.1, top: from.bottom - size, width: size };
+  let start = from;
+  if (from.left > beside.left + size * 0.15) { // (if it's already next to the bucket, it just jumps)
+    const walker = await walk(art, from, beside);
+    start = walker.getBoundingClientRect();
+    walker.remove();
+  }
+  return hop(art, { left: start.left, top: start.top, width: size }, to, 0);
 }
 
 // Fly from one place to another in a high, swooping arc (for Owl), with gentle wing-beat bobs.
@@ -1941,7 +2036,7 @@ async function hopTo(fromBox, animal, where) {
     layoutMitten();
     const to = spot.getBoundingClientRect();
     pipFlyHome(); // if Pip is sitting on the mitten, she flutters back up to her corner now
-    const flyer = animal.travel === "fly" ? await fly(art, from, to) : await hop(art, from, to, 3);
+    const flyer = animal.travel === "fly" ? await fly(art, from, to) : await walkThenJump(art, from, to, realSize);
     flyer.remove();
     spot.style.visibility = "";
     return spot;
@@ -1953,7 +2048,7 @@ async function hopTo(fromBox, animal, where) {
   const rimY = homeBox.top + homeBox.height * (BUCKET.rim / 240);
   const above = { left: bucketX - realSize * 0.4, top: rimY - realSize * 0.85, width: realSize * 0.8 };
   pipFlyHome(); // if Pip is sitting on the castle, she flutters back up to her corner now
-  const flyer = animal.travel === "fly" ? await fly(art, from, above) : await hop(art, from, above, 2);
+  const flyer = animal.travel === "fly" ? await fly(art, from, above) : await walkThenJump(art, from, above, realSize);
   popSoftSound();
   flyer.style.zIndex = 2;
   await flyer.animate(
@@ -2068,7 +2163,7 @@ async function sandWiggle(visitor, width) {
   for (let i = 0; i < 10; i++) {
     const grain = document.createElement("div");
     grain.className = "snow-clump";
-    grain.style.background = ["#e3c487", "#efd398", "#d9b36e"][i % 3];
+    grain.style.background = ["#dcb87c", "#ecca90", "#cda262"][i % 3];
     grain.style.left = box.left - sceneBox.left + width * (0.2 + Math.random() * 0.6) + "px";
     grain.style.top = sceneBox.height * 0.95 - width * 0.1 + "px";
     el.scene.appendChild(grain);
@@ -2138,30 +2233,16 @@ async function runIn(animal) {
   visitor.style.left = left + "px";
   const up = heightAboveSand(462);
   const S = 0.5; // smaller, because he's far away
-  const at = (x, bounce, tilt) => ({ transform: `translate(${x - left}px, ${-up - bounce}px) scale(${S}) rotate(${tilt}deg)` });
-  const xs = [sceneBox.width + width * 0.2, sceneBox.width * 0.01, sceneBox.width * 0.46];
-  const frames = [];
-  const steps = 30;
-  for (let i = 0; i <= steps; i++) {
-    const t = (i / steps) * (xs.length - 1);
-    const k = Math.min(xs.length - 2, Math.floor(t));
-    const x = xs[k] + (xs[k + 1] - xs[k]) * (t - k);
-    frames.push(at(x, i % 2 ? width * 0.08 : 0, i === steps ? 0 : i % 2 ? 5 : -5));
-  }
+  place(visitor, ART.dogRun()); // from the side, with his legs running
+  // He is drawn running to the right, so he is flipped over when he runs to the left.
+  const at = (x, way, offset) => ({ transform: `translate(${x - left}px, ${-up}px) scale(${S * way}, ${S})`, offset });
   // First he runs in from the right, all the way to the left...
   const barks = setInterval(() => { if (soundOn && audio && visitor.classList.contains("far")) ANIMAL_NOISES.softWoof(); }, 1300 * SPEED);
-  const patter = setInterval(() => { if (visitor.classList.contains("far")) popSoftSound(); }, 300 * SPEED);
-  const firstHalf = frames.slice(0, Math.floor(steps / 2) + 1).map((f, i, all) => ({ ...f, offset: i / (all.length - 1) }));
-  await visitor.animate(firstHalf, { duration: 3000 * SPEED, easing: "linear" }).finished;
-  // ...then back and forth, back and forth, the whole time the child is guessing.
-  const loop = [];
+  const patter = setInterval(() => { if (visitor.classList.contains("far")) sandStep(); }, 260 * SPEED);
   const a = sceneBox.width * 0.01, b = sceneBox.width * 0.62;
-  for (let i = 0; i <= 24; i++) {
-    const t = i / 24;
-    const x = a + (b - a) * (t < 0.5 ? t * 2 : 2 - t * 2);
-    loop.push(at(x, i % 2 ? width * 0.08 : 0, i % 2 ? 5 : -5));
-  }
-  visitor.animate(loop, { duration: 6000 * SPEED, iterations: Infinity, id: "zoom" });
+  await visitor.animate([at(sceneBox.width + width * 0.2, -1, 0), at(a, -1, 1)], { duration: 3000 * SPEED, easing: "linear" }).finished;
+  // ...then back and forth, back and forth, the whole time the child is guessing.
+  visitor.animate([at(a, -1, 0), at(a, 1, 0.03), at(b, 1, 0.5), at(b, -1, 0.53), at(a, -1, 1)], { duration: 6000 * SPEED, iterations: Infinity, id: "zoom" });
   visitor.dataset.barks = barks;
   visitor.dataset.patter = patter;
 }
@@ -2766,17 +2847,51 @@ async function zoomies(animal) {
   spot.style.visibility = "hidden";
   layoutMitten();
   const to = spot.getBoundingClientRect();
-  const from = visitor.getBoundingClientRect(); // wherever he is right now
+  // From wherever he is, he runs around behind the bucket, comes up the sand at the castle, and leaps!
+  const now = new DOMMatrix(getComputedStyle(visitor).transform);
+  const box = visitor.getBoundingClientRect();
   visitor.getAnimations().forEach((an) => an.cancel());
   clearInterval(+visitor.dataset.barks);
   clearInterval(+visitor.dataset.patter);
   visitor.style.visibility = "hidden";
+  const runner = document.createElement("div");
+  runner.className = "flyer";
+  runner.innerHTML = ART.dogRun();
+  Object.assign(runner.style, { width: to.width + "px", left: "0px", top: "0px", transformOrigin: "50% 100%", zIndex: 2 });
+  el.scene.appendChild(runner);
+  const tall = runner.offsetHeight;
+  // x = the middle of the dog, y = where his feet are, both on the scene
+  const pose = (x, y, size, way, tilt = 0) => ({ transform: `translate(${x - to.width / 2}px, ${y - tall}px) rotate(${tilt}deg) scale(${size * way}, ${size})` });
+  const home = el.mitten.getBoundingClientRect();
+  const start = { x: box.left + box.width / 2 - sceneBox.left, y: box.bottom - sceneBox.top, size: Math.abs(now.a) * width / to.width || 0.5 };
+  const turn = { x: Math.max(start.x, sceneBox.width * 0.86), y: start.y };
+  const jump = { x: home.right - sceneBox.left + to.width * 0.22, y: sceneBox.height * 0.95 };
+  const land = { x: to.left + to.width / 2 - sceneBox.left, y: home.top - sceneBox.top + home.height * (FLAT_SPOTS[0].y / 240) }; // down where the squished pile will be
+  const patter = setInterval(sandStep, 200 * SPEED);
+  const way = turn.x - start.x;
+  if (way > 5) await runner.animate([pose(start.x, start.y, start.size, 1), pose(turn.x, turn.y, 0.55, 1)], { duration: Math.max(300, (way / sceneBox.width) * 2400) * SPEED, easing: "linear", fill: "forwards" }).finished;
+  runner.style.zIndex = 9; // now he is in front
+  await runner.animate([{ ...pose(turn.x, turn.y, 0.55, 1), offset: 0 }, { ...pose(turn.x, turn.y, 0.55, -1), offset: 0.12 }, { ...pose(jump.x, jump.y, 0.8, -1), offset: 1 }], { duration: 1000 * SPEED, easing: "linear", fill: "forwards" }).finished;
+  clearInterval(patter);
+  // Leap! Front paws out... up in a big arc, and down on his belly.
   slideNote(300, 700, 0, 0.4, "sine", 0.12); // whee!
-  const flyer = await fly(animalArt(animal), from, to);
-  flyer.remove();
+  runner.innerHTML = ART.dogLeap();
+  const high = Math.max(tall * 0.8, sceneBox.height * 0.5); // as high as he can go and still be seen
+  const arc = [];
+  for (let i = 0; i <= 12; i++) {
+    const t = i / 12, k = 1 - t;
+    arc.push(pose(jump.x + (land.x - jump.x) * t, k * k * jump.y + 2 * k * t * (2 * high - (jump.y + land.y) / 2) + t * t * land.y, 0.8 + 0.2 * t, -1, 24 - 34 * t));
+  }
+  await runner.animate(arc, { duration: 950 * SPEED, easing: "linear", fill: "forwards" }).finished;
+  runner.remove();
   spot.innerHTML = ART[z.splatArt || "dogSplat"]();
   addLife(spot);
+  spot.style.transition = "none";
+  spot.style.bottom = ((240 - FLAT_SPOTS[0].y) / 240) * 100 + "%";
+  void spot.offsetHeight;
+  spot.style.transition = "";
   spot.style.visibility = "";
+  spot.animate([{ transform: "scale(1.12, 0.78)" }, { transform: "scale(0.97, 1.04)", offset: 0.6 }, { transform: "scale(1)" }], { duration: 500 * SPEED, easing: "ease-out" });
   // SQUISH! The castle goes flat, and everyone on it plops down onto the sand pile.
   boingSound();
   sparkle(el.mittenArea, 16);
@@ -2815,10 +2930,11 @@ async function ownerComes(owner) {
   pail.style.bottom = `calc(5% + ${width * 0.12}px)`;
   el.scene.appendChild(pail);
   const steps = [];
-  for (let i = 0; i <= 10; i++) steps.push({ transform: `translate(${(sceneBox.width - standLeft) * (1 - i / 10)}px, ${i % 2 ? -5 : 0}%)` });
-  const patter = setInterval(popSoftSound, 280 * SPEED);
+  for (let i = 0; i <= 10; i++) steps.push({ transform: `translate(${(sceneBox.width - standLeft) * (1 - i / 10)}px, 0)` });
+  ownerBox.classList.add("walking");
+  const patter = setInterval(sandStep, 280 * SPEED);
   const runMs = 3000;
-  pail.animate(steps.map((f, i) => ({ transform: f.transform + ` rotate(${i % 2 ? 10 : -10}deg)` })), { duration: runMs * SPEED, easing: "ease-out" });
+  pail.animate(steps.map((f, i) => ({ transform: f.transform + ` rotate(${i % 2 ? 4 : -4}deg)` })), { duration: runMs * SPEED, easing: "ease-out" });
   const run = ownerBox.animate(steps, { duration: runMs * SPEED, easing: "ease-out" }).finished;
   // He's already calling "Dog! Dog! Where's my dog?" as he runs in (the bubble follows him).
   const follow = setInterval(() => placeAnimalBubble(ownerBox), 60);
@@ -2829,6 +2945,7 @@ async function ownerComes(owner) {
     calling = (async () => { for (const line of owner.lookingLines) await say("animal", line, owner); })();
   }
   await run;
+  ownerBox.classList.remove("walking");
   clearInterval(patter);
 
   const dogBox = [...el.onTop.children].find((b) => b.dataset.name === (owner.dogName || "Dog"));
@@ -2874,7 +2991,7 @@ async function ownerComes(owner) {
     const dw = animalWidth(dog) * 0.6;
     const to = { left: ob.left - dw * 0.75, top: ob.bottom - dw, width: dw }; // right next to Sam
     dogBox.style.visibility = "hidden";
-    const flyer = await hop(animalArt(dog), from, to, 2);
+    const flyer = await hop(animalArt(dog), from, to, 0, 20);
     dogBox.remove();
     const sitter = document.createElement("div");
     sitter.className = "owner";
@@ -2903,27 +3020,36 @@ async function ownerComes(owner) {
   pail.style.left = spotX - bucketW / 2 + "px";
   pail.style.bottom = "5%";
 
-  // Everybody helps! The sea animals hop over and put sand IN the bucket, then hop back.
+  // Everybody helps! Each animal climbs down, walks over once, puts sand IN the bucket, and then stays still.
   if (owner.helpLine) await say("pip", owner.helpLine); // "Everybody, help! Put sand IN the bucket!"
   const target = pail.getBoundingClientRect();
+  const rk = el.bigTree.querySelector(".tier-bottom path").getBoundingClientRect();
   const helpers = [...el.inside.children, ...el.onTop.children];
+  // Turtle stands right by the bucket. The others line up beside him and by the rock.
+  const others = helpers.filter((box) => box.dataset.name !== "Turtle");
   await Promise.all(helpers.map(async (box, i) => {
     const animal = content.animals.find((a) => a.name === box.dataset.name);
     if (!animal) return;
     await wait(i * 250);
     const from = box.getBoundingClientRect();
     const w = animalWidth(animal) * 0.8;
-    // Around the bucket and beside the rock. Nobody ends up past the right edge of the screen.
-    const rk = el.bigTree.querySelector(".tier-bottom path").getBoundingClientRect();
-    const bw = target.width;
-    const xs = [rk.left - bw * 1.25 - w * 0.5, rk.left - w * 0.75, rk.left - bw * 1.25 - w * 1.3, Math.min(rk.right + w * 0.05, sceneBox.right - w * 1.05), rk.left - bw * 1.25 - w * 2.1];
-    const near = { left: xs[i % xs.length], top: groundTop + sceneBox.top - w, width: w };
+    const bw = target.width, k = others.indexOf(box);
+    const xs = [target.left - bw * 0.25 - w * 1.75, rk.left + rk.width * 0.1, target.left - bw * 0.25 - w * 2.6, Math.min(rk.right - w * 0.45, sceneBox.right - w * 1.05)];
+    const left = k < 0 ? target.left - w * 0.95 : xs[k % xs.length];
+    const near = { left, top: groundTop + sceneBox.top - w, width: w };
     box.style.visibility = "hidden";
-    const f1 = animal.travel === "fly" ? await fly(animalArt(animal), from, near) : await hop(animalArt(animal), from, near, 1);
+    let walker;
+    if (animal.travel === "fly") walker = await fly(animalArt(animal), from, near);
+    else {
+      // One little hop down to the sand, then walk.
+      const down = { left: from.left + from.width * 0.2, top: near.top, width: w };
+      const f = await hop(animalArt(animal), from, down, 0, 20);
+      f.remove();
+      walker = await walk(animalArt(animal), down, near);
+    }
     rustleSound();
     sandIntoBucket(near, target, sceneBox);
     await wait(700);
-    // They stay right here by the rock to watch.
     const stay = document.createElement("div");
     stay.className = "owner helper";
     stay.dataset.name = animal.name;
@@ -2932,10 +3058,11 @@ async function ownerComes(owner) {
     stay.style.width = w + "px";
     stay.style.left = near.left - sceneBox.left + "px";
     el.scene.appendChild(stay);
-    f1.remove();
+    walker.remove();
     box.remove();
   }));
-  if (pail.querySelector(".sand-fill")) pail.querySelector(".sand-fill").setAttribute("opacity", "1"); // the bucket is full of sand
+  const fill = (full) => { const sand = pail.querySelector(".sand-fill"); if (sand) sand.setAttribute("opacity", full ? "1" : "0"); };
+  fill(true); // the bucket is full of sand
 
   // The child decides: "Where should we build it? IN the water, or ON the rock?"
   currentAnimal = null;
@@ -2946,110 +3073,128 @@ async function ownerComes(owner) {
   const rock = el.bigTree.querySelector(".tier-bottom path").getBoundingClientRect();
   const rockTop = rock.top - sceneBox.top + rock.height * 0.04; // the flat top of the rock
   const castleW = bucketW * 1.35;
-  const pailH = bucketW * 1.1;
-  // Put the bucket at the place where its bottom edge sits at (x, y) on the scene.
+  const groundY = sceneBox.height * 0.95;
+
+  // ---- The bucket: put it where its bottom edge sits at (x, y) on the scene, "size" times as big. ----
   const pailTopNow = pail.offsetTop; // read it BEFORE switching to top, or it jumps up into the sky
   pail.style.bottom = "auto";
-  pail.style.top = pailTopNow + "px";
-  const pailNow = () => ({ x: pail.offsetLeft + bucketW / 2, y: pail.offsetTop + pailH });
-  let pailTurn = 0;
-  const movePail = async (x, y, turn, hopUp = 60, ms = 1000) => {
-    const from = pailNow();
-    const mid = { x: (from.x + x) / 2, y: Math.min(from.y, y) - hopUp };
-    const at = (p, r) => ({ left: p.x - bucketW / 2 + "px", top: p.y - pailH + "px", transform: `rotate(${r}deg)` });
-    await pail.animate([at(from, pailTurn), at(mid, (pailTurn + turn) / 2), at({ x, y }, turn)], { duration: ms * SPEED, easing: "ease-in-out" }).finished;
-    Object.assign(pail.style, at({ x, y }, turn));
-    pailTurn = turn;
+  pail.style.left = "0px";
+  pail.style.top = "0px";
+  pail.style.transformOrigin = "50% 50%";
+  const pailH = bucketW * 1.1;
+  let pailAt = { x: spotX, y: pailTopNow + pailH, size: 1, turn: 0 };
+  const pailPose = (p) => ({ transform: `translate(${p.x - bucketW / 2}px, ${p.y - pailH / 2 - (pailH / 2) * p.size}px) rotate(${p.turn}deg) scale(${p.size})` });
+  Object.assign(pail.style, pailPose(pailAt));
+  const movePail = async (to, up = 30, ms = 900) => {
+    const next = { ...pailAt, ...to };
+    const frames = [];
+    for (let i = 0; i <= 8; i++) {
+      const t = i / 8, mix = (a, b) => a + (b - a) * t;
+      frames.push(pailPose({ x: mix(pailAt.x, next.x), y: mix(pailAt.y, next.y) - up * 4 * t * (1 - t), size: mix(pailAt.size, next.size), turn: mix(pailAt.turn, next.turn) }));
+    }
+    await pail.animate(frames, { duration: ms * SPEED, easing: "ease-in-out" }).finished;
+    pailAt = next;
+    Object.assign(pail.style, pailPose(pailAt));
   };
-  const groundY = sceneBox.height * 0.95;
-  const fill = () => pail.querySelector(".sand-fill");
-  // Flip the bucket over at (x, y), lift it up, and there's a castle. Then the bucket goes down on the sand.
-  const flipAndLift = async (x, y, afterLift) => {
+
+  // ---- Turtle, from the side, with the bucket on his back. He crawls on the sand and swims in the sea. ----
+  const turtle = document.querySelector('.owner.helper[data-name="Turtle"]');
+  const raftW = turtle ? Math.max(turtle.offsetWidth, animalWidth({ art: "turtle" })) * 1.1 : bucketW * 1.6;
+  const raft = document.createElement("div");
+  raft.className = "raft";
+  raft.style.cssText = `left: 0px; top: 0px; width: ${raftW}px;`;
+  raft.innerHTML = `<span class="bob"><div class="cargo"></div>${turtle ? ART.turtleSide() : ""}</span><div class="ripple"></div>`;
+  addLife(raft);
+  const cargo = raft.querySelector(".cargo");
+  let raftAt = { x: 0, y: groundY, size: 1, way: 1 }; // way: 1 = looking left, -1 = looking right
+  const raftPose = (p) => ({ transform: `translate(${p.x - raftW / 2}px, ${p.y - raftW}px) scale(${p.size * p.way}, ${p.size})` });
+  const moveRaft = async (to, ms) => {
+    const next = { ...raftAt, ...to };
+    await raft.animate([raftPose(raftAt), raftPose(next)], { duration: ms * SPEED, easing: "ease-in-out" }).finished;
+    raftAt = next;
+    Object.assign(raft.style, raftPose(raftAt));
+  };
+  const turnRaft = (way) => (raftAt.way === way ? Promise.resolve() : moveRaft({ way }, 250));
+  // Where the bucket sits when it is on his back. (The numbers match ".cargo" in style.css.)
+  const onHisBack = () => ({ x: raftAt.x + raftW * raftAt.size * raftAt.way * 0.06, y: raftAt.y - raftW * 0.4 * raftAt.size, size: (raftW * 0.58 * raftAt.size) / bucketW, turn: 0 });
+  // While he carries it, the bucket is drawn as part of Turtle, so the two always move together.
+  const load = async (up = 20) => {
+    await movePail(onHisBack(), up, 700);
+    cargo.innerHTML = pail.innerHTML;
+    pail.style.visibility = "hidden";
+    popSoftSound();
+  };
+  const unload = () => {
+    cargo.innerHTML = "";
+    pailAt = onHisBack();
+    Object.assign(pail.style, pailPose(pailAt));
+    pail.style.visibility = "";
+  };
+  const crawl = async (to, ms) => { raft.classList.add("crawling"); await moveRaft(to, ms); raft.classList.remove("crawling"); };
+  // Turtle turns sideways, right where he is standing.
+  const turtleGetsReady = () => {
+    if (raft.isConnected) return;
+    if (turtle) {
+      raftAt.x = turtle.offsetLeft + turtle.offsetWidth / 2;
+      turtle.style.visibility = "hidden";
+    } else raftAt.x = spotX;
+    Object.assign(raft.style, raftPose(raftAt));
+    el.scene.appendChild(raft);
+  };
+
+  // Flip the bucket over at (x, y), lift it up, and there's a castle.
+  const flipAndLift = async (x, y, size, before) => {
     if (owner.flipLine) await say("pip", owner.flipLine); // "One, two, three... flip!"
+    if (before) before();
     slideNote(400, 200, 0, 0.3, "sine", 0.1);
-    await movePail(x, y, 180, 90, 1100);
+    await movePail({ x, y, turn: 180, size }, 40 * size, 1100);
     noiseBurst(0, 0.15, 300, 0.3); // thump
     await wait(400);
     const castle = document.createElement("div");
     castle.className = "owner new-castle";
     castle.innerHTML = ART.newCastle();
-    castle.style.width = castleW + "px";
-    castle.style.left = x - castleW / 2 + "px";
+    const w = castleW * size;
+    castle.style.width = w + "px";
+    castle.style.left = x - w / 2 + "px";
     castle.style.bottom = "auto";
-    castle.style.top = y - castleW * 1.2 * (114 / 120) + "px";
+    castle.style.top = y - w * 1.2 * (114 / 120) + "px";
     el.scene.insertBefore(castle, pail);
-    await movePail(x, y - castleW * 1.15, 180, 0, 700);   // lift!
-    if (fill()) fill().setAttribute("opacity", "0");       // the sand stayed behind: it's empty now
+    if (size < 1) castle.classList.add("at-sea");
+    await movePail({ y: y - w * 1.02 }, 0, 700); // lift!
+    fill(false);                                 // the sand stayed behind: it's empty now
     sparkle(castle, 10);
-    await afterLift();
     return castle;
   };
-
-  // Turtle and Crab carry the bucket on their backs, walking side by side.
-  const carriers = ["Turtle", "Crab"].map((n) => document.querySelector(`.owner.helper[data-name="${n}"]`)).filter(Boolean);
-  const carrierW = () => Math.max(...carriers.map((c) => c.offsetWidth), 1);
-  let carryAt = null; // where the carriers are standing (middle x, feet y)
-  const backTop = (feetY) => feetY - carrierW() * 0.55; // where the bucket sits on their backs
-  // Starfish tags along beside them when they build on the rock (withFriend).
-  const friend = carriers.length ? document.querySelector('.owner.helper[data-name="Starfish"]') : null;
-  const carryTo = async (cx, feetY, withBucket = true, withFriend = false) => {
-    const walkers = withFriend && friend ? [...carriers, friend] : carriers;
-    const moves = walkers.map((c, i) => {
-      const r = c.getBoundingClientRect();
-      const w = r.width;
-      const left = c === friend ? cx - carrierW() * 0.95 - w * 0.85 : cx + (i === 0 ? -w * 0.95 : -w * 0.05);
-      c.style.visibility = "hidden";
-      return hop(c.innerHTML, r, { left: sceneBox.left + left, top: sceneBox.top + feetY - w, width: w }, 2).then((f) => {
-        Object.assign(c.style, { left: left + "px", bottom: "auto", top: feetY - w + "px", visibility: "" });
-        f.remove();
-      });
-    });
-    const ride = withBucket ? movePail(cx, backTop(feetY), 0, 50, 1350) : Promise.resolve();
-    await Promise.all([...moves, ride]);
-    carryAt = { x: cx, y: feetY };
-  };
-  const ontoBacks = () => movePail(carryAt.x, backTop(carryAt.y), 0, 60, 800);
 
   if (where === "in") {
     // Pip says the child's choice back: "IN the water! Let's try it!"
     if (owner.inWaterLine) await say("pip", owner.inWaterLine);
-    const waterX = sceneBox.width * 0.86;
-    const waterY = sceneBox.height - (600 - 430) * Math.max(sceneBox.width / 1000, sceneBox.height / 600); // out in the waves
-    // Turtle and Crab pick up the bucket on their backs and carry it out into the water.
-    if (carriers.length) {
-      await carryTo(spotX, groundY, false);
-      await ontoBacks();
-      await carryTo(waterX - castleW * 1.1, waterY + carrierW() * 0.15);
-    } else await movePail(waterX - castleW, waterY, 0, 70, 1200);
-    // The others come to help too.
-    const helpers = [...document.querySelectorAll(".owner.helper")].filter((h) => !carriers.includes(h));
-    const homes = helpers.map((h) => h.getBoundingClientRect());
-    await Promise.all(helpers.map(async (h, i) => {
-      await wait(i * 200);
-      const hb = homes[i];
-      const ex = sceneBox.left + waterX + castleW * 0.7 + i * hb.width * 0.8;
-      const to = { left: ex, top: sceneBox.top + waterY - hb.width * 0.7, width: hb.width * 0.8 };
-      h.style.visibility = "hidden";
-      h.flyer = await hop(h.innerHTML, hb, to, 2);
-    }));
+    const seaScale = Math.max(sceneBox.width / 1000, sceneBox.height / 600);
+    const seaY = (y) => sceneBox.height - (600 - y) * seaScale; // a height in the beach picture (1000 x 600) on the screen
+    const seaX = sceneBox.width * 0.31, far = 0.72;             // out on the left, behind the squished sandcastle
+    const shore = { x: Math.min(sceneBox.width * 0.78, spotX + raftW * 0.35), y: seaY(470) };
+    const beside = { x: seaX + (castleW * far) / 2 + raftW * far * 0.45, y: seaY(420) };
+    // Turtle takes the bucket on his back...
+    turtleGetsReady();
+    await crawl({ x: spotX, y: groundY + 2 }, 700);
+    await load();
+    // ...crawls down to the water, and swims slowly out to the left.
+    await crawl({ x: shore.x, y: shore.y, size: 0.84 }, 1500);
+    raft.classList.add("at-sea");
+    noiseBurst(0, 0.7, 700, 0.18); // splash
+    const paddle = setInterval(() => { if (audio && soundOn) noiseBurst(0, 0.4, 600, 0.06); }, 900 * SPEED);
+    await moveRaft({ x: beside.x, y: beside.y, size: far }, 4200);
+    clearInterval(paddle);
+    // He tips it over, and there's a castle in the water!
+    const wet = await flipAndLift(seaX, seaY(436), far, () => { unload(); pail.style.zIndex = 2; });
+    await load(10);
+    pail.style.zIndex = "";
+    // He swims back with the empty bucket. Everyone else is watching from the sand.
+    await turnRaft(-1);
+    await moveRaft({ x: shore.x, y: shore.y, size: 0.84 }, 3200);
+    raft.classList.remove("at-sea");
+    await crawl({ x: spotX, y: groundY + 2, size: 1 }, 1300);
     await wait(300);
-    // Flip! Then the bucket goes back on their backs, and everyone heads back to the sand.
-    const wet = await flipAndLift(waterX, waterY, async () => {
-      if (carriers.length) await ontoBacks(); else await movePail(spotX, groundY, 0, 70, 900);
-    });
-    await Promise.all([
-      carriers.length ? carryTo(spotX, groundY) : Promise.resolve(),
-      ...helpers.map(async (h, i) => {
-        const f = h.flyer;
-        if (!f) return;
-        const fb = f.getBoundingClientRect();
-        f.remove();
-        const back = await hop(h.innerHTML, fb, homes[i], 2);
-        back.remove();
-        h.style.visibility = "";
-      }),
-    ]);
-    await wait(500);
     // Whoosh! A big, gentle wave as wide as the whole ocean rolls in over the castle,
     // then slides back out to sea. The castle melts down into the water as it goes.
     const wb = wet.getBoundingClientRect();
@@ -3061,8 +3206,9 @@ async function ownerComes(owner) {
     wave.className = "big-wave";
     wave.innerHTML = `<svg viewBox="0 0 1000 100" preserveAspectRatio="none" width="100%" height="100%">
       <defs><linearGradient id="bw-g" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#4fb3d9" stop-opacity="0"/><stop offset="0.35" stop-color="#4fb3d9" stop-opacity="0.9"/>
-        <stop offset="0.85" stop-color="#7fcbe6" stop-opacity="0.95"/></linearGradient></defs>
+        <stop offset="0" stop-color="#3fb4dc" stop-opacity="0"/><stop offset="0.35" stop-color="#45bfdd" stop-opacity="0.9"/>
+        <stop offset="0.85" stop-color="#8fe3dc" stop-opacity="0.95"/></linearGradient></defs>
+      <image href="art/foam.webp" x="0" y="52" width="1000" height="50" preserveAspectRatio="none"/>
       <path d="M0 0 H1000 V84 Q975 96 950 86 Q925 76 900 88 Q875 98 850 86 Q825 76 800 88 Q775 98 750 86 Q725 76 700 88 Q675 98 650 86 Q625 76 600 88 Q575 98 550 86 Q525 76 500 88 Q475 98 450 86 Q425 76 400 88 Q375 98 350 86 Q325 76 300 88 Q275 98 250 86 Q225 76 200 88 Q175 98 150 86 Q125 76 100 88 Q75 98 50 86 Q25 76 0 88 Z" fill="url(#bw-g)"/>
       <path d="M0 88 Q25 76 50 86 Q75 98 100 88 Q125 76 150 86 Q175 98 200 88 Q225 76 250 86 Q275 98 300 88 Q325 76 350 86 Q375 98 400 88 Q425 76 450 86 Q475 98 500 88 Q525 76 550 86 Q575 98 600 88 Q625 76 650 86 Q675 98 700 88 Q725 76 750 86 Q775 98 800 88 Q825 76 850 86 Q875 98 900 88 Q925 76 950 86 Q975 98 1000 84" stroke="#ffffff" stroke-width="7" fill="none" stroke-linecap="round" opacity="0.95"/>
     </svg>`;
@@ -3094,43 +3240,44 @@ async function ownerComes(owner) {
     await gone;
     if (owner.tryRockLine) await say("pip", owner.tryRockLine); // "Let's try ON the rock!"
     // Fill it up again, quick!
-    const helper = document.querySelector(".owner.helper");
-    if (helper) { rustleSound(); sandIntoBucket(helper.getBoundingClientRect(), pail.getBoundingClientRect(), sceneBox); }
+    const helper = document.querySelector('.owner.helper:not([data-name="Turtle"])');
+    if (helper) { rustleSound(); sandIntoBucket(helper.getBoundingClientRect(), cargo.getBoundingClientRect(), sceneBox); }
     await wait(800);
-    if (fill()) fill().setAttribute("opacity", "1");
-  } else if (owner.onRockLine) {
-    await say("pip", owner.onRockLine); // "ON the rock! Good idea!"
+    fill(true);
+    cargo.innerHTML = pail.innerHTML;
+  } else {
+    if (owner.onRockLine) await say("pip", owner.onRockLine); // "ON the rock! Good idea!"
+    turtleGetsReady();
+    await crawl({ x: spotX, y: groundY + 2 }, 700);
+    await load();
   }
 
-  // ON the rock! Turtle and Crab carry the bucket over to the rock, with Starfish beside them, then... flip!
+  // ON the rock! Turtle carries the bucket to the foot of the rock, and Sam walks over to flip it.
   const rockX = rock.left - sceneBox.left + rock.width / 2;
-  if (carriers.length) {
-    if (!carryAt) { await carryTo(spotX, groundY, false, true); await ontoBacks(); }
-    await carryTo(rock.left - sceneBox.left + carrierW() * 0.35, groundY, true, true); // right at the foot of the rock
+  await turnRaft(-1);
+  const samLeft = Math.max(ownerBox.offsetLeft, rockX - castleW / 2 - width * 0.76);
+  await Promise.all([
+    crawl({ x: rock.left - sceneBox.left - raftW * 0.1 }, 1300),
+    (async () => {
+      ownerBox.classList.add("walking");
+      await ownerBox.animate([{ transform: "none" }, { transform: `translateX(${samLeft - ownerBox.offsetLeft}px)` }], { duration: 1500 * SPEED, easing: "ease-in-out" }).finished;
+      ownerBox.classList.remove("walking");
+      ownerBox.style.left = samLeft + "px";
+    })(),
+  ]);
+  // Sam's hand, where the little bucket hangs
+  const hand = { x: samLeft + width * 0.66 + (width * 0.3) / 2, y: groundY - width * 0.12, size: (width * 0.3) / bucketW, turn: 0 };
+  await flipAndLift(rockX, rockTop, 1, unload);
+  // The empty bucket goes back in Sam's hand, and Turtle turns to look at the new castle.
+  await movePail(hand, 20, 900);
+  if (turtle) {
+    // He crawls out of the way, next to Sam.
+    await turnRaft(1);
+    await crawl({ x: samLeft + width * 0.08 }, 1100);
+    turtle.style.left = raftAt.x - turtle.offsetWidth / 2 + "px";
+    turtle.style.visibility = "";
   }
-  const castle = await flipAndLift(rockX, rockTop, async () => {
-    // The empty bucket comes straight back down onto Turtle and Crab's backs,
-    // and they carry it over to Sam, who holds it again. (It never floats by itself.)
-    const small = width * 0.3;
-    const hand = { left: ownerBox.offsetLeft + width * 0.66, top: groundY - width * 0.12 - small * 1.1 };
-    if (carriers.length) {
-      await ontoBacks();
-      const home = carryAt.x;
-      await carryTo(hand.left + small / 2 + carrierW() * 0.9, groundY);
-      const from = { left: pail.offsetLeft, top: pail.offsetTop };
-      const end = { left: hand.left + "px", top: hand.top + "px", width: small + "px", transform: "rotate(0deg)" };
-      await pail.animate([{ left: from.left + "px", top: from.top + "px", width: bucketW + "px", transform: "rotate(0deg)" }, end],
-        { duration: 600 * SPEED, easing: "ease-in-out" }).finished;
-      Object.assign(pail.style, end);
-      await carryTo(home, groundY, false); // back beside the rock
-    } else {
-      const from = { left: pail.offsetLeft, top: pail.offsetTop };
-      const end = { left: hand.left + "px", top: hand.top + "px", width: small + "px", transform: "rotate(0deg)" };
-      await pail.animate([{ left: from.left + "px", top: from.top + "px", width: bucketW + "px", transform: `rotate(${pailTurn}deg)` }, end],
-        { duration: 900 * SPEED, easing: "ease-in-out" }).finished;
-      Object.assign(pail.style, end);
-    }
-  });
+  raft.remove();
   chimeSound();
   await wait(500);
   if (owner.newCastleLine) await say("pip", owner.newCastleLine); // "Look! A new sandcastle ON the rock!"
@@ -3141,7 +3288,7 @@ function sandIntoBucket(near, target, sceneBox) {
   for (let i = 0; i < 6; i++) {
     const g = document.createElement("div");
     g.className = "snow-clump";
-    g.style.background = ["#e3c487", "#efd398", "#d9b36e"][i % 3];
+    g.style.background = ["#dcb87c", "#ecca90", "#cda262"][i % 3];
     g.style.zIndex = 10;
     const sx = near.left - sceneBox.left + near.width / 2;
     const sy = near.top - sceneBox.top + near.width * 0.8;
@@ -3355,7 +3502,7 @@ function resetScene() {
   el.mittenArea.getAnimations().forEach((a) => a.cancel()); // the sandcastle is back in one piece
   tumblers.splice(0).forEach((t) => t.remove());
   clearInterval(hearts);
-  document.querySelectorAll(".sand-mound, .wash, .owner, .fade-out").forEach((x) => x.remove());
+  document.querySelectorAll(".sand-mound, .wash, .owner, .raft, .fade-out").forEach((x) => x.remove());
   // The beach: the sandcastle is back up, the sun is back up in the sky.
   castleFlat = false;
   saidBucketFull = false;
@@ -3411,7 +3558,14 @@ window.addEventListener("unhandledrejection", (e) =>
   sun.id = "sun";
   el.scene.insertBefore(sun, el.backdrop);
 }
+el.scene.insertAdjacentHTML("beforeend", '<img id="perch" src="art/perch.webp" alt="">'); // Pip's driftwood branch
 place(el.backdrop, ART.backdrop());
+{ // the umbrella and the grass, in front of anyone out by the water
+  const front = document.createElement("div");
+  front.id = "front-layer";
+  front.innerHTML = ART.frontLayer();
+  el.mittenArea.before(front);
+}
 { // the front of the bucket sits in front of the animals inside it
   const bars = document.createElement("div");
   bars.id = "window-bars";
@@ -3433,8 +3587,12 @@ fetch("content.json")
     content = data;
     showMicTip();
     document.body.classList.toggle("big-pictures", content.settings.bigButtonPictures !== false);
-    el.startButton.textContent = content.settings.startButton || "Start";
-    el.startButton.disabled = false;
+    el.startButton.textContent = "Getting ready...";
+    // Wait for the pictures (but never more than 12 seconds).
+    Promise.race([picturesReady, new Promise((done) => setTimeout(done, 12000))]).then(() => {
+      el.startButton.textContent = content.settings.startButton || "Start";
+      el.startButton.disabled = false;
+    });
     downloadRecordingsEarly(); // get the recordings ready while the start screen shows
   })
   .catch((error) => {
