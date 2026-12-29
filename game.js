@@ -1076,6 +1076,8 @@ function lineStarted(ms, recorded = false) {
 // So when the child taps Start, we "unlock" one sound player (and the computer voice)
 // by starting them silently, then use that same player for every recording.
 const voicePlayer = new Audio();
+// Stops the line that is playing now, because the child has already answered. say() then goes on.
+let hushVoice = () => {};
 const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
 function unlockSound() {
   voicePlayer.src = SILENCE;
@@ -1095,7 +1097,9 @@ function playRecording(folder, text) {
     const sound = voicePlayer; // one player for every line (see unlockSound, for iPhones)
     // Safety net: if a phone never starts (or never finishes) the sound, keep the story going.
     let done = false;
-    const finish = (played) => { if (!done) { done = true; clearTimeout(timer); resolve(played); } };
+    const finish = (played) => { if (!done) { done = true; clearTimeout(timer); if (hushVoice === hush) hushVoice = () => {}; resolve(played); } };
+    const hush = () => { if (!done) { sound.pause(); finish(true); } };
+    hushVoice = hush;
     let timer = setTimeout(() => { sound.pause(); finish(false); }, 6000); // never started: use the computer voice
     sound.onplaying = () => {
       const ms = (isFinite(sound.duration) && sound.duration ? sound.duration : 5) * 1000;
@@ -1150,7 +1154,9 @@ if ("speechSynthesis" in window) {
 
 // Say some words out loud: a recording if there is one, otherwise the built-in voice.
 // Waits until the words are finished.
+let hushed = false; // true when a computer-voice line was stopped partway
 async function speak(text, pitch = 1, folder = "pip") {
+  hushed = false;
   // Words in CAPITALS are just for emphasis on screen. Say them normally.
   const spoken = text.replace(/\b[A-Z]{2,}(['’]S)?\b/g, (word) => word.toLowerCase());
   // If the voice is off or missing, pause about as long as reading the words would take.
@@ -1165,6 +1171,7 @@ async function speak(text, pitch = 1, folder = "pip") {
   // says it a little slower, louder and higher, with a tiny pause after it.
   if (/\b[A-Z]{2,}\b/.test(text)) {
     for (const part of text.split(/(\b[A-Z]{2,}(?:['’]S)?\b)/).filter((p) => p && p.trim())) {
+      if (hushed) break;
       const stressed = /^[A-Z]{2,}(['’]S)?$/.test(part);
       await speakPart(stressed ? part.toLowerCase() : part, pitch * (stressed ? 1.15 : 1), stressed, folder);
       if (stressed) await wait(150);
@@ -1189,7 +1196,9 @@ function speakPart(spoken, pitch, stressed, folder = "pip") {
     utterance.volume = softVoice ? 0.7 : 1;
 
     let done = false;
-    const finish = () => { if (!done) { done = true; resolve(); } };
+    const finish = () => { if (!done) { done = true; if (hushVoice === hush) hushVoice = () => {}; resolve(); } };
+    const hush = () => { hushed = true; speechSynthesis.cancel(); finish(); };
+    hushVoice = hush;
     utterance.onend = finish;
     utterance.onerror = finish;
     // Safety net: if the browser never says "finished", keep the story going anyway.
@@ -1627,9 +1636,12 @@ function listenOnce(onTalking = () => {}) {
     // with very short words). Stop there, which also pushes Chrome to send its best guess, so the
     // child isn't left waiting for the rest of the turn.
     voice.ms = 0;
+    voice.deaf = false;
+    voice.noticed = false;
+    el.mic && el.mic.classList.remove("heard");
     const voiceCheck = setInterval(() => {
       if (done || stopping || talking || heard.length || maybeHeard.length || !voiceHeard()) return;
-      if (performance.now() - voice.last < 2000 + (boosted ? boostHold() : 0)) return;
+      if (performance.now() - voice.last < quietAfterVoice() + (boosted ? boostHold() : 0)) return;
       stopping = true;
       clearTimeout(timer);
       try { rec.stop(); } catch (e) {}
@@ -1652,6 +1664,7 @@ function listenOnce(onTalking = () => {}) {
         const now = [];
         for (let i = 0; i < newest.length; i++) now.push(newest[i].transcript.toLowerCase().trim());
         const add = (list) => [...new Set([...now, ...list])].filter(Boolean);
+        if (now.some(Boolean) && !isSpeaking) pipHeardYou();
         if (newest.isFinal === false) maybeHeard = add(maybeHeard);
         else heard = add(heard);
       };
@@ -1705,6 +1718,197 @@ function listenOnce(onTalking = () => {}) {
   });
 }
 
+// ---------- LISTEN SOONER ("Who is it?") ----------
+// Children often name the animal as soon as they see it, before Pip asks. So the pictures and the
+// microphone are ready while the animal arrives ("listenEarly" in content.json).
+// Until Pip has finished asking, ONLY a clear animal name counts, because the microphone hears Pip
+// too (she never says the animal's name in her question). After that, any guess counts, as always.
+// The early microphone is for Chrome on a computer. Phones and tablets get the early pictures to tap.
+const EARLY_DEAF = 150; // after Pip's last word, wait this long (in thousandths of a second) before noticing voices
+
+// The clear names of this turn's animals, without the sound-alikes ("how" for Owl): Pip's own words
+// ("Who is it?") might be misheard as one of those.
+function clearNames(animal) {
+  // "star" and "star fish" are clear enough for Starfish, and "bears" for Bear.
+  const name = animal.name.toLowerCase();
+  const own = (animal.steps[0].choices || []).filter((c) => c.picture === animal.art).flatMap((c) => c.listenFor || []);
+  const alike = own.map((w) => [w, w.replace(/ /g, "")]).filter(([, w]) => w.startsWith(name) || (w.length > 3 && name.startsWith(w)));
+  return [animal.name, ...(animal.names || [animal.art]), ...alike.map(([w]) => w)];
+}
+function saidAClearName(guesses) {
+  const others = (currentAnimal.otherNames || []).flatMap((o) => o.listenFor || []);
+  const spanish = ((currentAnimal.spanish || {}).listenFor || []).slice(0, 2);
+  return heardAny(guesses, [...content.animals.flatMap(clearNames), ...others, ...spanish]);
+}
+
+let earlyTurn = null; // the early turn that is going on now, or null
+function startEarlyTurn(step) {
+  if (content.settings.listenEarly === false || !step || !step.choices || step.needsAChoice || step.jumpOut) return null;
+  lastLines = []; // "Hear it again" has nothing to say yet
+  const turn = (earlyTurn = { asked: false, result: null, usedMic: false, stop: () => {}, pipIsDone: () => { turn.asked = true; } });
+  turn.tapped = showChoices(step);
+  el.choices.classList.remove("locked");
+  const canListen = micReady() && content.settings.voiceCounts !== false && micMeter && micMeter.stream;
+  const heard = canListen ? listenEarly(step, turn) : Promise.resolve(null);
+  // Finishes with the child's answer. If the microphone's part ends without one, the usual turn takes over.
+  turn.answer = Promise.race([turn.tapped.then((tap) => ({ tap })), heard]);
+  Promise.race([turn.tapped.then((tap) => ({ tap })), heard.then((h) => h || new Promise(() => {}))]).then((result) => {
+    turn.result = result;
+    turn.stop();
+    // Still on the way (like Starfish, drifting in)? Hurry up, so the child isn't left waiting.
+    if (turn.arriving) el.visitor.getAnimations().forEach((move) => move.updatePlaybackRate(3));
+    if (!turn.asked) hushVoice(); // the child already answered, so Pip doesn't need to finish asking
+  });
+  // For the story: "wait for this, unless the child answers first".
+  turn.unlessAnswered = (promise) => Promise.race([promise, new Promise((go) => {
+    const check = setInterval(() => { if (turn.result) { clearInterval(check); go(); } }, 50);
+    promise.then(() => clearInterval(check));
+  })]);
+  return turn;
+}
+
+// Listen from the moment the animal is in view. Gives back the child's answer, or null if there was none.
+function listenEarly(step, turn) {
+  return new Promise((resolve) => {
+    const options = step.choices.map((c) => ({ ...toChoice(c, true), goes: c.goes, recast: c.recast, listenFor: c.listenFor || [c.text] }));
+    const listenMs = (content.settings.listenSeconds || 7) * 1000;
+    let rec = null, done = false, startedAt = 0, endsAt = Infinity, leftover = null, lastCall = false;
+    expecting = expectedWords(step, options);
+    turn.usedMic = true;
+    voice.ms = 0;
+    voice.deaf = true;     // Pip and the animals make sounds now: a voice alone doesn't count yet
+    voice.noticed = false;
+
+    const finish = (answer) => {
+      if (done) return;
+      done = true;
+      clearInterval(check);
+      voice.deaf = false;
+      currentListener = null;
+      try { rec && rec.abort(); } catch (e) {}
+      el.mic && el.mic.classList.remove("listening");
+      el.pip.classList.remove("ear");
+      quietMusic(false);
+      resolve(answer);
+    };
+    const answerWith = (guesses) => {
+      showHeard(guesses);
+      pipHeardYou();
+      finish(matchSpeech(step, options, guesses));
+    };
+
+    const start = () => {
+      if (done) return;
+      rec = new Recognizer();
+      rec.lang = "en-US";
+      rec.maxAlternatives = 5;
+      rec.interimResults = true;
+      rec.continuous = true; // keep listening, right through Pip's question
+      const boostTrack = boostedVoice();
+      if (wordHelper === "on") useWordHelper(rec);
+      rec.onresult = (event) => {
+        if (done) return;
+        const newest = event.results[event.results.length - 1];
+        const guesses = [];
+        for (let i = 0; i < newest.length; i++) guesses.push(newest[i].transcript.toLowerCase().trim());
+        if (newest.isFinal === false) {
+          // Not finished yet, but the right name is already there: no need to wait.
+          if (heardAny(guesses, clearNames(currentAnimal)) && matchSpeech(step, options, guesses).named) answerWith(guesses);
+          return;
+        }
+        if (saidAClearName(guesses)) return answerWith(guesses);
+        // Not a name. Once Pip is done and a voice was heard, it's the child's guess ("Kitty!").
+        // (Kept for a moment first: it could still be Pip's own question, arriving late.)
+        const pips = new Set(wordsIn([animalQuestion(step)].join(" ")));
+        if (guesses[0] && !wordsIn(guesses[0]).every((word) => pips.has(word))) leftover = { guesses, at: performance.now() };
+      };
+      rec.onerror = (event) => {
+        if (wordHelper === "on" && !["no-speech", "aborted", "not-allowed"].includes(event.error)) { wordHelper = "stopped: " + event.error; return; }
+        if (boostTrack && !["no-speech", "aborted"].includes(event.error)) { boostFailed = true; return; }
+        if (["not-allowed", "service-not-allowed", "network", "audio-capture"].includes(event.error)) {
+          micAllowed = false;
+          el.mic && el.mic.classList.add("hidden");
+        }
+      };
+      rec.onend = () => {
+        if (done) return;
+        if (!micAllowed) return finish(null);
+        if (lastCall) return countTheVoice();
+        setTimeout(start, performance.now() - startedAt < 400 ? 400 : 0);
+      };
+      startedAt = performance.now();
+      try {
+        if (boostTrack) rec.start(boostTrack); else rec.start();
+      } catch (e) { finish(null); } // the usual turn tries again
+    };
+
+    // The child said something, but not a name we know (or Chrome sent no words): it's still a guess.
+    const countTheVoice = () => {
+      if (done) return;
+      if (leftover) return answerWith(leftover.guesses);
+      showHeard([]);
+      finish({ gaveUp: true, heard: true, option: options[0] });
+    };
+
+    // Pip has finished asking: from now on, any guess counts.
+    turn.pipIsDone = () => {
+      if (turn.asked) return;
+      turn.asked = true;
+      endsAt = performance.now() + listenMs;
+      if (!done) el.pip.classList.add("ear"); // Pip leans in to listen
+      setTimeout(() => { if (!done) { voice.ms = 0; voice.deaf = false; } }, EARLY_DEAF);
+    };
+    const check = setInterval(() => {
+      if (done || !turn.asked || isSpeaking) return;
+      const now = performance.now();
+      if (voiceHeard()) {
+        const quietFor = now - voice.last;
+        if (leftover && now - leftover.at > 700 && quietFor > 500) return answerWith(leftover.guesses);
+        // A voice, then quiet, and no name yet. Stopping makes Chrome send its best guess now.
+        if (!lastCall && quietFor > quietAfterVoice() + (boostedVoice() ? boostHold() : 0)) {
+          lastCall = true;
+          setTimeout(countTheVoice, 1500);
+          try { rec.stop(); } catch (e) {}
+        }
+        if (lastCall || now < endsAt + 4000) return; // let the child finish
+      }
+      if (now > endsAt) finish(null);
+    }, 100);
+
+    currentListener = {
+      abort() { finish(null); },
+      moreTime() { endsAt = performance.now() + listenMs; },
+    };
+    turn.stop = () => finish(null);
+    showMicButton().addEventListener("click", () => { if (currentListener) currentListener.moreTime(); });
+    el.mic.classList.add("listening");
+    showHeard(null);
+    quietMusic(true);
+    start();
+  });
+}
+// Everything Pip says before "Who is it?" is answered, to tell her words from the child's.
+function animalQuestion(step) {
+  return [currentAnimal.arrivingLine || "", ...step.lines.map((line) => line.text), "who whose who's is it this that the"].join(" ");
+}
+
+// ---------- "I HEARD YOU" ----------
+// As soon as the microphone notices the child's voice, Pip gives a happy hop and the microphone
+// turns green, so the child knows they were heard, even if Chrome never sends the words.
+function pipHeardYou() {
+  if (voice.noticed) return;
+  voice.noticed = true;
+  if (el.mic) el.mic.classList.add("heard");
+  el.pip.classList.remove("heard-you");
+  void el.pip.offsetWidth; // restart the hop
+  el.pip.classList.add("heard-you");
+  setTimeout(() => el.pip.classList.remove("heard-you"), 700);
+}
+// After a voice with no words from Chrome, how long it must be quiet before the story goes on.
+function quietAfterVoice() {
+  return 1000 * (content.settings.quietAfterVoice ?? 1.2);
+}
+
 // Stop listening right away (for example, when the child taps a button instead).
 function stopListening() {
   if (currentListener) currentListener.abort();
@@ -1720,7 +1924,8 @@ let micMeter = null;
 // It also notices a VOICE (a steady hum, like all voices have; not a bump, a clap or a rustle).
 // Sometimes Chrome sends no words for a very short answer like "Owl!". Then the voice still
 // counts as a guess or a try ("voiceCounts" in content.json), but never as "in" or "on".
-const voice = { ms: 0, last: 0, floor: null, at: 0 }; // how long the child talked this turn, and when it ended
+// "deaf" = don't count voices now. "noticed" = Pip already showed that she heard this turn.
+const voice = { ms: 0, last: 0, floor: null, at: 0, deaf: false, noticed: false, quietUntil: 0 }; // how long the child talked this turn, and when it ended
 function voiceHeard() {
   return content.settings.voiceCounts !== false && voice.ms >= 120;
 }
@@ -1753,7 +1958,11 @@ function noticeVoice(samples, sampleRate, loudness) {
   if (voice.floor === null) voice.floor = Math.min(loudness, -55);
   voice.floor = loudness < voice.floor ? loudness : voice.floor + passed * 0.001;
   if (loudness < Math.max(voice.floor + 10, content.settings.micQuietLevel ?? -50)) return;
-  if (soundsLikeAVoice(samples, sampleRate)) { voice.ms += passed; voice.last = now; }
+  if (soundsLikeAVoice(samples, sampleRate)) {
+    voice.ms += passed;
+    voice.last = now;
+    if (voiceHeard()) pipHeardYou();
+  }
 }
 
 // ---------- BOOST FOR QUIET VOICES (a test, off unless it's turned on) ----------
@@ -1814,7 +2023,7 @@ async function openMicMeter() {
     const draw = () => {
       meter.frame = requestAnimationFrame(draw);
       if (!el.mic || !el.mic.isConnected) return;
-      const listening = el.mic.classList.contains("listening");
+      const listening = el.mic.classList.contains("listening") && !isSpeaking;
       let target = 0;
       if (listening) {
         ears.getFloatTimeDomainData(samples);
@@ -1823,7 +2032,8 @@ async function openMicMeter() {
         const loudness = 20 * Math.log10(Math.sqrt(sum / samples.length) + 1e-6);
         const quiet = content.settings.micQuietLevel ?? -50;
         const loud = content.settings.micLoudLevel ?? -20;
-        noticeVoice(samples, audio.sampleRate, loudness);
+        // (Not while Pip talks or an animal makes a noise: that isn't the child.)
+        if (!voice.deaf && !isSpeaking && performance.now() > voice.quietUntil) noticeVoice(samples, audio.sampleRate, loudness);
         target = Math.min(1, Math.max(0, (loudness - quiet) / (loud - quiet)));
       }
       meter.size += (target - meter.size) * (target > meter.size ? 0.5 : 0.08); // grows fast, shrinks slowly
@@ -1947,24 +2157,31 @@ function showMicButton() {
 
 // Ask one question: say the lines, then the child answers by TALKING (microphone)
 // or by TAPPING a button. There are no wrong answers.
-async function askStep(step) {
-  el.choices.classList.add("locked");
-  let tapped = null;
+// early = the turn that began while the animal was arriving (see LISTEN SOONER), or null.
+async function askStep(step, early = null) {
+  if (!early) el.choices.classList.add("locked");
+  let tapped = early ? early.tapped : null;
+  let tappedAlready = null; // the child tapped while Pip was still asking
   for (const [i, line] of step.lines.entries()) {
+    if (early && early.result) break; // already answered: no need to ask
     // In / On questions: the buttons come up with the LAST line ("Should he go IN the mitten
     // or ON the mitten?"), and each one softly lights up while Pip says its words.
     if (step.needsAChoice && i === step.lines.length - 1) {
+      // The child can tap as soon as they're ready. Then Pip stops asking.
       tapped = showChoices(step);
-      el.choices.classList.add("locked"); // no taps until Pip finishes the question
+      el.choices.classList.remove("locked");
+      let asking = true;
+      tapped.then((tap) => { tappedAlready = tap; if (asking) hushVoice(); });
       onLineStart = (ms, recorded) => hintButtons(line.text, ms, recorded);
       await say(line.who, line.text);
+      asking = false;
       onLineStart = null;
-      el.choices.classList.remove("locked");
     } else {
       await say(line.who, line.text);
     }
   }
   lastLines = step.lines;
+  if (early) early.pipIsDone();
   // A step with no buttons (like Pip's "It's Owl!") is just Pip talking: no turn for the child.
   if (!step.choices && !step.answer) return null;
   const promptButtons = step.choices
@@ -1978,7 +2195,9 @@ async function askStep(step) {
 
   // The buttons appear. "tapped" finishes when the child taps one.
   if (!tapped) tapped = showChoices(step);
-  const answer = micReady() ? await talkOrTap(step, tapped) : { tap: await tapped };
+  let answer = tappedAlready ? { tap: tappedAlready } : null;
+  if (!answer && early) answer = early.result || (await early.answer);
+  if (!answer) answer = micReady() ? await talkOrTap(step, tapped, early && early.usedMic ? 1 : 0) : { tap: await tapped };
   stopListening();
 
   // ----- The child TAPPED a button -----
@@ -2096,20 +2315,21 @@ function hasRecording(line) {
 }
 
 // Listen for the child's answer, up to 2 tries. Tapping a button works at any time.
-async function talkOrTap(step, tapped) {
+// triesUsed = 1 when the child already had an early turn.
+async function talkOrTap(step, tapped, triesUsed = 0) {
   // The same answer list showChoices uses, plus the key words for each choice.
   const options = step.choices
     ? step.choices.map((c) => ({ ...toChoice(c, true), goes: c.goes, recast: c.recast, listenFor: c.listenFor || [c.text] }))
     : [toChoice(step.answer, true), ...(step.otherChoices || []).map((c) => toChoice(c, false))];
   expecting = expectedWords(step, options);
   await waitUntilUnlocked(); // wait until the buttons are ready
-  const mic = showMicButton();
+  const mic = el.mic && el.mic.isConnected ? el.mic : showMicButton();
   // Tapping the microphone starts the child's turn over, with the whole time to talk.
   mic.addEventListener("click", () => { if (currentListener) currentListener.moreTime(); });
 
   const tries = step.tries || content.settings.micTries || 2;
   let heardSomething = false; // did the child say anything at all? (for praising a try)
-  for (let attempt = 1; attempt <= tries; attempt++) {
+  for (let attempt = 1 + triesUsed; attempt <= Math.max(tries, 1 + triesUsed); attempt++) {
     const result = await Promise.race([
       tapped.then((tap) => ({ tap })),
       listenOnce().then((guesses) => ({ guesses })),
@@ -2570,10 +2790,11 @@ async function playRound(animal) {
   for (const line of animal.beforePeek || []) await say("pip", line);
   place(el.visitor, animalArt(animal)); // the animal appears (still hidden behind the tree) only now
   await peekAroundTree(animal);
+  const early = startEarlyTurn(animal.steps[0]); // the pictures and the microphone are ready now (LISTEN SOONER)
   const breathing = setInterval(coldBreath, 1600 * SPEED);
   coldBreath();
-  await animalNoise(animal); // a clue: hoot, growl, squeak...
-  await wait(500);
+  const noise = animalNoise(animal).then(() => wait(500)); // a clue: hoot, growl, squeak...
+  await (early ? early.unlessAnswered(noise) : noise); // (if the child already answered, the story goes on)
 
   // (2)-(3) The questions from content.json, in order.
   // A step with "jumpOut" makes the animal jump out from behind the tree first.
@@ -2614,7 +2835,11 @@ async function playRound(animal) {
       await praiseRightName();
       continue;
     }
-    const answer = await askStep(step);
+    // After the first animal, the child knows the question. Pip asks the short way
+    // ("IN the mitten, or ON the mitten?"), so the child can answer sooner.
+    const short = step.needsAChoice && step.askAgain && content.settings.shortQuestionAfterFirst !== false && content.animals.indexOf(animal) > 0;
+    const asked = short ? { ...step, lines: [...step.lines.slice(0, -1), { who: "pip", text: step.askAgain }] } : step;
+    const answer = await askStep(asked, step === animal.steps[0] ? early : null);
     if (answer === "in" || answer === "on") chosen = answer;
   }
   if (!el.visitor.classList.contains("out")) await jumpOut(animal);

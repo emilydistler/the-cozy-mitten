@@ -91,6 +91,12 @@
     "boostHoldSeconds_note": "Part of the boost test: how long the voice waits before it goes to Chrome, so the start of a quick word isn't lost.",
     "voiceCounts": true,
     "voiceCounts_note": "true = if the microphone hears a voice but Chrome sends no words, it counts as a guess for \"Who is it?\" and as a try for \"Say it with me\". For in / on, Pip decides (see letsPut). (Chrome on a computer only.)",
+    "listenEarly": true,
+    "listenEarly_note": "true = on \"Who is it?\", the pictures and the microphone are ready as soon as the animal can be seen. Until Pip finishes asking, only an animal's name counts. (Early listening: Chrome on a computer only. Early pictures to tap: everywhere.)",
+    "shortQuestionAfterFirst": true,
+    "shortQuestionAfterFirst_note": "true = after the first animal, Pip asks in / on the short way (the \"askAgain\" line). false = the long question every time.",
+    "quietAfterVoice": 1.2,
+    "quietAfterVoice_note": "When the microphone hears a voice but Chrome sends no words: how many seconds of quiet before the story goes on.",
     "letsPut": "Let's put {name} {where}!",
     "letsPut_note": "What Pip says when the child answers in / on but the game can't tell which. The animal goes where it likes to be (its \"likes\"). It is used once it has been recorded (audio/pip/lets-put-hedgehog-in-the-mitten.mp3); until then Pip says \"IN the mitten!\".",
     "soundAlikes": {
