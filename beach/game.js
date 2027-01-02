@@ -1327,11 +1327,28 @@ function useWordHelper(rec) {
   rec.phrases = expecting.map((words) => new SpeechRecognitionPhrase(words, 5));
 }
 
+// ---------- ANSWER SOONER ON PHONES (and in Safari) ----------
+// Chrome on a computer says quickly when the child has finished talking. Safari sends the words
+// right away too, but can take seconds to say "finished", and the child was left waiting.
+// So there, the game goes by the words themselves: when they answer the question and haven't
+// changed for CLEAR_MS, that's the answer. Words that don't answer it yet ("It's a...") get much
+// longer (UNCLEAR_MS), so a child who talks slowly isn't cut off. (Both in thousandths of a second.)
+const CLEAR_MS = 700, UNCLEAR_MS = 2500;
+let micHiccups = 0; // microphone errors in a row
+const slowToFinish = !/Chrome\//.test(navigator.userAgent) || /Mobi|Android/.test(navigator.userAgent);
+// Do these words name one of the answers?
+function answersStep(step, options, guesses) {
+  const match = matchSpeech(step, options, guesses);
+  return Boolean(match.named || match.spanish || match.otherName || (!step.choices && match.ok) ||
+    options.some((o) => o.listenFor && heardAny(guesses, o.listenFor)));
+}
+
 // Listen once. Gives back a list of what Chrome thinks was said (its top guesses),
 // in small letters. An empty list means nothing was heard.
 let currentListener = null;
 let micOpened = Promise.resolve(); // finishes when the microphone is really on (or after 1.5 seconds)
-function listenOnce(onTalking = () => {}, seconds = content.settings.listenSeconds || 7) {
+// isClear(guesses) says if the words already answer the question (see ANSWER SOONER ON PHONES).
+function listenOnce(onTalking = () => {}, seconds = content.settings.listenSeconds || 7, isClear = () => false) {
   return new Promise((resolve) => {
     let rec = null;
     let heard = [];        // Chrome's finished guesses
@@ -1350,6 +1367,7 @@ function listenOnce(onTalking = () => {}, seconds = content.settings.listenSecon
       done = true;
       clearTimeout(timer);
       clearInterval(voiceCheck);
+      clearTimeout(settled);
       currentListener = null;
       if (!heard.length) heard = maybeHeard;
       showHeard(heard);           // only with ?heard in the web address
@@ -1389,6 +1407,23 @@ function listenOnce(onTalking = () => {}, seconds = content.settings.listenSecon
       timer = setTimeout(finish, 1500);
     }, 200);
 
+    // On phones and in Safari: have the words stopped changing? Then don't wait any longer.
+    let settled = null, lastWords = "";
+    const wordsCame = (words) => {
+      if (!slowToFinish || done || stopping || !words || words === lastWords) return;
+      lastWords = words;
+      clearTimeout(settled);
+      const clear = isClear(heard.length ? heard : maybeHeard);
+      settled = setTimeout(() => {
+        if (done || stopping) return;
+        stopping = true;
+        clearTimeout(timer);
+        // Clear: turn the microphone off now. Not clear: ask for a last, best guess first.
+        try { if (clear) rec.abort(); else rec.stop(); } catch (e) {}
+        timer = setTimeout(finish, clear ? 300 : 1000);
+      }, clear ? CLEAR_MS : UNCLEAR_MS);
+    };
+
     const start = () => {
       rec = new Recognizer();
       rec.onaudiostart = micIsOpen;
@@ -1409,6 +1444,8 @@ function listenOnce(onTalking = () => {}, seconds = content.settings.listenSecon
         if (now.some(Boolean) && !isSpeaking) pipHeardYou();
         if (newest.isFinal === false) maybeHeard = add(maybeHeard);
         else heard = add(heard);
+        micHiccups = 0;
+        wordsCame(now[0]);
       };
       const helped = wordHelper === "on";
       rec.onerror = (event) => {
@@ -1418,6 +1455,8 @@ function listenOnce(onTalking = () => {}, seconds = content.settings.listenSecon
           return;
         }
         if (boosted && !["no-speech", "aborted"].includes(event.error)) { boostFailed = true; return; } // try again without the boost
+        // Phones sometimes have one hiccup, when the sound switches over to the microphone: try once more.
+        if (slowToFinish && ["network", "audio-capture"].includes(event.error) && ++micHiccups < 2) return;
         // "not-allowed" means the microphone was blocked: use the tap buttons from now on.
         // "network" or "audio-capture" means it can't listen right now (no internet or no microphone).
         if (["not-allowed", "service-not-allowed", "network", "audio-capture"].includes(event.error)) {
@@ -1899,7 +1938,9 @@ async function answerBeforeCue(step, tapped) {
   let first;
   if (micReady()) {
     let talking = false;
-    const listening = listenOnce(() => (talking = true));
+    showMicButton().addEventListener("click", () => { if (currentListener) currentListener.moreTime(); });
+    const answer = [toChoice(step.answer, true)];
+    const listening = listenOnce(() => (talking = true), undefined, (g) => answersStep(step, answer, g));
     const heard = listening.then((guesses) => (guesses.length || voiceHeard() ? { heard: true, ...matchSpeech(step, [toChoice(step.answer, true)], guesses) } : null));
     first = await Promise.race([tap, heard, micOpened.then(() => wait(pause)).then(() => "quiet")]);
     if (first === "quiet" && (talking || voiceHeard())) first = await Promise.race([tap, heard, wait(3000).then(() => "quiet")]); // let the child finish
@@ -1909,6 +1950,7 @@ async function answerBeforeCue(step, tapped) {
   }
   if (first && first !== "quiet") return first;
   el.choices.classList.add("locked"); // no taps while Pip talks
+  if (el.mic) el.mic.remove();        // and nothing is listening now
   if (sayTogether()) { // "Say it with me... Bye-bye!" They say it together, and the story goes on.
     for (const card of el.choices.querySelectorAll(".choice")) card.classList.add("glow");
     await say("pip", step.cueLine);
@@ -2196,7 +2238,7 @@ async function showMe(step, options, tapped, quiet = false) {
   while (!tap && micAllowed && performance.now() < until) {
     const result = await Promise.race([
       tapped.then((t) => ({ tap: t })),
-      listenOnce(undefined, Math.max(1.5, (until - performance.now()) / 1000)).then((guesses) => ({ guesses })),
+      listenOnce(undefined, Math.max(1.5, (until - performance.now()) / 1000), (g) => answersStep(step, options, g)).then((guesses) => ({ guesses })),
     ]);
     if (result.tap) break;
     const match = matchSpeech(step, options, result.guesses);
@@ -2255,7 +2297,7 @@ async function talkOrTap(step, tapped, triesUsed = 0) {
   for (let attempt = 1 + triesUsed; attempt <= Math.max(tries, 1 + triesUsed); attempt++) {
     const result = await Promise.race([
       tapped.then((tap) => ({ tap })),
-      listenOnce().then((guesses) => ({ guesses })),
+      listenOnce(undefined, undefined, (g) => answersStep(step, options, g)).then((guesses) => ({ guesses })),
     ]);
     if (result.tap) return result;
     if (!micAllowed) return { tap: await waitForATap(step, tapped) }; // the microphone can't be used
@@ -2276,7 +2318,7 @@ async function talkOrTap(step, tapped, triesUsed = 0) {
       el.choices.classList.add("locked");
       await say("pip", step.expand || step.model);
       el.choices.classList.remove("locked");
-      const again = await Promise.race([tapped.then((tap) => ({ tap })), listenOnce().then(() => ({}))]);
+      const again = await Promise.race([tapped.then((tap) => ({ tap })), listenOnce(undefined, undefined, (g) => answersStep(step, options, g)).then(() => ({}))]);
       return again.tap ? again : match; // either way, the story goes on
     }
     // Did the child say the opposite word ("on" instead of "in")?
@@ -3070,7 +3112,7 @@ async function sayHiTurn(line) {
   clearChoices();
   el.choices.classList.remove("locked");
   showMicButton();
-  const guesses = await listenOnce(undefined, line.seconds || 6);
+  const guesses = await listenOnce(undefined, line.seconds || 6, (g) => heardAny(g, expecting));
   const heard = guesses.some((g) => g.trim()) || voiceHeard();
   if (heard) await wait(500); // a moment to see the hop and the green microphone
   clearChoices();

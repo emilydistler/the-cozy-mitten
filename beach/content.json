@@ -961,7 +961,7 @@
         }
       ],
       "cueLine": "Say it with me... Bye-bye!",
-      "cueAfterSeconds": 3,
+      "cueAfterSeconds": 4,
       "tries": 1,
       "quietLine": "See you later!",
       "answer": "Bye-bye!",
