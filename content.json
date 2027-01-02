@@ -110,6 +110,10 @@
     "showMe": "Show me! Tap a picture!",
     "showMe_note": "What Pip says when she heard a voice but couldn't tell if it was \"in\" or \"on\". Both pictures glow, and the child can tap or try again for showMeSeconds. Until this line is recorded, Pip asks \"IN ..., or ON ...?\" again.",
     "showMeSeconds": 12,
+    "showMeWhenQuiet": true,
+    "showMeWhenQuiet_note": "true = when Pip hears nothing on a question with pictures, the pictures glow and she says the showMe line.",
+    "guideToAnswer": true,
+    "guideToAnswer_note": "true = on a question with a right answer, after a wrong tap Pip models the answer and only the right picture works. IN or ON when an animal arrives is the child's own choice, so both always work there.",
     "letsPut": "Let's put {name} {where}!",
     "letsPut_note": "What Pip says when the child answers in / on but the game can't tell which. The animal goes where it likes to be (its \"likes\"). It is used once it has been recorded (audio/pip/lets-put-hedgehog-in-the-mitten.mp3); until then Pip says \"IN the mitten!\".",
     "soundAlikes": {

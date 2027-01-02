@@ -2159,6 +2159,7 @@ function showMicButton() {
 // or by TAPPING a button. There are no wrong answers.
 // early = the turn that began while the animal was arriving (see LISTEN SOONER), or null.
 async function askStep(step, early = null) {
+  neededHelp = false;
   if (!early) el.choices.classList.add("locked");
   let tapped = early ? early.tapped : null;
   let tappedAlready = null; // the child tapped while Pip was still asking
@@ -2197,12 +2198,26 @@ async function askStep(step, early = null) {
   if (!tapped) tapped = showChoices(step);
   let answer = tappedAlready ? { tap: tappedAlready } : null;
   if (!answer && early) answer = early.result || (await early.answer);
-  if (!answer) answer = micReady() ? await talkOrTap(step, tapped, early && early.usedMic ? 1 : 0) : { tap: await tapped };
+  if (!answer) answer = micReady() ? await talkOrTap(step, tapped, early && early.usedMic ? 1 : 0) : { tap: await waitForATap(step, tapped) };
   stopListening();
 
   // ----- The child TAPPED a button -----
   if (answer.tap) {
     const { option, button, buttons } = answer.tap;
+    // A wrong picture, in a question with a right answer: only the right one works now.
+    const isRight = rightAnswerFor(step);
+    if (isRight && !isRight(option)) {
+      const found = await guideToAnswer(step, answer.tap, isRight);
+      clearChoices();
+      if (step.choices && !step.oneRightAnswer) { // "Who is it?"
+        if (!found) guessedWrongAnimal = true;
+        return undefined;
+      }
+      if (step.oneRightAnswer) return found ? step.rightGoes : undefined;
+      if (found && step.answerReply) await say("pip", step.answerReply); // "Yes! Dog is ON the sandcastle!"
+      if (step.ifWrongSayWithMe) await sayItWithMe(step.ifWrongSayWithMe);
+      return step.goes;
+    }
     if (step.choices) {
       // A free choice (like "Who is it?"): every choice is fine.
       button.classList.add("chosen");
@@ -2329,11 +2344,72 @@ function expectedWords(step, options) {
   return [...new Set(words.filter(Boolean).map((w) => w.toLowerCase().replace(/[!.?,]/g, "").trim()))];
 }
 
-// The child said something, but the game couldn't tell if it was "in" or "on". Both pictures glow, and
+// ---------- HELPING THE CHILD GET TO THE RIGHT ANSWER ----------
+// Some questions have a right answer: "Who is it?", "Where's Rabbit?" and "Where is Dog?". If the child
+// taps a wrong picture, the wrong ones fade and stop working, the right one glows, and Pip models the
+// answer. Then the child taps the right one. ("IN or ON?" when an animal arrives is the child's own
+// choice, so both pictures always work there.) settings.guideToAnswer: false turns this off.
+let neededHelp = false; // true when the child found the right picture with Pip's help
+function rightAnswerFor(step) { // gives back a test for "is this the right one?", or null if any choice is fine
+  if (content.settings.guideToAnswer === false) return null;
+  if (step.oneRightAnswer) return step.rightGoes ? (o) => o.goes === step.rightGoes : null;
+  if (step.choices) return step.needsAChoice || !currentAnimal || !step.choices.some((c) => c.picture === currentAnimal.art) ? null : (o) => o.picture === currentAnimal.art;
+  return (step.otherChoices || []).length ? (o) => o.correct : null;
+}
+function modelLines(step) {
+  if (step.guideLines) return step.guideLines;              // "Here's Rabbit," "In the mitten!"
+  if (!step.choices) return [step.model];                   // "Hmmmm... Dog is NOT in the bucket. He's ON the sandcastle!"
+  const named = currentAnimal.steps.find((s) => s.jumpOut); // "It's Rabbit!"
+  return named ? named.lines.map((l) => l.text) : [];
+}
+// Gives back true when the child tapped the right picture (false = nobody tapped for a long time).
+async function guideToAnswer(step, tap, isRight) {
+  const right = tap.buttons.find((b) => isRight(b.option));
+  if (el.mic) el.mic.remove(); // this part is for tapping
+  tap.buttons.forEach((b) => {
+    b.button.classList.remove("tap-me", "hint", "chosen");
+    if (b === right) return;
+    b.button.disabled = true;
+    b.button.classList.add("faded", "off");
+  });
+  right.button.classList.add("tap-me");
+  let found = false;
+  const tapped = new Promise((done) => right.button.addEventListener("click", () => { found = true; hushVoice(); done(); }, { once: true }));
+  el.choices.classList.remove("locked");
+  const lines = modelLines(step);
+  lastLines = lines.map((text) => ({ who: "pip", text }));
+  for (let time = 0; time < 3 && !found; time++) { // Pip says it again if nobody taps
+    for (const text of lines) if (!found) await say("pip", text);
+    if (!found) await Promise.race([tapped, wait(10000)]);
+  }
+  el.choices.classList.add("locked");
+  right.button.classList.remove("tap-me");
+  if (found) {
+    right.button.classList.add("chosen");
+    await speak(right.option.says || right.option.say || right.option.text, 1.5, "child");
+    neededHelp = true;
+  }
+  return found;
+}
+
+// No microphone (or it's blocked): wait for a tap. If nobody taps for a while, Pip says "Show me! Tap a picture!"
+async function waitForATap(step, tapped) {
+  const line = content.settings.showMe;
+  if (content.settings.showMeWhenQuiet === false || !line || !hasRecording(line) || el.choices.querySelectorAll(".choice").length < 2) return tapped;
+  const quick = await Promise.race([tapped, wait(10000)]);
+  if (quick) return quick;
+  for (const button of el.choices.querySelectorAll(".choice")) button.classList.add("tap-me");
+  tapped.then(() => hushVoice());
+  await say("pip", line);
+  return tapped;
+}
+
+// The child said something, but the game couldn't tell if it was "in" or "on" (or, with quiet = true,
+// Pip heard nothing at all, on any question with pictures). All the pictures glow, and
 // Pip says "Show me! Tap a picture!" (settings.showMe; until it is recorded: "IN the mitten, or ON
 // the mitten?"). The child can tap or say it again, as often as they like, for showMeSeconds.
 // Only if nothing clear comes by then, Pip chooses, so the story can go on.
-async function showMe(step, options, tapped) {
+async function showMe(step, options, tapped, quiet = false) {
   let tap = null;
   tapped.then((t) => { tap = t; hushVoice(); });
   for (const button of el.choices.querySelectorAll(".choice")) button.classList.add("tap-me");
@@ -2355,7 +2431,15 @@ async function showMe(step, options, tapped) {
   }
   if (!tap && !micAllowed) await tapped;
   if (tap) return { tap };
-  return { ...pipDecides(step, options), unsure: false }; // no "Say it with me: IN": they may have said "on"
+  if (!step.choices) { // "Where is Dog?": Pip explains, then they say it together
+    await say("pip", step.model);
+    await wait(700);
+    if (step.ifWrongSayWithMe) await sayItTogether(step.ifWrongSayWithMe);
+    return { gaveUp: true };
+  }
+  if (!step.needsAChoice || step.oneRightAnswer) return { gaveUp: true, option: options[0] }; // Pip models the answer
+  const decided = pipDecides(step, options);
+  return { ...decided, unsure: quiet && decided.unsure }; // no "Say it with me: IN" after a voice: they may have said "on"
 }
 
 // Nothing clear was said. Pip picks the place the animal likes
@@ -2392,19 +2476,23 @@ async function talkOrTap(step, tapped, triesUsed = 0) {
 
   const tries = step.tries || content.settings.micTries || 2;
   let heardSomething = false; // did the child say anything at all? (for praising a try)
+  // When Pip hears nothing at all: "Show me! Tap a picture!"
+  const canShowMe = content.settings.showMeWhenQuiet !== false && content.settings.showMe && hasRecording(content.settings.showMe) && options.length > 1;
+  if (triesUsed && canShowMe) return showMe(step, options, tapped, true); // (the early turn was quiet)
   for (let attempt = 1 + triesUsed; attempt <= Math.max(tries, 1 + triesUsed); attempt++) {
     const result = await Promise.race([
       tapped.then((tap) => ({ tap })),
       listenOnce().then((guesses) => ({ guesses })),
     ]);
     if (result.tap) return result;
-    if (!micAllowed) return { tap: await tapped }; // the microphone can't be used: wait for a tap
+    if (!micAllowed) return { tap: await waitForATap(step, tapped) }; // the microphone can't be used
     const words = result.guesses.some((g) => g.trim());
     if (words || voiceHeard()) heardSomething = true;
     if (!words && voiceHeard()) {
       // The child talked, but Chrome sent no words. "Who is it?": any guess counts, so this one does too.
       if (step.choices && !step.needsAChoice && currentAnimal) return { gaveUp: true, heard: true, option: options[0] };
     }
+    if (!words && !heardSomething && canShowMe) return showMe(step, options, tapped, true);
     const match = matchSpeech(step, options, result.guesses);
     if (match.ok || match.close) return match;
     // "In or on?": somebody talked, but the game can't tell which one it was. Pip never picks for
@@ -2892,6 +2980,12 @@ async function playRound(animal) {
       if (step.ifWrongGuess) await sayItWithMe(step.ifWrongGuess);
       continue;
     }
+    // The child found the right picture with Pip's help: "Great job! Say it with me: It's Rabbit!"
+    if (step.jumpOut && neededHelp) {
+      await praiseRightName();
+      if (step.ifWrongGuess) await sayItWithMe(step.ifWrongGuess);
+      continue;
+    }
     // If the child named a different animal: "It's Hedgehog! Say it with me: It's Hedgehog!"
     // and the child gets one turn to say it (or tap it). Then the story goes on.
     if (step.jumpOut && guessedWrongAnimal && step.ifWrongGuess) {
@@ -3121,13 +3215,18 @@ async function playWhereRound() {
       choices: round.choices,
       needsAChoice: true,
       oneRightAnswer: true,
+      rightGoes: where,
+      guideLines: [fill(round.here), round[where].answer], // "Here's Rabbit," "In the mitten!"
       askAgain: round.askAgain,
     });
+    const helped = neededHelp;
     spot.classList.add("found");
     if (answer === where) {
       if (!praises.length) praises = shuffle([].concat(round.right));
       await say("pip", praises.pop());
-      await say("pip", where === "on" ? animal.onSentence : animal.inSentence);
+      const practice = (content.settings.sayInOrOnWithMe || {})[where];
+      if (helped && practice) await sayItWithMe(practice); // "Say it with me: IN the mitten!"
+      else await say("pip", where === "on" ? animal.onSentence : animal.inSentence);
     } else {
       const help = round[where]; // the lines for "in" or "on"
       await say("pip", fill(round.here));
