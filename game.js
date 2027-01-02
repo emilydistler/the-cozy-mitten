@@ -3243,6 +3243,20 @@ async function playWhereRound() {
   if (!spots.length) return;
   let praises = []; // what Pip says for right answers, mixed up; every one is used before any repeats
   if (round.intro) await say("pip", round.intro);
+  // First Pip shows where the other animals are: each one lights up while she says
+  // "Here's Rabbit," "In the mitten!" Then it's the child's turn. (whereRound.showFirst: false = skip this.)
+  if (round.showFirst !== false) {
+    const others = [...el.inside.children, ...el.onTop.children].filter((spot) => !spots.includes(spot));
+    for (const { name } of content.animals) {
+      const spot = others.find((s) => s.dataset.name === name);
+      if (!spot) continue;
+      spot.classList.add("found");
+      await say("pip", round.here.replace("{name}", name));
+      await say("pip", round[spot.parentElement === el.onTop ? "on" : "in"].answer);
+      spot.classList.remove("found");
+      await wait(500);
+    }
+  }
   for (const spot of spots) {
     const animal = content.animals.find((a) => a.name === spot.dataset.name);
     const where = spot.parentElement === el.onTop ? "on" : "in";
@@ -3285,16 +3299,18 @@ async function playWhereRound() {
   if (round.done) await say("pip", round.done);
 }
 
-// Which animals to ask about: some IN and some ON when there are both, in the order they arrived.
+// Which animals to ask about: at least one IN and one ON when there are both, in the order they arrived.
+// (Starting with the fuller place, so the ones Pip shows first are one of each too, when that's possible.)
 function pickWhereSpots(howMany) {
   const spots = [...el.inside.children, ...el.onTop.children];
   const arrived = content.animals.map((a) => spots.find((spot) => spot.dataset.name === a.name)).filter(Boolean);
   const isOn = (spot) => spot.parentElement === el.onTop;
   const on = shuffle(arrived.filter(isOn));
   const inside = shuffle(arrived.filter((spot) => !isOn(spot)));
+  const places = on.length > inside.length ? [on, inside] : [inside, on];
   const picked = [];
   while (picked.length < howMany && (on.length || inside.length)) {
-    for (const list of shuffle([on, inside])) if (list.length && picked.length < howMany) picked.push(list.pop());
+    for (const list of places) if (list.length && picked.length < howMany) picked.push(list.pop());
   }
   return arrived.filter((spot) => picked.includes(spot));
 }
