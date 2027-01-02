@@ -1072,3 +1072,9 @@ svg.painted { overflow: visible; }
 
 /* After a wrong tap: only the right picture works (see guideToAnswer in game.js) */
 .choice.off { opacity: 0.3; filter: grayscale(1); cursor: default; pointer-events: none; }
+
+/* The castle IN the water settles down, so the water covers its bottom part (ART.castleInSea) */
+.new-castle .sink { transition: transform 1.1s ease-in-out; }
+.new-castle.sunk .sink { transform: translateY(20px); }
+.sea-rings { animation: sea-rings 2.4s ease-in-out infinite; transform-origin: 50px 104px; }
+@keyframes sea-rings { 50% { transform: scale(1.05, 1.12); } }

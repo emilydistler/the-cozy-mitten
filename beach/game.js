@@ -496,6 +496,19 @@ ART.pip = () => `<svg viewBox="0 0 200 200" class="painted" aria-label="Pip the 
 ART.castleAndBucket = (flat) => flat ? `<svg viewBox="0 0 340 240" class="painted" aria-label="sandcastle and bucket"><image href="art/flat.webp" x="0" y="0" width="340" height="240"/><image href="art/bucket.webp" x="0" y="0" width="340" height="240"/></svg>` : `<svg viewBox="0 0 340 240" class="painted" aria-label="sandcastle and bucket"><image href="art/castle.webp" x="0" y="0" width="340" height="240"/><image href="art/bucket.webp" x="0" y="0" width="340" height="240"/></svg>`;
 ART.windowBars = () => `<svg viewBox="0 0 340 240" class="painted" aria-label=""><image href="art/bucket-front.webp" x="0" y="0" width="340" height="240"/></svg>`;
 ART.kidBucket = () => `<svg viewBox="0 0 100 110" class="painted" aria-label="yellow bucket"><image href="art/pail.webp" x="-5" y="0" width="110" height="110"/><image class="sand-fill" href="art/pail-full.webp" x="-5" y="0" width="110" height="110" opacity="0"/></svg>`;
+// The castle when it is built IN the water: the sea comes up in front of it. Above the waterline it looks
+// as always; below, you only see it faintly through the water. "sink" moves it down (see style.css).
+ART.castleInSea = () => {
+  const castle = `<g class="sink"><image href="art/newcastle.webp" x="-10" y="0" width="120" height="120"/></g>`;
+  const line = "M6 99 Q50 107 94 99"; // where the water meets the sand, in front of the round castle
+  return `<svg viewBox="0 0 100 120" class="painted" aria-label="sandcastle in the water"><defs>
+    <clipPath id="sea-up"><path d="M-30 -40 H130 V99 H94 Q50 107 6 99 H-30 Z"/></clipPath>
+    <linearGradient id="sea-fade" x1="0" y1="96" x2="0" y2="130" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity="0.34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <mask id="sea-down" maskUnits="userSpaceOnUse" x="-30" y="90" width="160" height="60"><path d="M-30 99 H6 Q50 107 94 99 H130 V150 H-30 Z" fill="url(#sea-fade)"/></mask></defs>
+    <g mask="url(#sea-down)">${castle}</g><g clip-path="url(#sea-up)">${castle}</g>
+    <g class="sea-rings" fill="none" stroke="#fff" stroke-linecap="round">
+      <path d="${line}" stroke-width="2.2" opacity="0.85"/><path d="M0 104 Q50 113 100 104" stroke-width="1.5" opacity="0.5"/><path d="M16 112 Q50 118 84 112" stroke-width="1.2" opacity="0.35"/></g></svg>`;
+};
 ART.newCastle = () => `<svg viewBox="0 0 100 120" class="painted" aria-label="new sandcastle"><image href="art/newcastle.webp" x="-10" y="0" width="120" height="120"/></svg>`;
 ART.bigTree = () => `<svg viewBox="0 0 200 400" class="painted" preserveAspectRatio="xMidYMax meet">
       <rect class="trunk" x="14" y="300" width="20" height="100" fill="none"/>
@@ -3656,7 +3669,7 @@ async function ownerComes(owner) {
     await wait(400);
     const castle = document.createElement("div");
     castle.className = "owner new-castle";
-    castle.innerHTML = ART.newCastle();
+    castle.innerHTML = size < 1 ? ART.castleInSea() : ART.newCastle(); // (smaller = far away, in the sea)
     const w = castleW * size;
     castle.style.width = w + "px";
     castle.style.left = x - w / 2 + "px";
@@ -3665,6 +3678,7 @@ async function ownerComes(owner) {
     el.scene.insertBefore(castle, pail);
     if (size < 1) castle.classList.add("at-sea");
     await movePail({ y: y - w * 1.02 }, 0, 700); // lift!
+    castle.classList.add("sunk"); // in the sea, it settles down INTO the water
     fill(false);                                 // the sand stayed behind: it's empty now
     sparkle(castle, 10);
     return castle;
